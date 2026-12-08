@@ -30,11 +30,11 @@ public class G6UpLesson8Seeder implements ApplicationRunner {
     private static final String LESSON_PATH = "/lessons/g6-up-lesson8/index.html";
     private static final String PLACEHOLDER = "请按教师课堂安排完成学习";
     private static final String LESSON_CONTENT =
-            "<p>本课学习<strong>算法的多样性</strong>：用折半涂色理解二分查找，补全顺序查找与二分查找流程图，"
-                    + "并排运行两种算法比较次数，反思为什么算法需要多样性。</p>"
-                    + "<p>请依次完成<strong>探究一～探究三</strong>，然后作答<strong>课堂小测</strong>并填写<strong>学习评价</strong>。</p>";
+            "<p>本课学习<strong>算法的多样性</strong>：先补全顺序查找法流程图，再用折半涂色卡体验缩范围，"
+                    + "然后补全二分查找法流程图，最后把两种算法放在一起跑一跑。</p>"
+                    + "<p>请依次完成<strong>探究一～探究四</strong>，然后作答<strong>课堂小测</strong>并填写<strong>学习评价</strong>。</p>";
     private static final String TASK_TITLE = "算法多样性探究活动";
-    private static final String TASK_DESC = "六年级上第8课：探究一折半涂色卡、探究二流程图补全、探究三两种算法跑一跑、学习评价、课堂小测";
+    private static final String TASK_DESC = "六年级上第8课：探究一顺序查找流程图、探究二折半涂色卡、探究三二分查找流程图、探究四两种算法跑一跑";
 
     private final JdbcTemplate jdbcTemplate;
     private final CourseLessonRepository lessonRepository;
@@ -65,7 +65,7 @@ public class G6UpLesson8Seeder implements ApplicationRunner {
         }
 
         String content = lesson.getContent();
-        if (content == null || content.contains(PLACEHOLDER) || !content.contains("算法的多样性")) {
+        if (content == null || content.contains(PLACEHOLDER) || content.contains("探究一～探究三") || !content.contains("算法的多样性")) {
             lesson.setContent(LESSON_CONTENT);
             lesson.setTitle("第8课 算法的多样性");
             lessonRepository.save(lesson);

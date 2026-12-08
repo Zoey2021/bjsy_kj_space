@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第8课 算法的多样性 · 三个探究</title>
+<title>第8课 算法的多样性</title>
 <style>
 
 :root{--ink:#1e2a44;--sub:#5c6a88;--line:#dde5f7;--brand:#4b63d8;--brand2:#7c6ae6;--pink:#ff6b9d;
@@ -28,10 +28,12 @@ background:linear-gradient(135deg,#f7f9ff 0%,#eef2ff 45%,#f7efff 100%)}
 .hint{font-size:12.5px;color:var(--sub);line-height:1.75}
 .btn{border:0;border-radius:11px;padding:10px 17px;font-size:14px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff;font-family:inherit;transition:.2s}
 .btn:hover{filter:brightness(1.08)}
-.btn:disabled{background:#ccd4e6;cursor:not-allowed;filter:none}
 .btn.ghost{background:#eef2ff;color:var(--brand)}
 .btn.mint{background:var(--mint)}
 .btn.pink{background:var(--pink)}
+.btn:disabled,.btn.pink:disabled,.btn.mint:disabled,.btn.ghost:disabled{
+  background:#ccd4e6!important;color:#fff!important;cursor:not-allowed;filter:none;box-shadow:none
+}
 .btn.sm{padding:8px 13px;font-size:13px}
 /* 涂色卡 */
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:12.5px;color:var(--sub)}
@@ -76,14 +78,25 @@ display:grid;place-items:center;font-size:9px;color:#8a97b0;overflow:hidden}
 .level{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;font-size:13.5px;font-weight:700;color:var(--sub);cursor:pointer;font-family:inherit}
 .level.on{background:#eef2ff;border-color:var(--brand);color:var(--brand)}
 .level.done::after{content:" ✓";color:var(--mint)}
+.flow-split{
+  display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.95fr);gap:14px;align-items:stretch;
+  min-height:min(72vh,620px);
+}
+.flow-left{min-width:0;display:flex;flex-direction:column}
+.flow-right{
+  min-width:0;display:flex;flex-direction:column;gap:10px;
+  border:1px solid var(--line);border-radius:14px;padding:12px 12px 14px;background:#f8faff;
+}
+.flow-right .panel-title{margin:0;font-size:13px;font-weight:800;color:var(--sub)}
 .canvaswrap{
   overflow:auto;border:1px solid var(--line);border-radius:14px;
   background:linear-gradient(#fbfcff,#f6f8ff);
-  max-height:min(46vh,400px);padding:8px;display:flex;justify-content:center;align-items:flex-start;
+  flex:1;min-height:min(68vh,560px);max-height:min(78vh,680px);
+  padding:8px;display:flex;justify-content:center;align-items:flex-start;
 }
 .canvas{
-  position:relative;width:min(100%,640px);min-width:560px;max-width:640px;
-  aspect-ratio:1000/620;flex:none;margin:0 auto;
+  position:relative;width:min(100%,640px);min-width:520px;max-width:640px;
+  aspect-ratio:1000/640;flex:none;margin:0 auto;
 }
 .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .node{position:absolute;display:grid;place-items:center;text-align:center;padding:3px 4px;font-size:12px;font-weight:700;
@@ -104,16 +117,39 @@ box-sizing:border-box;min-width:0}
 .node.slot.io:hover{transform:skewX(-12deg) scale(1.04)}
 .node.slot.io.filled{transform:skewX(-12deg);background:#e7f8ef;border-color:#9bdcb9;color:#176b4b}
 .node.slot.err{border-color:#f07a94;background:#fff0f3;color:#c4446a}
-.node.glow{box-shadow:0 0 0 4px rgba(240,163,32,.55),0 8px 20px rgba(240,163,32,.35);border-color:#e9a800}
+.node.glow{box-shadow:0 0 0 4px rgba(240,163,32,.55),0 8px 20px rgba(240,163,32,.35);border-color:#e9a800;animation:flowGlow 1s ease-in-out infinite;z-index:6}
+@keyframes flowGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.node.dec.glow::before{background:#ffe9a8}
+.node.slot.io.glow,.node.io.glow{transform:skewX(-12deg) scale(1.04)}
+.flow-runbox{border:1px solid #f3d6a8;border-radius:14px;background:linear-gradient(180deg,#fffaf0,#fff);overflow:hidden;
+  flex:1;min-height:160px;display:flex;flex-direction:column}
+.flow-runbox .flow-runhd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 14px;background:#fff4df;border-bottom:1px solid #f3d6a8;font-size:13px;font-weight:800;color:#8a5a12}
+.flow-runbox .flow-runhd span.muted{font-weight:600;color:#a07840}
+.flow-runlog{flex:1;min-height:120px;max-height:min(42vh,360px);overflow:auto;padding:8px 10px 12px;margin:0;list-style:none}
+.flow-runlog li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin:4px 0;border-radius:10px;
+  font-size:13px;line-height:1.55;color:#3a4a6a;background:#fff;border:1px solid #f0e6d2}
+.flow-runlog li .n{flex:none;min-width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:#ffe2a8;color:#8a5a12;font-weight:800;font-size:12px}
+.flow-runlog li.on{background:#fff3d6;border-color:#f0a320;box-shadow:0 4px 12px rgba(240,163,32,.18)}
+.flow-runlog li.done .n{background:#d8f5e8;color:#0d7d5c}
+.flow-runlog .empty-tip{padding:18px 12px;color:#a07840;font-size:13px;line-height:1.7;text-align:center}
 .edgelabel{font-size:12px;font-weight:700;fill:#8a6ab8}
-.cardpool{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;
-  position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.96);padding:10px 4px;border-top:1px dashed var(--line)}
-.cardpool .lab{font-size:13px;color:var(--sub);font-weight:700;margin-right:4px}
-.fcard{border:1.5px solid #c9d4ff;background:#f4f7ff;color:var(--brand);border-radius:10px;padding:10px 16px;
-font-size:14px;font-weight:700;cursor:grab;font-family:inherit;user-select:none}
+.cardpool{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:0;padding:0;border:0;background:transparent;position:static}
+.cardpool .lab{width:100%;font-size:13px;color:var(--sub);font-weight:700;margin:0 0 2px}
+.fcard{border:1.5px solid #c9d4ff;background:#f4f7ff;color:var(--brand);border-radius:10px;padding:11px 12px;
+font-size:13.5px;font-weight:700;cursor:grab;font-family:inherit;user-select:none;flex:1 1 calc(50% - 8px);text-align:center;min-width:120px}
 .fcard:hover{background:#e8eeff}
 .fcard.sel{background:var(--brand);color:#fff;border-color:var(--brand);box-shadow:0 6px 14px rgba(75,99,216,.3)}
 .fcard.used{opacity:.35;pointer-events:none}
+.flow-right .checkrow{margin-top:0}
+.flow-right .result{margin-top:0;min-height:52px}
+.flow-right .hint{margin:0}
+@media(max-width:980px){
+  .flow-split{grid-template-columns:1fr;min-height:0}
+  .canvaswrap{min-height:360px;max-height:52vh}
+  .flow-runlog{max-height:240px}
+}
 .recordgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}
 .rlabel{background:#f5f8ff;padding:10px 6px;text-align:center;font-size:12.5px;color:var(--sub);font-weight:700;border-right:1px solid var(--line)}
 .rlabel:last-child{border-right:0}
@@ -150,10 +186,12 @@ background:linear-gradient(135deg,#f7f9ff 0%,#eef2ff 45%,#f2fbff 100%)}
 .hint{font-size:12.5px;color:var(--sub);line-height:1.75}
 .btn{border:0;border-radius:11px;padding:10px 17px;font-size:14px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff;font-family:inherit;transition:.2s}
 .btn:hover{filter:brightness(1.08)}
-.btn:disabled{background:#ccd4e6;cursor:not-allowed;filter:none}
 .btn.ghost{background:#eef2ff;color:var(--brand)}
 .btn.mint{background:var(--mint)}
 .btn.pink{background:var(--pink)}
+.btn:disabled,.btn.pink:disabled,.btn.mint:disabled,.btn.ghost:disabled{
+  background:#ccd4e6!important;color:#fff!important;cursor:not-allowed;filter:none;box-shadow:none
+}
 .btn.sm{padding:8px 13px;font-size:13px}
 .setup{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .setup label{font-size:13.5px;font-weight:700}
@@ -232,24 +270,22 @@ body.embedded nav.tabs{display:none !important}
   <header class="top" id="lessonTopNav">
     <div>
       <h1>第8课 算法的多样性</h1>
-      <p>六年级上册 · 第二单元 算法的效率 · 三个探究活动</p>
     </div>
   </header>
   <nav class="tabs" id="lessonTabNav">
-    <button type="button" class="chip active" data-go="1">探究一 · 折半涂色卡</button>
-    <button type="button" class="chip" data-go="2">探究二 · 流程图补全</button>
-    <button type="button" class="chip" data-go="3">探究三 · 两种算法跑一跑</button>
+    <button type="button" class="chip active" data-go="1">探究一 · 顺序查找法的流程图补全</button>
+    <button type="button" class="chip" data-go="2">探究二 · 折半涂色卡</button>
+    <button type="button" class="chip" data-go="3">探究三 · 二分查找法的流程图补全</button>
+    <button type="button" class="chip" data-go="4">探究四 · 两种算法跑一跑</button>
   </nav>
 
-  <section class="step-panel active" data-step="1">
+  <section class="step-panel" data-step="2">
     <div class="box" style="margin-bottom:12px">
-      <h2 style="margin:0 0 6px;font-size:16px">探究一 · 折半涂色卡</h2>
-      <p class="desc" style="margin:0">用「折半」模拟二分查找：在 1～33 中找 23，观察范围怎样一步步缩小。</p>
+      <h2 style="margin:0;font-size:16px">探究二 · 折半涂色卡</h2>
     </div>
     <div id="paneA" >
     <div class="box">
       <h2>把 1～33 一次次折半</h2>
-      <p class="desc">在数字 <b>1～33</b> 中，幸运数 <b>da = 23</b>。每次取中间数 <b>cai = ⌊(A+B)÷2⌋</b>（向下取整），再根据「猜大了 / 猜小了」缩小范围。<br>操作指南：1. 小组合作讨论 → 2. 相互配合，模拟折纸 → 3. 填写第③次猜的 <b>起点 A、终点 B、猜的数 cai</b>。</p>
       <div class="legend"><span><i style="background:var(--red)"></i>起点 A</span><span><i style="background:var(--green)"></i>终点 B</span><span><i style="background:var(--blue)"></i>这次猜的数 cai</span><span><i style="background:#eef1f7"></i>已排除（涂掉）</span></div>
       <div class="vars">
         <div class="var"><span>第几次猜</span><b id="vRound">①</b></div>
@@ -270,7 +306,6 @@ body.embedded nav.tabs{display:none !important}
 
     <div class="fillpanel" id="fillPanel" style="display:none">
       <h3>动笔填一填：第③次猜</h3>
-      <p class="hint" style="margin:0 0 10px">照着涂色卡的规律，先算出第③次的三个数，再继续往下折。</p>
       <div class="fillrow">
         起点 A = <input id="fA" type="number" placeholder="?" inputmode="numeric">
         终点 B = <input id="fB" type="number" placeholder="?" inputmode="numeric">
@@ -281,8 +316,7 @@ body.embedded nav.tabs{display:none !important}
     </div>
 
     <div class="box">
-      <h2>探究记录表 · 四轮涂色卡</h2>
-      <p class="desc">每做对一次判断，就把这一轮「涂」到下面。仔细观察完整涂色卡，你有什么发现？</p>
+      <h2>探究记录表</h2>
       <table><thead><tr><th>次数</th><th>起点 A</th><th>终点 B</th><th>猜的数 cai</th><th>判断</th><th>下一轮范围</th></tr></thead><tbody id="logA"></tbody></table>
       <div id="miniWrap"></div>
       <div class="done-note" id="noteA" style="display:none">发现了吗：每一次都<b>折半</b>，把不可能的一半<b>涂掉</b>，范围一缩再缩，只用了 <b>4 次</b> 就找到了 23。这种「缩范围 + 折半比对」的方法，叫<b>折半查找法（二分查找法）</b>。</div>
@@ -295,47 +329,53 @@ body.embedded nav.tabs{display:none !important}
   
   </section>
 
-  <section class="step-panel" data-step="2">
+  <section class="step-panel active" data-step="1" id="flowSlot1">
     <div class="box" style="margin-bottom:12px">
-      <h2 style="margin:0 0 6px;font-size:16px">探究二 · 流程图补全</h2>
-      <p class="desc" style="margin:0">补全顺序查找与二分查找两张流程图，体会两种算法步骤的不同。</p>
+      <h2 style="margin:0;font-size:16px">探究一 · 顺序查找法的流程图补全</h2>
     </div>
     <div id="paneB">
     <div class="box">
-      <h2>拖一拖，补全两张流程图</h2>
-      <p class="hint" style="margin:0 0 10px">探究1「折半涂色卡」课上用纸质卡完成。本界面从<b>探究2 流程图补全</b>开始，两张流程图都要补完整。</p>
-      <p class="desc" id="levelDesc">在数字范围 1～33 中，宝藏数字用 <b>da</b> 表示（da = 23），每次猜的数用 <b>cai</b> 表示。请拖动下方模块，补全顺序查找法流程图。</p>
-      <div class="levels">
-        <button class="level on" data-l="1">第 1 张 · 顺序查找法流程图（P9）</button>
-        <button class="level" data-l="2">第 2 张 · 二分查找法流程图（P18）</button>
+      <div class="flow-split">
+        <div class="flow-left">
+          <div class="canvaswrap"><div class="canvas" id="canvas"></div></div>
+        </div>
+        <div class="flow-right">
+          <p class="panel-title">右侧操作区</p>
+          <div class="cardpool" id="pool"><span class="lab">可选卡片（先点卡片，再点左边虚线框）</span></div>
+          <div class="hint">也可直接拖卡片到虚线框。点已放好的框可取回。</div>
+          <div class="checkrow">
+            <button class="btn" id="checkFlow">检查答案</button>
+            <button class="btn ghost" id="clearFlow">清空重来</button>
+          </div>
+          <button class="btn pink" id="runFlow" type="button" title="先检查通过后再演示；未通过时会提示" style="width:100%">带入数值跑一跑（da = 23）</button>
+          <div class="result" id="resultFlow">把卡片放好后再检查。</div>
+          <div class="flow-runbox" id="flowRunBox">
+            <div class="flow-runhd"><span id="flowRunTitle">逐步演示区</span><span class="muted" id="flowRunProgress">等待开始</span></div>
+            <ol class="flow-runlog" id="flowRunLog"><li class="empty-tip" style="border:0;background:transparent;display:block">检查通过后，点上方粉色按钮，这里会逐步列出每一步。</li></ol>
+          </div>
+          <div class="checkrow"><button class="btn mint" id="doneB" disabled>提交任务</button></div>
+          <div class="saved" id="savedB"></div>
+        </div>
       </div>
-      <div class="canvaswrap"><div class="canvas" id="canvas"></div></div>
-      <div class="cardpool" id="pool"><span class="lab">可选卡片</span></div>
-      <div class="hint" style="margin-top:10px">操作：可以直接拖卡片到虚线框；也可以<b>先点卡片、再点虚线框</b>（机房鼠标更方便）。点已放好的框可以取回卡片。</div>
-
-      <div class="checkrow">
-        <button class="btn" id="checkFlow">检查答案</button>
-        <button class="btn ghost" id="clearFlow">清空重来</button>
-        <button class="btn pink" id="runFlow" disabled>带入数值跑一跑（da = 23）</button>
-      </div>
-      <div class="result" id="resultFlow">把卡片放好后再检查。</div>
-      <div class="checkrow"><button class="btn mint" id="doneB" disabled>提交任务</button></div>
-      <div class="saved" id="savedB"></div>
     </div>
   </div>
 
   </section>
 
-  <section class="step-panel" data-step="3">
+  <section class="step-panel" data-step="3" id="flowSlot3">
     <div class="box" style="margin-bottom:12px">
-      <h2 style="margin:0 0 6px;font-size:16px">探究三 · 两种算法跑一跑</h2>
-      <p class="desc" style="margin:0">并排运行顺序查找与二分查找，比较次数，并写下「为什么算法需要多样性」。</p>
+      <h2 style="margin:0;font-size:16px">探究三 · 二分查找法的流程图补全</h2>
+    </div>
+  </section>
+
+  <section class="step-panel" data-step="4">
+    <div class="box" style="margin-bottom:12px">
+      <h2 style="margin:0;font-size:16px">探究四 · 两种算法跑一跑</h2>
     </div>
     
 <div class="wrap">
   <div class="box">
-    <h2>先设置问题：在什么范围里找哪个数？</h2>
-    <p class="desc">两位「计算机」同时开工：左边<b>按顺序一个一个比对</b>，右边<b>每次取中间数、折半缩范围</b>。点「单步」让它们各走一步，观察变量怎么变。</p>
+    <h2>先设置问题</h2>
     <div class="setup">
       <label for="maxN">数字范围 1～</label><input id="maxN" type="number" min="5" max="200" value="33">
       <label for="da">幸运数 da =</label><input id="da" type="number" value="23">
@@ -361,7 +401,7 @@ body.embedded nav.tabs{display:none !important}
 
   <div class="grid2">
     <div class="panel">
-      <div class="phead"><div><h3>顺序查找法</h3><div class="sub">从 1 开始，cai = cai + 1，一一比对</div></div><span class="state" id="st1">待运行</span></div>
+      <div class="phead"><div><h3>顺序查找法</h3></div><span class="state" id="st1">待运行</span></div>
       <div class="vars">
         <div class="var"><span>猜的数 cai</span><b id="c1">—</b></div>
         <div class="var"><span>起点 A</span><b>1</b></div>
@@ -373,7 +413,7 @@ body.embedded nav.tabs{display:none !important}
       <div class="tw"><table><thead><tr><th>次数</th><th>cai</th><th>判断</th></tr></thead><tbody id="tb1"></tbody></table></div>
     </div>
     <div class="panel">
-      <div class="phead"><div><h3>二分查找法</h3><div class="sub">cai = ⌊(A+B)÷2⌋，折半缩范围</div></div><span class="state" id="st2">待运行</span></div>
+      <div class="phead"><div><h3>二分查找法</h3></div><span class="state" id="st2">待运行</span></div>
       <div class="vars">
         <div class="var"><span>猜的数 cai</span><b id="c2">—</b></div>
         <div class="var"><span>起点 A</span><b id="a2">1</b></div>
@@ -387,16 +427,15 @@ body.embedded nav.tabs{display:none !important}
   </div>
 
   <div class="result">
-    <h2 style="font-size:16px;margin:0 0 4px">比一比：找到同一个数，各用了几次？</h2>
-    <span class="hint" id="resHint">两台机器跑完后，这里会自动出现对比。</span>
+    <h2 style="font-size:16px;margin:0 0 4px">比一比</h2>
+    <span class="hint" id="resHint" style="display:none"></span>
     <div class="bars">
       <div class="barrow"><span>顺序查找法</span><div class="bar"><i id="bar1" style="width:0%"></i></div><b id="num1">0 次</b></div>
       <div class="barrow"><span>二分查找法</span><div class="bar two"><i id="bar2" style="width:0%"></i></div><b id="num2">0 次</b></div>
     </div>
     <div class="concl" id="concl">同一个问题，可以用不同的算法解决。跑完之后，再看这句话，会有更具体的感受。</div>
     <div class="think">
-      <h3>反思总结：为什么算法需要多样性？</h3>
-      <p class="hint" style="margin:0 0 8px">如果让你来选，什么时候用顺序查找，什么时候用二分查找？把想法写一句话。</p>
+      <h3>反思总结</h3>
       <textarea id="thinkTxt" placeholder="例如：数字排好队、范围很大时，二分查找更快……"></textarea>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
         <button class="btn mint" id="doneBtn" disabled>提交任务</button>
@@ -445,11 +484,32 @@ function setPanel(n){
 function bootStep(){
   applyEmbeddedChrome();
   var step = activityIndexFromUrl(1);
-  if (step < 1 || step > 3) step = 1;
+  if (step < 1 || step > 4) step = 1;
+  if (step === 1 || step === 3) placeFlow(step);
   setPanel(step);
   document.querySelectorAll('.chip').forEach(function(c){
-    c.addEventListener('click', function(){ if (!document.body.classList.contains('embedded')) setPanel(c.dataset.go); });
+    c.addEventListener('click', function(){
+      if (document.body.classList.contains('embedded')) return;
+      var n = parseInt(c.dataset.go, 10);
+      if (n === 1 || n === 3) placeFlow(n);
+      setPanel(n);
+    });
   });
+}
+function placeFlow(step){
+  var pane = document.getElementById('paneB');
+  var n = parseInt(step, 10);
+  if (!pane) return;
+  var slot = document.getElementById(n === 3 ? 'flowSlot3' : 'flowSlot1');
+  if (slot && pane.parentNode !== slot) slot.appendChild(pane);
+  LEVEL = n === 3 ? 2 : 1;
+  if (typeof renderFlow !== 'function') return;
+  selCard = null;
+  if (typeof stopFlowRun === 'function') stopFlowRun();
+  if (typeof resetFlowRunPanel === 'function') resetFlowRunPanel();
+  if (typeof setResult === 'function') setResult('把卡片放好后再检查。', '');
+  renderFlow();
+  renderPool();
 }
 </script>
 <script>
@@ -469,7 +529,6 @@ for(var ti=0;ti<tabs.length;ti++){
     /* shell panels */
   };
 }
-/* 学生端默认只显示探究2；探究1 的入口已按老师要求从导航移除 */
 
 
 /* ---------- 探究1 折半涂色卡（隐藏，代码保留） ---------- */
@@ -566,13 +625,13 @@ $('resetA').onclick=function(){
 };
 $('doneA').onclick=function(){
   D=load();D.t2=D.t2||{};D.t2.colorDone=true;save(D);
-  $('savedA').textContent='探究一已提交';
-  notifyLearnSpaceComplete(1,{colorDone:true,rounds:(C.hist&&C.hist.length)||0});
+  $('savedA').textContent='已提交';
+  notifyLearnSpaceComplete(2,{colorDone:true,rounds:(C.hist&&C.hist.length)||0});
 };
 renderA();
 </script>
 <script>
-var LEVEL=1,selCard=null,flowPass={1:false,2:false};
+var LEVEL=(function(){ var s=activityIndexFromUrl(1); return s===3?2:1; })(),selCard=null,flowPass={1:false,2:false};
 var slotVals={s1:null,s2:null};
 var slot2Vals={s1:null,s2:null,s3:null,s4:null};
 var SLOT2_ANS={s1:'计算中间值cai',s2:'输出猜大了',s3:'输出猜小了',s4:'输出找不到'};
@@ -592,30 +651,30 @@ var E1=[
 {a:'j1',b:'j2',m:'v',label:'是',lx:180,ly:322},{a:'j1',b:'miss',m:'h',label:'否',lx:270,ly:262},
 {a:'j2',b:'found',m:'h',label:'是',lx:270,ly:360},{a:'j2',b:'s2',m:'v',label:'否',lx:180,ly:422},
 {a:'s2',b:'j1',m:'loop'},{a:'found',b:'end',m:'ortho'},{a:'miss',b:'end',m:'ortho'}];
-/* 第2张：对齐教材 P18——①矩形处理，②③④平行四边形输出；两侧回环均走左侧 */
+/* 第2张：对齐教材 P18——①处理 ②③④输出；右栏收束到结束，回环走左侧，避免穿线 */
 var N2=[
-{id:'start',x:380,y:6,w:120,h:40,t:'oval',text:'开始'},
-{id:'init',x:340,y:58,w:200,h:40,t:'proc',text:'da=23, A=1, B=33'},
-{id:'j1',x:370,y:116,w:140,h:60,t:'dec',text:'A <= B ?'},
-{id:'s1',x:370,y:196,w:140,h:44,t:'slot',shape:'proc',text:'①'},
-{id:'j2',x:370,y:258,w:140,h:60,t:'dec',text:'cai = da ?'},
-{id:'ok',x:620,y:266,w:150,h:44,t:'io',text:"输出'猜对了'"},
-{id:'j3',x:370,y:342,w:140,h:60,t:'dec',text:'da < cai ?'},
-{id:'s2',x:150,y:424,w:150,h:44,t:'slot',shape:'io',text:'②'},
-{id:'s3',x:530,y:424,w:150,h:44,t:'slot',shape:'io',text:'③'},
-{id:'b1',x:150,y:488,w:150,h:40,t:'proc',text:'B = cai - 1'},
-{id:'a1',x:530,y:488,w:150,h:40,t:'proc',text:'A = cai + 1'},
-{id:'s4',x:680,y:126,w:150,h:44,t:'slot',shape:'io',text:'④'},
-{id:'end',x:620,y:540,w:120,h:40,t:'oval',text:'结束'}];
+{id:'start',x:390,y:8,w:120,h:40,t:'oval',text:'开始'},
+{id:'init',x:350,y:56,w:200,h:40,t:'proc',text:'da=23, A=1, B=33'},
+{id:'j1',x:380,y:112,w:140,h:58,t:'dec',text:'A <= B ?'},
+{id:'s1',x:380,y:188,w:140,h:42,t:'slot',shape:'proc',text:'①'},
+{id:'j2',x:380,y:248,w:140,h:58,t:'dec',text:'cai = da ?'},
+{id:'ok',x:620,y:254,w:150,h:42,t:'io',text:"输出'猜对了'"},
+{id:'j3',x:380,y:330,w:140,h:58,t:'dec',text:'da < cai ?'},
+{id:'s2',x:100,y:410,w:150,h:42,t:'slot',shape:'io',text:'②'},
+{id:'s3',x:500,y:410,w:150,h:42,t:'slot',shape:'io',text:'③'},
+{id:'b1',x:100,y:468,w:150,h:40,t:'proc',text:'B = cai - 1'},
+{id:'a1',x:500,y:468,w:150,h:40,t:'proc',text:'A = cai + 1'},
+{id:'s4',x:780,y:118,w:150,h:42,t:'slot',shape:'io',text:'④'},
+{id:'end',x:700,y:555,w:120,h:40,t:'oval',text:'结束'}];
 var E2=[
 {a:'start',b:'init',m:'v'},{a:'init',b:'j1',m:'v'},
-{a:'j1',b:'s1',m:'v',label:'是',lx:448,ly:188},{a:'j1',b:'s4',m:'h',label:'否',lx:540,ly:136},
-{a:'s1',b:'j2',m:'v'},{a:'j2',b:'ok',m:'h',label:'是',lx:530,ly:280},
-{a:'j2',b:'j3',m:'v',label:'否',lx:448,ly:334},
-{a:'j3',b:'s2',m:'ortho',label:'是',lx:300,ly:412},{a:'j3',b:'s3',m:'ortho',label:'否',lx:530,ly:412},
+{a:'j1',b:'s1',m:'v',label:'是',lx:458,ly:180},{a:'j1',b:'s4',m:'h',label:'否',lx:560,ly:132},
+{a:'s1',b:'j2',m:'v'},{a:'j2',b:'ok',m:'h',label:'是',lx:545,ly:276},
+{a:'j2',b:'j3',m:'v',label:'否',lx:458,ly:322},
+{a:'j3',b:'s2',m:'ortho',label:'是',lx:270,ly:400},{a:'j3',b:'s3',m:'ortho',label:'否',lx:520,ly:400},
 {a:'s2',b:'b1',m:'v'},{a:'s3',b:'a1',m:'v'},
 {a:'b1',b:'j1',m:'loop'},{a:'a1',b:'j1',m:'loopUnder'},
-{a:'s4',b:'end',m:'ortho'},{a:'ok',b:'end',m:'v'}];
+{a:'ok',b:'end',m:'endRight'},{a:'s4',b:'end',m:'endFar'}];
 function curSlots(){return LEVEL===1?slotVals:slot2Vals}
 function findN(id,arr){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i];return null}
 function edgePath(e,arr){
@@ -624,13 +683,25 @@ function edgePath(e,arr){
   if(e.m==='v')return 'M '+ax+' '+(a.y+a.h)+' L '+bx+' '+b.y;
   if(e.m==='h')return 'M '+(a.x+a.w)+' '+ay+' L '+b.x+' '+by;
   if(e.m==='ortho'){var my=((a.y+a.h)+b.y)/2;return 'M '+ax+' '+(a.y+a.h)+' L '+ax+' '+my+' L '+bx+' '+my+' L '+bx+' '+b.y}
-  if(e.m==='loop'){var lx=40;return 'M '+a.x+' '+ay+' L '+lx+' '+ay+' L '+lx+' '+by+' L '+b.x+' '+by}
-  /* 右侧分支：先下再左汇入左侧回环，对齐教材 */
-  var lx2=40,y2=a.y+a.h+18;return 'M '+ax+' '+(a.y+a.h)+' L '+ax+' '+y2+' L '+lx2+' '+y2+' L '+lx2+' '+by+' L '+b.x+' '+by;
+  if(e.m==='loop'){var lx=36;return 'M '+a.x+' '+ay+' L '+lx+' '+ay+' L '+lx+' '+by+' L '+b.x+' '+by}
+  /* 右侧 A=cai+1：先下到画布底部再左回，避开「结束」 */
+  if(e.m==='loopUnder'){
+    var lx2=36,y2=605;
+    return 'M '+ax+' '+(a.y+a.h)+' L '+ax+' '+y2+' L '+lx2+' '+y2+' L '+lx2+' '+by+' L '+b.x+' '+by;
+  }
+  /* 猜对了 → 结束：先右再下，不穿过 ③/A 分支 */
+  if(e.m==='endRight'){
+    var rx=a.x+a.w+28;
+    return 'M '+(a.x+a.w)+' '+ay+' L '+rx+' '+ay+' L '+rx+' '+by+' L '+b.x+' '+by;
+  }
+  /* ④ → 结束：沿最右侧竖下再拐入结束 */
+  var far=945;
+  return 'M '+(a.x+a.w)+' '+ay+' L '+far+' '+ay+' L '+far+' '+by+' L '+(b.x+b.w)+' '+by;
 }
 function renderFlow(){
   var ns=LEVEL===1?N1:N2,es=LEVEL===1?E1:E2,sv=curSlots();
-  var h='<svg class="lines" viewBox="0 0 1000 620" preserveAspectRatio="none"><defs>'+
+  var vbH=LEVEL===1?620:640, yDiv=vbH/100;
+  var h='<svg class="lines" viewBox="0 0 1000 '+vbH+'" preserveAspectRatio="none"><defs>'+
     '<marker id="arw" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#9aa9cc"/></marker></defs>';
   for(var i=0;i<es.length;i++){
     h+='<path d="'+edgePath(es[i],ns)+'" fill="none" stroke="#9aa9cc" stroke-width="2" marker-end="url(#arw)"/>';
@@ -649,9 +720,10 @@ function renderFlow(){
       else if(LEVEL===1){txt='空位 '+(n.id==='s1'?'①':'②')}
       else{txt=SLOT2_LABEL[n.id]||'空位'}
     }
-    h+='<div id="nd_'+n.id+'" class="'+cls+'" data-id="'+n.id+'" style="left:'+(n.x/10)+'%;top:'+(n.y/6.2)+'%;width:'+(n.w/10)+'%;height:'+(n.h/6.2)+'%"><span>'+txt+'</span></div>';
+    h+='<div id="nd_'+n.id+'" class="'+cls+'" data-id="'+n.id+'" style="left:'+(n.x/10)+'%;top:'+(n.y/yDiv)+'%;width:'+(n.w/10)+'%;height:'+(n.h/yDiv)+'%"><span>'+txt+'</span></div>';
   }
   $('canvas').innerHTML=h;
+  $('canvas').style.aspectRatio=LEVEL===1?'1000/620':'1000/640';
   var slots=$('canvas').querySelectorAll('.node.slot');
   for(var k=0;k<slots.length;k++){
     (function(el){
@@ -693,19 +765,6 @@ function place(target,val){
   selCard=null;renderFlow();renderPool();
 }
 function setResult(t,k){$('resultFlow').textContent=t;$('resultFlow').className='result'+(k?' '+k:'')}
-var lvls=document.querySelectorAll('.level');
-for(var li=0;li<lvls.length;li++){
-  lvls[li].onclick=function(){
-    for(var q=0;q<lvls.length;q++)lvls[q].classList.remove('on');
-    this.classList.add('on');LEVEL=parseInt(this.dataset.l,10);selCard=null;
-    $('levelDesc').innerHTML=LEVEL===1?
-      '在数字范围 1～33 中，宝藏数字用 <b>da</b> 表示（da = 23），每次猜的数用 <b>cai</b> 表示。请拖动下方模块，补全<b>顺序查找法</b>流程图。':
-      '在数字范围 1～33 中，da = 23，每次猜的数用 <b>cai</b> 表示，范围起点用 <b>A</b>、终点用 <b>B</b> 表示。请把下方卡片拖入流程图中的 ①②③④ 空缺（与教材探究活动2一致）。';
-    $('runFlow').disabled=!flowPass[LEVEL];
-    setResult('把卡片放好后再检查。','');
-    renderFlow();renderPool();
-  };
-}
 renderFlow();renderPool();
 </script>
 <script>
@@ -726,67 +785,154 @@ $('checkFlow').onclick=function(){
   flowPass[LEVEL]=true;
   setResult(LEVEL===1?'全对！cai 从 1 开始，每次 +1，一个都不放过——这就是顺序查找法。点「带入数值跑一跑」看看它怎么执行。':
     '全对！① 计算中间值cai、② 输出猜大了、③ 输出猜小了、④ 输出找不到。','ok');
-  $('runFlow').disabled=false;
-  lvls[LEVEL-1].classList.add('done');
-  if(flowPass[1]&&flowPass[2])$('doneB').disabled=false;
+  $('doneB').disabled=false;
 };
 $('clearFlow').onclick=function(){
   if(LEVEL===1){slotVals={s1:null,s2:null}}
   else{slot2Vals={s1:null,s2:null,s3:null,s4:null}}
   flowPass[LEVEL]=false;selCard=null;
-  lvls[LEVEL-1].classList.remove('done');
-  $('runFlow').disabled=true;$('doneB').disabled=true;
+  $('doneB').disabled=true;
+  if(typeof stopFlowRun==='function')stopFlowRun();
+  if(typeof resetFlowRunPanel==='function')resetFlowRunPanel();
   setResult('已清空，重新拼一次。','');
   renderFlow();renderPool();
 };
-var RUN1=[
- ['start','开始：准备按顺序一个一个试'],
- ['da','da = 23，这就是要找的幸运数'],
- ['s1','cai = 1，从第一个数开始'],
- ['j1','cai < 34 ? 1 < 34 → 是，继续往里走'],
- ['j2','cai == da ? 1 ≠ 23 → 否'],
- ['s2','cai = cai + 1，变成 2'],
- ['j1','回到判断：2、3、4……一直重复到 cai = 23'],
- ['j2','cai == da ? 23 = 23 → 是！'],
- ['found','输出「找到」，一共比较了 23 次'],
- ['end','结束']
-];
-var RUN2=[
- ['start','开始'],['init','da=23，A=1，B=33'],
- ['j1','A <= B ? 1 <= 33 → 是'],
- ['s1','① 计算中间值cai：cai = ⌊(1+33)÷2⌋ = 17'],
- ['j2','cai = da ? 17 ≠ 23 → 否'],
- ['j3','da < cai ? 23 < 17 不成立 → 猜小了'],
- ['s3','③ 输出猜小了'],
- ['a1','A = cai+1 = 18，左半边被划掉'],
- ['j1','A <= B ? 18 <= 33 → 是，再来一轮'],
- ['s1','cai 依次变成 25 → 21 → 23，每轮折半'],
- ['j2','cai = da ? 23 = 23 → 是！'],
- ['ok',"输出'猜对了'"],
- ['end','结束：只用了 4 次']
-];
-var timer=null;
-$('runFlow').onclick=function(){
-  if(timer)clearInterval(timer);
-  var seq=LEVEL===1?RUN1:RUN2,i=0;
-  timer=setInterval(function(){
-    var all=$('canvas').querySelectorAll('.node');
+function buildRun1(){
+  var steps=[
+    ['start','开始：准备按顺序一个一个试',0],
+    ['da','记下幸运数 da = 23',0],
+    ['s1','cai = 1，从第一个数开始猜',0]
+  ];
+  for(var cai=1;cai<=23;cai++){
+    var pace=(cai<=3||cai>=21)?0:1; // 开头/结尾慢看，中间加快
+    steps.push(['j1','判断：cai < 34 ？ '+cai+' < 34 → 是',pace]);
+    if(cai===23){
+      steps.push(['j2','判断：cai == da ？ 23 = 23 → 是！找到了',0]);
+      steps.push(['found','输出「找到」。一共比较了 23 次',0]);
+      break;
+    }
+    steps.push(['j2','判断：cai == da ？ '+cai+' ≠ 23 → 否',pace]);
+    steps.push(['s2','cai = cai + 1，变成 '+(cai+1)+'，再回去判断',pace]);
+  }
+  steps.push(['end','结束：顺序查找要一个一个试到目标',0]);
+  return steps;
+}
+function buildRun2(){
+  // 二分查找：1～33 找 23，完整展开每一轮
+  var rounds=[
+    {A:1,B:33,cai:17,eq:false,less:false,next:'A',nv:18,tip:'猜小了，丢掉左边'},
+    {A:18,B:33,cai:25,eq:false,less:true,next:'B',nv:24,tip:'猜大了，丢掉右边'},
+    {A:18,B:24,cai:21,eq:false,less:false,next:'A',nv:22,tip:'猜小了，丢掉左边'},
+    {A:22,B:24,cai:23,eq:true}
+  ];
+  var steps=[
+    ['start','开始',0],
+    ['init','设置：da = 23，A = 1，B = 33',0]
+  ];
+  for(var r=0;r<rounds.length;r++){
+    var x=rounds[r];
+    steps.push(['j1','判断：A <= B ？ '+x.A+' <= '+x.B+' → 是，继续',0]);
+    steps.push(['s1','① 计算中间值：cai = ⌊('+x.A+'+'+x.B+')÷2⌋ = '+x.cai,0]);
+    if(x.eq){
+      steps.push(['j2','判断：cai = da ？ '+x.cai+' = 23 → 是！',0]);
+      steps.push(['ok',"输出'猜对了'。一共比较了 4 次",0]);
+      break;
+    }
+    steps.push(['j2','判断：cai = da ？ '+x.cai+' ≠ 23 → 否',0]);
+    if(x.less){
+      steps.push(['j3','判断：da < cai ？ 23 < '+x.cai+' → 是（猜大了）',0]);
+      steps.push(['s2','② 输出「猜大了」',0]);
+      steps.push(['b1','B = cai - 1 = '+x.nv+'，范围变成 A='+x.A+'～B='+x.nv,0]);
+    }else{
+      steps.push(['j3','判断：da < cai ？ 23 < '+x.cai+' 不成立 → 否（猜小了）',0]);
+      steps.push(['s3','③ 输出「猜小了」',0]);
+      steps.push(['a1','A = cai + 1 = '+x.nv+'，范围变成 A='+x.nv+'～B='+x.B,0]);
+    }
+  }
+  steps.push(['end','结束：二分查找只要 4 次，比顺序查找快很多',0]);
+  return steps;
+}
+var flowRunTimer=null,flowRunToken=0;
+function stopFlowRun(){
+  if(flowRunTimer){clearTimeout(flowRunTimer);flowRunTimer=null}
+  var canvas=$('canvas');
+  if(canvas){
+    var all=canvas.querySelectorAll('.node');
     for(var k=0;k<all.length;k++)all[k].classList.remove('glow');
-    if(i>=seq.length){clearInterval(timer);timer=null;setResult('跑完啦！同一个问题，两种流程图的步骤数差别很大。','ok');return}
-    var el=$('nd_'+seq[i][0]);
-    if(el)el.classList.add('glow');
-    setResult('第 '+(i+1)+' 步：'+seq[i][1],'');
+  }
+}
+function resetFlowRunPanel(){
+  var log=$('flowRunLog'), prog=$('flowRunProgress'), title=$('flowRunTitle');
+  if(title)title.textContent='逐步演示区';
+  if(prog)prog.textContent='等待开始';
+  if(log)log.innerHTML='<li class="empty-tip" style="border:0;background:transparent;display:block">检查通过后，点上方粉色按钮，这里会逐步列出每一步。</li>';
+}
+function appendFlowStep(n,text,active){
+  var log=$('flowRunLog'); if(!log)return null;
+  if(active){
+    var old=log.querySelectorAll('li.on');
+    for(var i=0;i<old.length;i++){old[i].classList.remove('on');old[i].classList.add('done')}
+  }
+  var li=document.createElement('li');
+  if(active)li.className='on';
+  li.innerHTML='<span class="n">'+n+'</span><span class="t"></span>';
+  li.querySelector('.t').textContent=text;
+  log.appendChild(li);
+  try{li.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){log.scrollTop=log.scrollHeight}
+  return li;
+}
+$('runFlow').onclick=function(){
+  if(!flowPass[LEVEL]){
+    setResult('请先把卡片放对，并点「检查答案」通过后，再带入数值跑一跑。','bad');
+    return;
+  }
+  stopFlowRun();
+  var seq=LEVEL===1?buildRun1():buildRun2();
+  var i=0, token=++flowRunToken;
+  var log=$('flowRunLog'), prog=$('flowRunProgress'), title=$('flowRunTitle');
+  if(log)log.innerHTML='';
+  if(title)title.textContent=LEVEL===1?'顺序查找 · da = 23':'二分查找 · da = 23';
+  if(prog)prog.textContent='共 '+seq.length+' 步';
+  setResult('开始演示：左边看流程图高亮，右边看每一步说明。','');
+  function tick(){
+    if(token!==flowRunToken)return;
+    var canvas=$('canvas');
+    if(!canvas){stopFlowRun();return}
+    var all=canvas.querySelectorAll('.node');
+    for(var k=0;k<all.length;k++)all[k].classList.remove('glow');
+    if(i>=seq.length){
+      stopFlowRun();
+      if(prog)prog.textContent='已完成 '+seq.length+' / '+seq.length+' 步';
+      var last=log&&log.querySelector('li.on');
+      if(last){last.classList.remove('on');last.classList.add('done')}
+      setResult(LEVEL===1?'跑完啦！顺序查找比较了 23 次。':'跑完啦！二分查找只要 4 次。','ok');
+      return;
+    }
+    var step=seq[i], el=$('nd_'+step[0]);
+    if(el){
+      el.classList.add('glow');
+      try{el.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+    }
+    var no=i+1;
+    setResult('第 '+no+' / '+seq.length+' 步：'+step[1],'');
+    if(prog)prog.textContent=no+' / '+seq.length+' 步';
+    appendFlowStep(no,step[1],true);
     i++;
-  },950);
+    var delay=step[2]===1?280:1200;
+    flowRunTimer=setTimeout(tick,delay);
+  }
+  tick();
 };
+$('runFlow').disabled=false;
+$('runFlow').setAttribute('title','先检查通过后再演示；未通过时会提示');
 $('doneB').onclick=function(){
   D=load();D.t2=D.t2||{};
   D.t2.flow1=flowPass[1];D.t2.flow2=flowPass[2];D.t2.flowDone=flowPass[1]&&flowPass[2];
   save(D);
-  $('savedB').textContent='探究二已提交';
-  notifyLearnSpaceComplete(2,{flow1:!!flowPass[1],flow2:!!flowPass[2]});
+  var flowStep=LEVEL===1?1:3;
+  $('savedB').textContent='已提交';
+  notifyLearnSpaceComplete(flowStep,{flow1:!!flowPass[1],flow2:!!flowPass[2]});
 };
-if(D.t2&&D.t2.flowDone)$('savedB').textContent='本机已完成探究2 的两张流程图，可以再练一次。';
 </script>
 <script>
 var KEY='ZJXX_L8_V1';
@@ -922,8 +1068,8 @@ $('doneBtn').onclick=function(){
   D.t3.note=(M1.result==='miss')?'都输出未找到':('少用了 '+(M1.count-M2.count)+' 次');
   D.t3.think=$('thinkTxt').value.trim();
   save(D);
-  $('saved').textContent='探究三已提交';
-  notifyLearnSpaceComplete(3,{seqCount:M1.count,binCount:M2.count,think:D.t3.think,openIdea:D.t3.think});
+  $('saved').textContent='已提交';
+  notifyLearnSpaceComplete(4,{seqCount:M1.count,binCount:M2.count,think:D.t3.think,openIdea:D.t3.think});
 };
 if(D.t3&&D.t3.done){
   $('saved').textContent='本机已完成验证任务，可以换一组参数再跑一次。';

@@ -45,3 +45,24 @@ game01/gunicorn.pid
 # 误生成的命令文件与本地库
 game01/tat*
 game01/data/*.db
+
+# 学生名单导入 / 口令重置等运维脚本（含账号或口令哈希，勿进仓库）
+database/students_import.sql
+database/ops_reset_student_*.sql
+database/sys_user_pwd_backup_*.sql
+
+# 学情数据与学生作品（含姓名/学号/成绩，严禁进公开仓库）
+2021级*.json
+*_小测诊断.json
+*_学习数据分析.json
+六年级上第7课_*/
+编程社区文件/
+export/*学情*/
+export/六年级上册第一单元ABC分档/
+export/六年级上册第一单元小测/
+tmp-case-*/
+
+# 带默认口令的本机导出脚本
+database/export_g6_up_unit1_quiz.py
+database/export_g6_up_lesson6_via_api.py
+database/export_g6_lesson7_python_via_api.py

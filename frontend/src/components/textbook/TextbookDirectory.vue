@@ -37,6 +37,14 @@
             <el-tag v-else-if="mode === 'student'" size="small" :type="tagType(lesson.status)">
               {{ statusText(lesson.status) }}
             </el-tag>
+            <button
+              v-if="mode === 'student' && showAdviceBtn(lesson)"
+              type="button"
+              class="advice-btn"
+              @click.stop="onAdviceClick(lesson)"
+            >
+              学习建议
+            </button>
           </div>
         </div>
       </section>
@@ -49,6 +57,8 @@
 import { computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { isExpiredLesson, expiredLessonMeta } from '../../constants/expiredLessons'
+import { isUnitQuizLesson, studentUnitQuizAdvicePath } from '../../utils/unitQuiz'
+import { useRouter } from 'vue-router'
 
 const props = defineProps({
   tree: { type: Object, required: true },
@@ -56,6 +66,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['lesson-click'])
+const router = useRouter()
 
 const totalLessons = computed(() => {
   if (!props.tree?.units) return 0
@@ -72,6 +83,14 @@ const onLessonClick = (lesson) => {
     return
   }
   emit('lesson-click', lesson)
+}
+
+/** 单元小测卡片显示「学习建议」（未交会提示先完成小测） */
+const showAdviceBtn = (lesson) =>
+  props.mode === 'student' && !isExpired(lesson) && isUnitQuizLesson(lesson)
+
+const onAdviceClick = (lesson) => {
+  router.push(studentUnitQuizAdvicePath(lesson.id))
 }
 
 const statusClass = (s) => ({ NOT_STARTED: 'not-started', IN_PROGRESS: 'in-progress', COMPLETED: 'completed' }[s] || '')
@@ -161,5 +180,20 @@ const tagType = (s) => ({ NOT_STARTED: 'info', IN_PROGRESS: 'warning', COMPLETED
 }
 .lesson-card.expired .lesson-title {
   color: #64748b;
+}
+.advice-btn {
+  margin-top: 10px;
+  width: 100%;
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.advice-btn:hover {
+  background: #dbeafe;
 }
 </style>

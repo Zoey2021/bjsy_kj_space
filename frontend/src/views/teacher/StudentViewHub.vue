@@ -9,20 +9,43 @@
 
     <div class="tw-body">
       <div class="cards">
+        <button type="button" class="entry-card" @click="router.push('/teacher/python-lab')">
+          <span class="entry-icon">🐍</span>
+          <b>Python 实验室</b>
+          <span class="entry-desc">上面写程序，下面看结果，用单步看每一行怎么运行。</span>
+        </button>
         <button type="button" class="entry-card" @click="router.push('/teacher/tech-world/scratch')">
           <span class="entry-icon">🧩</span>
           <b>编程作品社区</b>
-          <span>上传作品供学生在线玩耍与点赞；也可审核学生投稿。</span>
+          <span class="entry-desc">控制对学生开放、上传作品供试玩点赞，并审核学生投稿。</span>
         </button>
         <button type="button" class="entry-card" @click="router.push('/teacher/tech-world/mall')">
           <span class="entry-icon">🎁</span>
           <b>积分商城</b>
-          <span>星星、等级和奖品，按演示积分预览兑换流程。</span>
+          <span class="entry-desc">星星、等级和奖品，按演示积分预览兑换流程。</span>
         </button>
+        <div class="entry-card typing-card">
+          <button type="button" class="entry-open" @click="router.push('/teacher/tech-world/mystery')">
+            <span class="entry-icon">⌨️</span>
+            <b>文字大作战</b>
+            <span class="entry-desc">科技奥秘里的打字游戏。开关打开后，全班学生才能进入。</span>
+          </button>
+          <div class="entry-switch">
+            <span>{{ typingOpen ? '学生端开放中' : '学生端已关闭' }}</span>
+            <el-switch
+              v-model="typingOpen"
+              inline-prompt
+              active-text="开"
+              inactive-text="关"
+              :loading="savingTyping"
+              @change="onTypingSwitch"
+            />
+          </div>
+        </div>
         <button type="button" class="entry-card" @click="router.push('/teacher/tech-world/park')">
           <span class="entry-icon">🎮</span>
           <b>游学乐园</b>
-          <span>打开游戏看看效果，预览模式不扣积分。</span>
+          <span class="entry-desc">打开游戏看看效果，预览模式不扣积分。</span>
         </button>
       </div>
       <p class="note">个人中心、学习记录和积分榜可在打开某一课后，用课时内快捷入口查看。</p>
@@ -31,9 +54,36 @@
 </template>
 
 <script setup>
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { getTypingBattleSettings, saveTeacherTypingBattleSettings } from '../../api'
 
 const router = useRouter()
+const typingOpen = ref(true)
+const savingTyping = ref(false)
+
+const onTypingSwitch = async (val) => {
+  savingTyping.value = true
+  try {
+    const res = await saveTeacherTypingBattleSettings({ enabled: !!val })
+    typingOpen.value = res.data?.enabled !== false
+    ElMessage.success(val ? '已对学生开放文字大作战' : '已关闭，学生暂时无法进入')
+  } catch {
+    typingOpen.value = !val
+  } finally {
+    savingTyping.value = false
+  }
+}
+
+onMounted(async () => {
+  try {
+    const res = await getTypingBattleSettings()
+    typingOpen.value = res.data?.enabled !== false
+  } catch {
+    typingOpen.value = true
+  }
+})
 </script>
 
 <style scoped>
@@ -97,10 +147,43 @@ const router = useRouter()
   color: #312e81;
   margin-bottom: 6px;
 }
-.entry-card span:last-child {
+.entry-card .entry-desc {
   color: #64748b;
   font-size: 13px;
   line-height: 1.6;
+}
+.typing-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  cursor: default;
+}
+.typing-card:hover { transform: none; }
+.entry-open {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 18px 16px 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.entry-open b {
+  display: block;
+  font-size: 16px;
+  color: #312e81;
+  margin-bottom: 6px;
+}
+.entry-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 12px 12px;
+  padding-top: 10px;
+  border-top: 1px solid #eef2ff;
+  color: #4338ca;
+  font-size: 13px;
+  font-weight: 700;
 }
 .note {
   margin: 16px 0 0;

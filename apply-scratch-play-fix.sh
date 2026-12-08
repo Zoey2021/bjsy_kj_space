@@ -8,7 +8,7 @@ cd "$ROOT"
 
 need=(
   frontend/public/scratch-player/index.html
-  frontend/public/scratch-samples/jiangchenxi.sb3
+  frontend/public/scratch-samples/sample-starship.sb3
   frontend/src/views/student/ScratchProjectDetail.vue
   frontend/src/views/teacher/ScratchReview.vue
   frontend/nginx.conf
@@ -46,6 +46,6 @@ docker compose up -d --force-recreate backend frontend
 echo "等待 backend 起来…"
 sleep 28
 docker ps --format 'table {{.Names}}\t{{.Status}}' | grep -E 'learn-backend|learn-frontend|learn-mysql' || true
-docker compose logs --tail=30 backend | grep -E 'Scratch|江辰兮|Started LearnSpace|ERROR' || true
+docker compose logs --tail=30 backend | grep -E 'Scratch|Started LearnSpace|ERROR' || true
 
 echo "完成。请学生强制刷新后：科技空间 → 编程作品社区 → 打开作品试玩（无下载按钮）。"

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>文字大作战</title>
+    <link rel="stylesheet" href="/typing-battle/assets/style.css?v=20261203" />
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <div id="hud" class="hud hidden">
+        <div class="hud-cell">
+          <span class="hud-label">波次</span>
+          <span id="hud-wave" class="hud-value">1</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">分数</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">连击</span>
+          <span id="hud-combo" class="hud-value">×1</span>
+        </div>
+        <div class="hud-cell hud-hp">
+          <span class="hud-label">生命</span>
+          <div class="hp-bar"><div id="hud-hp-fill" class="hp-fill"></div></div>
+        </div>
+        <div class="hud-cell">
+          <button id="btn-pause" class="hud-btn" type="button">暂停</button>
+        </div>
+      </div>
+
+      <div id="typing-bar" class="typing-bar hidden">
+        <div class="typing-current" id="typing-current">输入怪物身上的文字</div>
+        <div class="typing-input-row">
+          <input id="typing-input"
+                 class="typing-input"
+                 type="text"
+                 autocomplete="off"
+                 autocorrect="off"
+                 autocapitalize="off"
+                 spellcheck="false"
+                 enterkeyhint="send"
+                 placeholder="输入文字，选词上屏或按回车击发…" />
+          <button id="btn-fire" class="typing-btn" type="button">攻击 ⚡</button>
+        </div>
+        <div class="typing-tip">拼音选词上屏 / 按回车 / 点击“攻击”均可开火 · ESC 暂停</div>
+      </div>
+
+      <section id="screen-intro" class="screen">
+        <div class="screen-card">
+          <h1 class="title-glow">文字大作战</h1>
+          <p class="subtitle">TYPE TO DEFEND</p>
+          <ul class="rule-list">
+            <li>你在中心守护文字能量，文字怪物会从四周逼近</li>
+            <li>输入怪物身上的正确文字，即可发射能量并击杀它</li>
+            <li>难度依次升级：单个字 → 两字词组 → 成语词组 → 古诗诗句</li>
+            <li>每 5 波出现 BOSS，连续击杀会积累连击并获得更高分</li>
+            <li>打完一局，最高分会记入本班排行榜</li>
+          </ul>
+          <div class="screen-actions">
+            <button id="btn-start" class="btn btn-primary" type="button">开始游戏</button>
+            <button id="btn-show-board" class="btn btn-ghost" type="button">排行榜</button>
+          </div>
+          <div class="hint-row">
+            <span>建议在带物理键盘的电脑上体验 · 触屏用户可点击输入框唤起键盘</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-pause" class="screen hidden">
+        <div class="screen-card">
+          <h2 class="title-glow">已暂停</h2>
+          <div class="screen-actions">
+            <button id="btn-resume" class="btn btn-primary" type="button">继续</button>
+            <button id="btn-restart-from-pause" class="btn btn-ghost" type="button">重新开始</button>
+            <button id="btn-quit" class="btn btn-ghost" type="button">退出到首页</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-wave" class="screen hidden">
+        <div class="wave-banner">
+          <div class="wave-sub">文字波次</div>
+          <div id="wave-num" class="wave-num">1</div>
+          <div id="wave-tag" class="wave-tag">普通波次</div>
+        </div>
+      </section>
+
+      <section id="screen-over" class="screen hidden">
+        <div class="screen-card">
+          <h2 class="title-glow danger">阵亡</h2>
+          <div class="result-grid">
+            <div><div class="result-label">最终得分</div><div id="result-score" class="result-value">0</div></div>
+            <div><div class="result-label">抵达波次</div><div id="result-wave" class="result-value">1</div></div>
+            <div><div class="result-label">最高连击</div><div id="result-combo" class="result-value">0</div></div>
+            <div><div class="result-label">击杀</div><div id="result-kills" class="result-value">0</div></div>
+            <div><div class="result-label">命中率</div><div id="result-acc" class="result-value">0%</div></div>
+            <div><div class="result-label">星级</div><div id="result-stars" class="result-value">★</div></div>
+          </div>
+          <div id="new-record" class="new-record hidden">★ 新纪录 ★</div>
+          <div class="screen-actions">
+            <button id="btn-retry" class="btn btn-primary" type="button">再战一局</button>
+            <button id="btn-show-board2" class="btn btn-ghost" type="button">查看排行榜</button>
+            <button id="btn-back-home" class="btn btn-ghost" type="button">返回首页</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-closed" class="screen hidden">
+        <div class="screen-card">
+          <h1 class="title-glow">暂未开放</h1>
+          <p class="subtitle">老师还没有开放文字大作战</p>
+          <p class="hint-row">请等老师打开后再来。</p>
+        </div>
+      </section>
+
+      <section id="screen-board" class="screen hidden">
+        <div class="screen-card">
+          <h2 class="title-glow">班级排行榜</h2>
+          <div class="board-empty hidden" id="board-empty">还没有记录，去打一局吧！</div>
+          <ol id="board-list" class="board-list"></ol>
+          <div class="screen-actions">
+            <button id="btn-board-back" class="btn btn-primary" type="button">返回</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="float-layer" class="float-layer"></div>
+    </main>
+    <script type="module" src="/typing-battle/assets/app.js?v=20261208a"></script>
+  </body>
+</html>

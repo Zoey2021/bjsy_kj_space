@@ -52,7 +52,7 @@ public class G6UpLesson567ScaffoldSeeder implements ApplicationRunner {
                 "第二单元 算法的效率",
                 new String[]{"第8课 算法的多样性"},
                 "seed/g6-up-lesson8-scaffold.json",
-                "折半涂色卡"));
+                "需要时再点求助"));
     }
 
     private final JdbcTemplate jdbcTemplate;

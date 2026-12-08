@@ -127,19 +127,21 @@ const goSchoolLesson = (lesson) => {
 .outline-page {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 8px 16px 40px;
-  min-height: calc(100vh - 64px);
+  padding: 8px 16px 48px;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
 }
 .outline-page.is-school {
   width: 100%;
-  height: 100%;
+  height: auto;
   max-width: none;
   min-height: 0;
   margin: 0;
-  padding: 0;
+  padding: 0 0 24px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   align-self: stretch;
   box-sizing: border-box;
 }
@@ -148,8 +150,9 @@ const goSchoolLesson = (lesson) => {
   margin-bottom: 8px;
 }
 .outline-page.is-school :deep(.catalog) {
-  flex: 1;
+  flex: none;
   min-height: 0;
+  overflow: visible;
 }
 .hub-header {
   display: flex;
@@ -158,8 +161,15 @@ const goSchoolLesson = (lesson) => {
   gap: 12px;
   margin-bottom: 8px;
 }
+.hub-tabs {
+  overflow: visible;
+}
 .hub-tabs :deep(.el-tabs__content) {
   padding-top: 8px;
+  overflow: visible;
+}
+.hub-tabs :deep(.el-tab-pane) {
+  overflow: visible;
 }
 .pdf-pane {
   height: calc(100vh - 200px);

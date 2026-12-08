@@ -4,9 +4,10 @@
       <div>
         <button type="button" class="back" @click="router.push('/student/tech-space')">← 科技空间</button>
         <h1>编程作品社区</h1>
-        <p>看看老师推荐和同学作品，点进去就能玩，给喜欢的作品点赞！</p>
+        <p v-if="!closed">看看老师推荐和同学作品，点进去就能玩，给喜欢的作品点赞！</p>
+        <p v-else>老师暂未开放编程作品社区，开放后即可浏览、试玩与投稿。</p>
       </div>
-      <div class="head-actions">
+      <div v-if="!closed" class="head-actions">
         <div class="sort">
           <button type="button" :class="{ on: sort === 'hot' }" @click="changeSort('hot')">最受欢迎</button>
           <button type="button" :class="{ on: sort === 'new' }" @click="changeSort('new')">最新发布</button>
@@ -15,6 +16,13 @@
       </div>
     </header>
 
+    <div v-if="closed && !loading" class="closed">
+      <b>暂未开放</b>
+      <p>请等待老师在「科技世界 → 编程作品社区」中开启后再来。</p>
+      <el-button type="primary" @click="router.push('/student/tech-space')">返回科技空间</el-button>
+    </div>
+
+    <template v-if="!closed">
     <section v-if="mine.length" class="mine">
       <h3>我的投稿</h3>
       <div class="mine-list">
@@ -91,6 +99,7 @@
         <el-button type="primary" :loading="publishing" @click="publish">提交审核</el-button>
       </template>
     </el-dialog>
+    </template>
   </div>
 </template>
 
@@ -99,6 +108,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
+  getScratchSettings,
   likeScratchProject,
   listMyScratchProjects,
   listScratchProjects,
@@ -109,6 +119,7 @@ const router = useRouter()
 const loading = ref(false)
 const publishing = ref(false)
 const showPublish = ref(false)
+const closed = ref(false)
 const likingId = ref(null)
 const sort = ref('hot')
 const list = ref([])
@@ -128,6 +139,13 @@ const onCoverError = (e) => {
 const load = async () => {
   loading.value = true
   try {
+    const settings = await getScratchSettings().catch(() => ({ data: { enabled: true } }))
+    closed.value = settings.data?.enabled === false
+    if (closed.value) {
+      list.value = []
+      mine.value = []
+      return
+    }
     const [pub, my] = await Promise.all([
       listScratchProjects(sort.value),
       listMyScratchProjects().catch(() => ({ data: [] }))
@@ -214,6 +232,26 @@ onMounted(load)
   margin: 0 auto;
   padding: 4px 4px 28px;
   box-sizing: border-box;
+}
+.closed {
+  margin-top: 24px;
+  padding: 40px 24px;
+  text-align: center;
+  background: #f8fafc;
+  border-radius: 16px;
+  border: 1px dashed #cbd5e1;
+}
+.closed b {
+  display: block;
+  font-size: 18px;
+  color: #334155;
+  margin-bottom: 8px;
+}
+.closed p {
+  margin: 0 0 16px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
 }
 .head {
   display: flex;

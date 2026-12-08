@@ -122,10 +122,10 @@
                 :key="code"
                 type="button"
                 :class="{ on: teacherScaffold === code }"
-                @click="teacherScaffold = code"
-              >
-                {{ code }}档
-              </button>
+                  @click="teacherScaffold = code"
+                >
+                  {{ tierSwitchLabel(code) }}
+                </button>
             </div>
             <el-button
               v-if="currentIframeSrc"
@@ -149,6 +149,7 @@
           v-if="currentScaffoldContent && !playFullscreen && !hideInlineScaffold"
           :lesson-id="visitLessonId"
           :activity-index="currentActivity.index"
+          :level="scaffoldLevel"
           :content="currentScaffoldContent"
           :preview="isTeacherPreview"
         />
@@ -165,7 +166,7 @@
                   :class="{ on: teacherScaffold === code }"
                   @click="teacherScaffold = code"
                 >
-                  {{ code }}档
+                  {{ tierSwitchLabel(code) }}
                 </button>
               </div>
               <el-button size="small" @click="refreshActivity(currentActivity.index)">刷新本栏</el-button>
@@ -340,9 +341,10 @@ const lessonGradeName = ref('')
 const resources = ref([])
 const tasks = ref([])
 const textbookPdfUrl = ref('')
-const lessonExpired = computed(() =>
-  !isTeacherPreview.value && isExpiredLesson(lesson.value, lessonGradeName.value)
-)
+const lessonExpired = computed(() => {
+  if (isTeacherPreview.value) return false
+  return isExpiredLesson(lesson.value, lessonGradeName.value)
+})
 const expiredMeta = computed(() =>
   expiredLessonMeta(lesson.value, lessonGradeName.value)
 )
@@ -463,6 +465,8 @@ const currentActivityTitle = computed(() => {
   return activityMenuLabel(act)
 })
 
+const tierSwitchLabel = (code) => ({ A: 'A 少帮助', B: 'B 标准', C: 'C 多帮助' }[code] || code)
+
 const scaffoldLevel = computed(() => {
   if (showTeacherTierSwitch.value) {
     const picked = String(teacherScaffold.value || 'B').toUpperCase()
@@ -510,7 +514,9 @@ const appendActivityParams = (path, act) => {
       : path.includes('/lessons/g6-up-lesson7/')
         ? '&v=20261103b'
       : path.includes('/lessons/g6-up-lesson8/')
-        ? '&v=20261122b'
+        ? '&v=20261204a'
+      : path.includes('/lessons/g6-up-lesson9/')
+        ? '&v=20261207a'
       : path.includes('/lessons/g4-up-lesson7/')
         ? '&v=20261105a'
       : path.includes('/lessons/g4-up-lesson8/')

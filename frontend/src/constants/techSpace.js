@@ -3,7 +3,7 @@
  */
 export const TECH_SPACE = {
   title: '科技空间',
-  subtitle: '编程作品社区与项目化学习'
+  subtitle: '编程作品社区、Python 实验室与科技奥秘'
 }
 
 export const TECH_SPACE_ENTRIES = [
@@ -15,10 +15,17 @@ export const TECH_SPACE_ENTRIES = [
     tone: 'indigo'
   },
   {
-    id: 'pbl',
-    name: '项目化学习',
-    desc: '用 Python 与 AI 设计小游戏，完成自己的作品。',
-    path: '/student/pbl',
+    id: 'python-lab',
+    name: 'Python 实验室',
+    desc: '上面写程序，下面看结果。写完可以保存，下次打开还在。',
+    path: '/student/python-lab',
+    tone: 'amber'
+  },
+  {
+    id: 'tech-mystery',
+    name: '科技奥秘',
+    desc: '文字大作战：输入怪物身上的字守住能量，最高分记入班级排行榜。',
+    path: '/student/tech-space/mystery',
     tone: 'teal'
   }
 ]

@@ -48,6 +48,10 @@ function leaveToLogin(text) {
 request.interceptors.response.use(
   res => {
     const data = res.data
+    // 文件下载（blob）不走统一 ApiResponse 包装
+    if (res.config && res.config.responseType === 'blob') {
+      return res
+    }
     if (data.code !== 200) {
       notice(data.message || '请求失败')
       return Promise.reject(data)

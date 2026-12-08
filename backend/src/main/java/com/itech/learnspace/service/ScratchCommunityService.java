@@ -1,18 +1,24 @@
 package com.itech.learnspace.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itech.learnspace.config.ActivityProperties;
 import com.itech.learnspace.entity.SysUser;
 import com.itech.learnspace.exception.BusinessException;
 import com.itech.learnspace.repository.SysClassRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -26,18 +32,26 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 @Service
 public class ScratchCommunityService {
+
+    private static final Logger log = LoggerFactory.getLogger(ScratchCommunityService.class);
 
     public static final String STATUS_PENDING = "pending";
     public static final String STATUS_PUBLISHED = "published";
     public static final String STATUS_REJECTED = "rejected";
     public static final String STATUS_WITHDRAWN = "withdrawn";
 
+    /** 内置示范作品的展示作者：学生作品一律化名，不展示真实姓名 */
+    private static final String BUILTIN_AUTHOR = "匿名同学";
+
     private final JdbcTemplate jdbcTemplate;
     private final SysClassRepository classRepository;
     private final ActivityProperties activityProperties;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public ScratchCommunityService(JdbcTemplate jdbcTemplate,
                                    SysClassRepository classRepository,
@@ -49,6 +63,12 @@ public class ScratchCommunityService {
 
     @PostConstruct
     public void ensureSchema() {
+        jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS learn_scratch_community_setting ("
+                + "id INT NOT NULL,"
+                + "config_json TEXT NOT NULL,"
+                + "updated_at DATETIME NULL,"
+                + "PRIMARY KEY (id)"
+                + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS scratch_project ("
                 + "id BIGINT PRIMARY KEY AUTO_INCREMENT,"
                 + "title VARCHAR(120) NOT NULL,"
@@ -86,26 +106,37 @@ public class ScratchCommunityService {
                 "UPDATE scratch_project SET status = ?, published = 0, updated_at = NOW() "
                         + "WHERE (sb3_path IS NULL OR TRIM(sb3_path) = '')",
                 STATUS_WITHDRAWN);
-        // 江辰兮内置样例（按 sb3 路径幂等上架）
-        ensureBuiltinSample("勇闯星际", "江辰兮", "2021级9班",
-                "/scratch-samples/jiangchenxi.sb3",
-                "/scratch-samples/jiangchenxi-cover.png");
-        ensureBuiltinSample("猫抓老鼠", "江辰兮", "2021级9班",
-                "/scratch-samples/jiangchenxi-cat-mouse.sb3",
-                "/scratch-samples/jiangchenxi-cat-mouse-cover.png");
-        // 兼容旧标题「609班江辰兮」：若仍挂旧路径，归并到「勇闯星际」
-        if (resolveExistingFile("/scratch-samples/jiangchenxi.sb3") != null) {
-            jdbcTemplate.update(
-                    "UPDATE scratch_project SET title = ?, author_name = ?, class_name = ?, cover_url = ?, "
-                            + "sb3_path = ?, status = ?, published = 1, featured = 1, "
-                            + "reject_reason = NULL, updated_at = NOW() "
-                            + "WHERE title = '609班江辰兮' OR (title LIKE '%江辰兮%' AND title <> '猫抓老鼠' "
-                            + "AND title <> '勇闯星际' AND (sb3_path IS NULL OR sb3_path = '' "
-                            + "OR sb3_path = '/scratch-samples/jiangchenxi.sb3'))",
-                    "勇闯星际", "江辰兮", "2021级9班",
-                    "/scratch-samples/jiangchenxi-cover.png",
-                    "/scratch-samples/jiangchenxi.sb3", STATUS_PUBLISHED);
+        // 早期示范作品曾用学生真名命名，先把旧路径/旧作者迁移为化名，再按新路径幂等上架
+        migrateLegacySample("/scratch-samples/jiangchenxi.sb3",
+                "/scratch-samples/sample-starship.sb3",
+                "/scratch-samples/sample-starship-cover.png", "勇闯星际");
+        migrateLegacySample("/scratch-samples/jiangchenxi-cat-mouse.sb3",
+                "/scratch-samples/sample-cat-mouse.sb3",
+                "/scratch-samples/sample-cat-mouse-cover.png", "猫抓老鼠");
+        ensureBuiltinSample("勇闯星际", BUILTIN_AUTHOR, "2021级9班",
+                "/scratch-samples/sample-starship.sb3",
+                "/scratch-samples/sample-starship-cover.png");
+        ensureBuiltinSample("猫抓老鼠", BUILTIN_AUTHOR, "2021级9班",
+                "/scratch-samples/sample-cat-mouse.sb3",
+                "/scratch-samples/sample-cat-mouse-cover.png");
+        backfillOpeningCovers();
+    }
+
+    /** 旧路径 → 新路径迁移（幂等）。新路径已有记录时删除旧记录，避免同一作品重复出现。 */
+    private void migrateLegacySample(String oldPath, String newPath, String coverUrl, String title) {
+        if (resolveExistingFile(newPath) == null) {
+            return;
         }
+        Integer exists = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM scratch_project WHERE sb3_path = ?", Integer.class, newPath);
+        if (exists != null && exists > 0) {
+            jdbcTemplate.update("DELETE FROM scratch_project WHERE sb3_path = ?", oldPath);
+            return;
+        }
+        jdbcTemplate.update(
+                "UPDATE scratch_project SET sb3_path = ?, cover_url = ?, title = ?, author_name = ?, "
+                        + "updated_at = NOW() WHERE sb3_path = ?",
+                newPath, coverUrl, title, BUILTIN_AUTHOR, oldPath);
     }
 
     /** 内置示范作品：存在 .sb3 则发布/刷新元数据；仅按 sb3_path 匹配，互不覆盖。 */
@@ -147,8 +178,65 @@ public class ScratchCommunityService {
         }
     }
 
+    /** 全校开关：对学生是否开放编程作品社区（默认开启） */
+    public Map<String, Object> getSettings() {
+        return normalizeSettings(readSettingsRaw());
+    }
+
+    public Map<String, Object> saveSettings(Map<String, Object> body) {
+        Map<String, Object> clean = normalizeSettings(body);
+        try {
+            String json = objectMapper.writeValueAsString(clean);
+            jdbcTemplate.update(
+                    "INSERT INTO learn_scratch_community_setting (id, config_json, updated_at) VALUES (1, ?, NOW()) "
+                            + "ON DUPLICATE KEY UPDATE config_json = VALUES(config_json), updated_at = NOW()",
+                    json);
+        } catch (Exception e) {
+            throw new BusinessException("编程社区设置保存失败");
+        }
+        return clean;
+    }
+
+    public boolean isCommunityOpen() {
+        return !Boolean.FALSE.equals(getSettings().get("enabled"));
+    }
+
+    /** 学生侧接口：关闭时拒绝访问；教师/管理员不受影响 */
+    public void requireOpenForStudent(SysUser user) {
+        if (user != null && ("TEACHER".equals(user.getRole()) || "ADMIN".equals(user.getRole()))) {
+            return;
+        }
+        if (!isCommunityOpen()) {
+            throw new BusinessException(403, "编程作品社区暂未开放，请等待老师开启");
+        }
+    }
+
+    private Map<String, Object> readSettingsRaw() {
+        try {
+            List<String> rows = jdbcTemplate.query(
+                    "SELECT config_json FROM learn_scratch_community_setting WHERE id = 1 LIMIT 1",
+                    (rs, rowNum) -> rs.getString(1));
+            if (!rows.isEmpty() && StringUtils.hasText(rows.get(0))) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> parsed = objectMapper.readValue(rows.get(0), Map.class);
+                return parsed;
+            }
+        } catch (Exception ignored) {
+            // 读失败时按默认开启处理
+        }
+        return null;
+    }
+
+    private Map<String, Object> normalizeSettings(Map<String, Object> body) {
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        Object en = body == null ? null : body.get("enabled");
+        out.put("enabled", en == null || Boolean.parseBoolean(String.valueOf(en)));
+        return out;
+    }
+
     /** 社区广场：仅已发布（老师推荐优先） */
     public List<Map<String, Object>> list(String sort, SysUser viewer) {
+        requireOpenForStudent(viewer);
         String order = "hot".equalsIgnoreCase(sort)
                 ? "featured DESC, like_count DESC, view_count DESC, id DESC"
                 : "featured DESC, id DESC";
@@ -169,6 +257,7 @@ public class ScratchCommunityService {
         if (student == null || !"STUDENT".equals(student.getRole())) {
             throw new BusinessException(403, "请用学生账号查看");
         }
+        requireOpenForStudent(student);
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(
                 "SELECT * FROM scratch_project WHERE author_id = ? ORDER BY id DESC", student.getId());
         List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
@@ -214,6 +303,7 @@ public class ScratchCommunityService {
 
     @Transactional
     public Map<String, Object> detail(long id, SysUser viewer, String publicOrigin) {
+        requireOpenForStudent(viewer);
         Map<String, Object> row = oneAny(id);
         String status = str(row.get("status"));
         boolean published = intVal(row.get("published")) == 1 && STATUS_PUBLISHED.equals(status);
@@ -237,6 +327,7 @@ public class ScratchCommunityService {
         if (student == null || !"STUDENT".equals(student.getRole())) {
             throw new BusinessException(403, "请用学生账号点赞");
         }
+        requireOpenForStudent(student);
         Map<String, Object> row = onePublished(id);
         Integer exists = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM scratch_project_like WHERE project_id = ? AND student_id = ?",
@@ -265,6 +356,7 @@ public class ScratchCommunityService {
         if (student == null || !"STUDENT".equals(student.getRole())) {
             throw new BusinessException(403, "请用学生账号投稿");
         }
+        requireOpenForStudent(student);
         String t = normalizeTitle(title);
         String publicPath = saveSb3(file);
 
@@ -312,6 +404,7 @@ public class ScratchCommunityService {
                 1,
                 1,
                 STATUS_PUBLISHED);
+        rememberOpeningCover(id, publicPath);
         Map<String, Object> card = card(oneAny(id), null, true, null);
         card.put("message", "已发布到编程作品社区");
         return card;
@@ -387,6 +480,22 @@ public class ScratchCommunityService {
         return key.longValue();
     }
 
+    /** 教师强制修改作品名称（含学生投稿） */
+    @Transactional
+    public Map<String, Object> teacherRename(long id, SysUser teacher, String title) {
+        if (teacher == null || !("TEACHER".equals(teacher.getRole()) || "ADMIN".equals(teacher.getRole()))) {
+            throw new BusinessException(403, "仅教师可改名");
+        }
+        oneAny(id);
+        String t = normalizeTitle(title);
+        jdbcTemplate.update(
+                "UPDATE scratch_project SET title = ?, updated_at = ? WHERE id = ?",
+                t, Timestamp.valueOf(LocalDateTime.now()), id);
+        Map<String, Object> card = card(oneAny(id), null, false, null);
+        card.put("message", "作品名称已更新");
+        return card;
+    }
+
     @Transactional
     public Map<String, Object> review(long id, SysUser teacher, String action, String reason) {
         if (teacher == null || !("TEACHER".equals(teacher.getRole()) || "ADMIN".equals(teacher.getRole()))) {
@@ -399,6 +508,8 @@ public class ScratchCommunityService {
             jdbcTemplate.update(
                     "UPDATE scratch_project SET status = ?, published = 1, reject_reason = NULL, updated_at = ? WHERE id = ?",
                     STATUS_PUBLISHED, Timestamp.valueOf(now), id);
+            String sb3 = row.get("sb3_path") == null ? "" : String.valueOf(row.get("sb3_path"));
+            rememberOpeningCover(id, sb3);
         } else if ("reject".equals(act)) {
             String r = reason == null ? "" : reason.trim();
             if (r.length() > 100) {
@@ -423,6 +534,167 @@ public class ScratchCommunityService {
             card.put("message", "已撤回");
         }
         return card;
+    }
+
+    /** 已发布但还没有封面的作品，用开场造型补一张。失败不影响启动。 */
+    private void backfillOpeningCovers() {
+        List<Map<String, Object>> rows;
+        try {
+            rows = jdbcTemplate.queryForList(
+                    "SELECT id, sb3_path FROM scratch_project WHERE status = ? AND published = 1 "
+                            + "AND (cover_url IS NULL OR TRIM(cover_url) = '') "
+                            + "AND sb3_path IS NOT NULL AND TRIM(sb3_path) <> ''",
+                    STATUS_PUBLISHED);
+        } catch (Exception e) {
+            log.warn("读取待补封面作品失败: {}", e.getMessage());
+            return;
+        }
+        for (Map<String, Object> row : rows) {
+            if (row.get("id") == null) {
+                continue;
+            }
+            rememberOpeningCover(((Number) row.get("id")).longValue(), String.valueOf(row.get("sb3_path")));
+        }
+    }
+
+    /**
+     * 从 .sb3 取出开场时最前面那个可见角色的当前造型，作为封面。
+     * 没有角色时用舞台背景。抽不出来就保持原封面，不打断审核。
+     */
+    private void rememberOpeningCover(long projectId, String sb3PublicPath) {
+        try {
+            String coverUrl = writeOpeningCover(projectId, sb3PublicPath);
+            if (!StringUtils.hasText(coverUrl)) {
+                return;
+            }
+            jdbcTemplate.update(
+                    "UPDATE scratch_project SET cover_url = ?, updated_at = NOW() WHERE id = ?",
+                    coverUrl, projectId);
+        } catch (Exception e) {
+            log.warn("作品 {} 封面提取失败: {}", projectId, e.getMessage());
+        }
+    }
+
+    private String writeOpeningCover(long projectId, String sb3PublicPath) throws IOException {
+        Path sb3 = resolveExistingFile(sb3PublicPath);
+        if (sb3 == null) {
+            return null;
+        }
+        byte[] bytes;
+        String ext;
+        ZipFile zip = new ZipFile(sb3.toFile());
+        try {
+            ZipEntry project = zip.getEntry("project.json");
+            if (project == null) {
+                return null;
+            }
+            JsonNode root;
+            InputStream in = zip.getInputStream(project);
+            try {
+                root = objectMapper.readTree(in);
+            } finally {
+                in.close();
+            }
+            String asset = pickOpeningAsset(root);
+            if (!StringUtils.hasText(asset) || asset.contains("..") || asset.contains("/") || asset.contains("\\")) {
+                return null;
+            }
+            int dot = asset.lastIndexOf('.');
+            ext = dot < 0 ? "" : asset.substring(dot + 1).toLowerCase(Locale.ROOT);
+            if (!"png".equals(ext) && !"jpg".equals(ext) && !"jpeg".equals(ext) && !"svg".equals(ext)) {
+                return null;
+            }
+            ZipEntry image = zip.getEntry(asset);
+            if (image == null) {
+                return null;
+            }
+            InputStream img = zip.getInputStream(image);
+            try {
+                bytes = readLimited(img, 8 * 1024 * 1024);
+            } finally {
+                img.close();
+            }
+        } finally {
+            zip.close();
+        }
+        if (bytes == null || bytes.length == 0) {
+            return null;
+        }
+        Path dir = Paths.get(activityProperties.getHtmlOutputDir(), "scratch", "covers");
+        Files.createDirectories(dir);
+        String fileName = "p" + projectId + "." + ext;
+        Files.write(dir.resolve(fileName), bytes);
+        return "/lessons/generated/scratch/covers/" + fileName;
+    }
+
+    /** 空白舞台背景，不能当封面。 */
+    private static final String BLANK_BACKDROP = "cd21514d0531fdffb22204e0ec5ed84a";
+
+    private String pickOpeningAsset(JsonNode root) {
+        JsonNode targets = root == null ? null : root.get("targets");
+        if (targets == null || !targets.isArray()) {
+            return null;
+        }
+        JsonNode stage = null;
+        JsonNode frontSprite = null;
+        for (JsonNode target : targets) {
+            if (target.path("isStage").asBoolean(false)) {
+                if (stage == null) {
+                    stage = target;
+                }
+            } else if (target.path("visible").asBoolean(true)) {
+                frontSprite = target;
+            }
+        }
+        String spriteAsset = costumeAsset(frontSprite);
+        if (StringUtils.hasText(spriteAsset)) {
+            return spriteAsset;
+        }
+        String stageAsset = costumeAsset(stage);
+        if (stageAsset != null && stageAsset.startsWith(BLANK_BACKDROP)) {
+            return null;
+        }
+        return stageAsset;
+    }
+
+    private String costumeAsset(JsonNode target) {
+        if (target == null) {
+            return null;
+        }
+        JsonNode costumes = target.get("costumes");
+        if (costumes == null || !costumes.isArray() || costumes.size() == 0) {
+            return null;
+        }
+        int index = target.path("currentCostume").asInt(0);
+        if (index < 0 || index >= costumes.size()) {
+            index = 0;
+        }
+        JsonNode costume = costumes.get(index);
+        String md5ext = costume.path("md5ext").asText("");
+        if (!StringUtils.hasText(md5ext)) {
+            String assetId = costume.path("assetId").asText("");
+            String format = costume.path("dataFormat").asText("png");
+            if (!StringUtils.hasText(assetId)) {
+                return null;
+            }
+            md5ext = assetId + "." + format;
+        }
+        return md5ext.trim();
+    }
+
+    private byte[] readLimited(InputStream in, int max) throws IOException {
+        byte[] buf = new byte[8192];
+        int total = 0;
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        int n;
+        while ((n = in.read(buf)) >= 0) {
+            if (total + n > max) {
+                return null;
+            }
+            out.write(buf, 0, n);
+            total += n;
+        }
+        return out.toByteArray();
     }
 
     private Map<String, Object> onePublished(long id) {

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Python 实验室</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ff; color: #1e1b4b; }
+    .app { height: 100%; display: flex; flex-direction: column; }
+    header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: linear-gradient(135deg, #5b4fc7, #7c3aed); color: #fff; }
+    header h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    header p { margin: 2px 0 0; font-size: 12px; opacity: .9; }
+    header .spacer { flex: 1; }
+    select, button, input { font: inherit; }
+    select { border: 0; border-radius: 8px; padding: 6px 8px; }
+    button { border: 0; border-radius: 999px; padding: 7px 12px; font-weight: 700; cursor: pointer; background: rgba(255,255,255,.18); color: #fff; }
+    button:hover { background: rgba(255,255,255,.28); }
+    button.go { background: #fff; color: #5b21b6; }
+    button.save { background: #fde68a; color: #78350f; }
+    button.stop { background: #fee2e2; color: #b91c1c; }
+    button:disabled { opacity: .6; cursor: default; }
+    main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .editor-wrap { flex: 1.35; min-height: 0; display: flex; background: #1e1b4b; }
+    .gutter { width: 42px; padding: 10px 0; overflow: hidden; color: #a5b4fc; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: right; }
+    .gutter div { padding-right: 8px; height: 1.55em; }
+    .gutter .on { background: #fbbf24; color: #1e1b4b; font-weight: 800; }
+    textarea { flex: 1; border: 0; resize: none; padding: 10px 12px; background: #1e1b4b; color: #f8fafc; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; outline: none; }
+    .output-wrap { flex: 1; min-height: 160px; display: flex; background: #fff; border-top: 2px solid #ddd6fe; }
+    section { min-height: 0; display: flex; flex-direction: column; }
+    section.out { flex: 1; }
+    section.var-pane { width: 240px; border-left: 1px solid #e9e5ff; }
+    section.out pre { flex: 1; }
+    section h2 { margin: 0; padding: 8px 12px; font-size: 13px; color: #6d28d9; }
+    pre, .vars { margin: 0; padding: 0 12px 10px; overflow: auto; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }
+    .vars div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
+    .vars b { color: #4338ca; }
+    .ask { display: none; gap: 8px; padding: 8px 12px; background: #fff7ed; }
+    .ask.show { display: flex; }
+    .ask input { flex: 1; border: 1px solid #fdba74; border-radius: 8px; padding: 6px 8px; }
+    .ask button { background: #ea580c; }
+    .status { padding: 6px 14px; font-size: 12px; color: #64748b; background: #fff; border-top: 1px solid #e9e5ff; }
+    .status.err { color: #b91c1c; font-weight: 700; }
+    @media (max-width: 800px) {
+      .output-wrap { flex-direction: column; }
+      section.var-pane { width: auto; max-height: 120px; border-left: 0; border-top: 1px solid #e9e5ff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Python 实验室</h1>
+        <p>上面写程序，下面看结果。点保存，下次打开还在</p>
+      </div>
+      <div class="spacer"></div>
+      <select id="sample" aria-label="示例">
+        <option value="mine">我保存的代码</option>
+      </select>
+      <button type="button" class="save" id="save">保存</button>
+      <button type="button" class="go" id="run">运行</button>
+      <button type="button" id="step">单步</button>
+      <button type="button" class="stop" id="stop">停止</button>
+    </header>
+    <main>
+      <div class="editor-wrap">
+        <div class="gutter" id="gutter"></div>
+        <textarea id="code" spellcheck="false"></textarea>
+      </div>
+      <div class="output-wrap">
+        <section class="out">
+          <h2>输出</h2>
+          <pre id="out"></pre>
+          <form class="ask" id="ask">
+            <input id="answer" placeholder="在这里输入" />
+            <button type="submit">确定</button>
+          </form>
+        </section>
+        <section class="var-pane">
+          <h2>变量</h2>
+          <div class="vars" id="vars">还没有变量</div>
+        </section>
+      </div>
+    </main>
+    <div class="status" id="status">写好程序后点「运行」，或点「单步」看每一行和变量。</div>
+  </div>
+  <script src="engine.js"></script>
+  <script>
+    const SAMPLES = {
+      hello: { name: '打招呼', code: 'print("hello, world!")\nname = input("你的名字：")\nprint("你好，" + name)\n' },
+      loop: { name: '数一数', code: 'i = 1\nwhile i <= 5:\n    print(i)\n    i = i + 1\nprint("数完了")\n' },
+      range: { name: 'range 循环', code: 's = 0\nfor i in range(1, 6):\n    s = s + i\n    print(i, s)\n' },
+      ifs: { name: '判断', code: 'n = int(input("输入一个数："))\nif n > 0:\n    print("正数")\nelif n == 0:\n    print("是零")\nelse:\n    print("负数")\n' },
+      func: { name: '函数', code: 'def add(a, b):\n    return a + b\n\nprint(add(3, 4))\n' }
+    }
+    const codeEl = document.getElementById('code')
+    const gutter = document.getElementById('gutter')
+    const outEl = document.getElementById('out')
+    const varsEl = document.getElementById('vars')
+    const statusEl = document.getElementById('status')
+    const ask = document.getElementById('ask')
+    const answer = document.getElementById('answer')
+    const sample = document.getElementById('sample')
+    const saveBtn = document.getElementById('save')
+    let session = null
+    let currentLine = 0
+    let savedSource = null
+    let chosenSample = 'hello'
+    let edited = false
+
+    Object.keys(SAMPLES).forEach(key => {
+      const opt = document.createElement('option')
+      opt.value = key
+      opt.textContent = SAMPLES[key].name
+      sample.appendChild(opt)
+    })
+    sample.value = 'hello'
+    codeEl.value = SAMPLES.hello.code
+    paintGutter()
+    loadSaved()
+
+    function paintGutter() {
+      const n = codeEl.value.split('\n').length
+      let html = ''
+      for (let i = 1; i <= n; i++) html += '<div' + (i === currentLine ? ' class="on"' : '') + '>' + i + '</div>'
+      gutter.innerHTML = html
+      gutter.scrollTop = codeEl.scrollTop
+    }
+    codeEl.addEventListener('scroll', () => { gutter.scrollTop = codeEl.scrollTop })
+    codeEl.addEventListener('input', () => { edited = true; currentLine = 0; paintGutter() })
+    sample.addEventListener('change', () => {
+      if (sample.value === 'mine') {
+        if (savedSource == null) {
+          sample.value = chosenSample
+          statusEl.className = 'status'
+          statusEl.textContent = '还没有保存过。写好后点「保存」'
+          return
+        }
+        codeEl.value = savedSource
+        chosenSample = 'mine'
+      } else {
+        codeEl.value = SAMPLES[sample.value].code
+        chosenSample = sample.value
+      }
+      stop()
+    })
+
+    function authHeaders() {
+      const token = localStorage.getItem('token') || ''
+      const headers = { 'Content-Type': 'application/json' }
+      if (token) headers.Authorization = 'Bearer ' + token
+      return headers
+    }
+
+    async function readApi(url, options) {
+      const res = await fetch(url, options)
+      const body = await res.json().catch(() => null)
+      if (!res.ok || !body || body.code !== 200) {
+        const message = (body && body.message) || '没有连上，请重新登录后再试'
+        throw new Error(message)
+      }
+      return body.data || {}
+    }
+
+    async function loadSaved() {
+      if (!localStorage.getItem('token')) return
+      try {
+        const data = await readApi('/api/learn/python-lab/code', { headers: authHeaders() })
+        if (!edited && data.saved && typeof data.source === 'string') {
+          savedSource = data.source
+          codeEl.value = data.source
+          chosenSample = 'mine'
+          sample.value = 'mine'
+          paintGutter()
+          statusEl.className = 'status'
+          statusEl.textContent = '已打开上次保存的代码'
+        }
+      } catch (e) {
+        statusEl.className = 'status'
+        statusEl.textContent = '上次的代码暂时没打开，可以先写新的'
+      }
+    }
+
+    saveBtn.onclick = async () => {
+      if (!localStorage.getItem('token')) {
+        statusEl.className = 'status err'
+        statusEl.textContent = '请先登录后再保存'
+        return
+      }
+      saveBtn.disabled = true
+      try {
+        await readApi('/api/learn/python-lab/code', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ source: codeEl.value })
+        })
+        savedSource = codeEl.value
+        chosenSample = 'mine'
+        sample.value = 'mine'
+        statusEl.className = 'status'
+        statusEl.textContent = '已保存。下次打开还会在这里'
+      } catch (e) {
+        statusEl.className = 'status err'
+        statusEl.textContent = e.message || '保存失败'
+      } finally {
+        saveBtn.disabled = false
+      }
+    }
+
+    function show(st) {
+      currentLine = st.line || 0
+      paintGutter()
+      outEl.textContent = st.output || ''
+      const keys = Object.keys(st.vars || {})
+      varsEl.innerHTML = keys.length
+        ? keys.map(k => '<div><b>' + k + '</b><span>' + st.vars[k] + '</span></div>').join('')
+        : '还没有变量'
+      ask.classList.toggle('show', !!st.needInput)
+      if (st.needInput) {
+        answer.placeholder = st.needInput
+        answer.focus()
+        statusEl.className = 'status'
+        statusEl.textContent = '程序在等你输入'
+        return
+      }
+      if (st.error) {
+        statusEl.className = 'status err'
+        statusEl.textContent = (st.line ? '第 ' + st.line + ' 行：' : '') + st.error
+        return
+      }
+      statusEl.className = 'status'
+      statusEl.textContent = st.done ? '运行结束' : (st.line ? '刚执行第 ' + st.line + ' 行' : '准备好了')
+    }
+
+    function ensure() {
+      if (!session || session.done) {
+        session = PythonLabEngine.createSession(codeEl.value)
+        const st = session.status()
+        if (session.failed) show(st)
+      }
+      return session
+    }
+
+    document.getElementById('run').onclick = () => {
+      session = PythonLabEngine.createSession(codeEl.value)
+      show(session.run())
+    }
+    document.getElementById('step').onclick = () => {
+      const s = ensure()
+      if (s.status().needInput || s.status().done) return
+      show(s.step())
+    }
+    function stop() {
+      session = null
+      currentLine = 0
+      paintGutter()
+      outEl.textContent = ''
+      varsEl.textContent = '还没有变量'
+      ask.classList.remove('show')
+      statusEl.className = 'status'
+      statusEl.textContent = '已停止'
+    }
+    document.getElementById('stop').onclick = stop
+    ask.onsubmit = (e) => {
+      e.preventDefault()
+      if (!session) return
+      session.provideInput(answer.value)
+      answer.value = ''
+      show(session.run())
+    }
+    paintGutter()
+  </script>
+</body>
+</html>

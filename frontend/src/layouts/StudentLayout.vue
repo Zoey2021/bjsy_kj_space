@@ -157,7 +157,7 @@ const mainClass = computed(() => ({
   'main-map': route.path === '/student/map',
   'main-pbl': route.path === '/student/pbl',
   'main-ai-lab': route.path === '/student/ai-lab' || route.path.startsWith('/student/ai-lab/'),
-  'main-tech-space': route.path === '/student/tech-space' || route.path.startsWith('/student/tech-space/'),
+  'main-tech-space': route.path === '/student/tech-space' || route.path.startsWith('/student/tech-space/') || route.path === '/student/python-lab',
   'main-school': route.path.startsWith('/student/textbook/') || route.path.startsWith('/student/school-ppt/')
 }))
 
@@ -366,16 +366,16 @@ onUnmounted(() => {
   background: #eef1f6;
 }
 .layout :deep(.el-main.main-map) {
-  overflow: hidden;
-  padding: 10px 16px 12px;
-  display: flex;
-  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 16px 16px;
+  display: block;
 }
 .layout :deep(.el-main.main-map > *) {
-  flex: 1;
+  height: auto;
   min-height: 0;
-  height: 100%;
-  overflow: hidden;
+  overflow: visible;
 }
 .layout :deep(.el-main.main-ai-lab),
 .layout :deep(.el-main.main-tech-space) {
@@ -391,18 +391,19 @@ onUnmounted(() => {
   height: 100%;
 }
 .layout :deep(.el-main.main-school) {
-  overflow: hidden;
-  padding: 10px 16px 12px;
-  display: flex;
-  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 16px 20px;
+  display: block;
 }
 .layout :deep(.el-main.main-school > *) {
-  flex: 1;
+  flex: none;
   width: 100%;
   min-width: 0;
   min-height: 0;
-  height: 100%;
-  overflow: hidden;
+  height: auto;
+  overflow: visible;
   align-self: stretch;
 }
 </style>

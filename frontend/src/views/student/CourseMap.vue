@@ -311,14 +311,14 @@ const openInquirySlot = (slot) => {
 
 <style scoped>
 .map-page {
-  height: 100%;
-  max-height: 100%;
-  overflow: hidden;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   max-width: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 12px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -341,25 +341,25 @@ const openInquirySlot = (slot) => {
 }
 
 .map-body {
-  flex: 1;
+  flex: none;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .panel {
-  flex: 1;
+  flex: none;
   min-height: 0;
   display: flex;
   flex-direction: column;
   background: #fafbfc;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
-  padding: 10px 12px 12px;
+  padding: 10px 12px 14px;
   margin-bottom: 0;
   box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
-  overflow: hidden;
+  overflow: visible;
 }
 .panel-main {
   border-top: 3px solid #2563eb;
@@ -385,24 +385,24 @@ const openInquirySlot = (slot) => {
 }
 
 .grade-row {
-  flex: 1;
+  flex: none;
   min-height: 0;
-  height: 100%;
+  height: auto;
   align-items: stretch;
-  flex-wrap: nowrap !important;
+  flex-wrap: wrap !important;
 }
 .grade-row :deep(.el-col) {
   display: flex;
-  height: 100%;
+  height: auto;
   min-height: 0;
-  max-height: 100%;
+  margin-bottom: 10px;
 }
 
 .grade-card {
   position: relative;
   width: 100%;
-  height: 100%;
-  min-height: 0;
+  height: auto;
+  min-height: 240px;
   display: flex;
   flex-direction: column;
   background: linear-gradient(165deg, #f0f9ff 0%, #e0f2fe 40%, #f8fafc 100%);
@@ -523,7 +523,7 @@ const openInquirySlot = (slot) => {
 
 .dual-covers {
   flex: 1;
-  min-height: 0;
+  min-height: 180px;
   display: flex;
   gap: 8px;
   justify-content: center;
@@ -553,8 +553,9 @@ const openInquirySlot = (slot) => {
 
 .book-thumb {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  flex: none;
+  height: 168px;
+  min-height: 168px;
   width: 100%;
   margin: 0 auto 4px;
   border-radius: 8px;

@@ -1,5 +1,5 @@
 <template>
-  <div class="tech-space">
+  <div class="tech-space" v-loading="loading">
     <header class="hero">
       <p class="brand">信息科技学习空间</p>
       <h1>{{ TECH_SPACE.title }}</h1>
@@ -8,28 +8,77 @@
 
     <div class="entry-row" role="list">
       <button
-        v-for="item in TECH_SPACE_ENTRIES"
+        v-for="item in visibleEntries"
         :key="item.id"
         type="button"
         class="entry"
-        :class="item.tone"
+        :class="[item.tone, { locked: item.locked }]"
         role="listitem"
-        @click="go(item.path)"
+        @click="go(item)"
       >
         <span class="entry-name">{{ item.name }}</span>
-        <span class="entry-desc">{{ item.desc }}</span>
-        <span class="entry-go">进入 →</span>
+        <span class="entry-desc">{{ item.locked ? item.lockedDesc : item.desc }}</span>
+        <span class="entry-go">{{ item.locked ? '暂未开放' : '进入 →' }}</span>
       </button>
     </div>
   </div>
 </template>
 
 <script setup>
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { getScratchSettings, getTypingBattleSettings } from '../../api'
 import { TECH_SPACE, TECH_SPACE_ENTRIES } from '../../constants/techSpace'
 
 const router = useRouter()
-const go = (path) => router.push(path)
+const loading = ref(false)
+const scratchOpen = ref(true)
+const typingOpen = ref(true)
+
+const visibleEntries = computed(() =>
+  TECH_SPACE_ENTRIES.map((item) => {
+    if (item.id === 'scratch-community') {
+      return {
+        ...item,
+        locked: scratchOpen.value === false,
+        lockedDesc: '老师暂未开放，开放后即可进入浏览与投稿。',
+        lockedTip: '编程作品社区暂未开放，请等待老师开启'
+      }
+    }
+    if (item.id === 'tech-mystery') {
+      return {
+        ...item,
+        locked: typingOpen.value === false,
+        lockedDesc: '老师暂未开放文字大作战，开放后即可进入。',
+        lockedTip: '文字大作战暂未开放，请等待老师开启'
+      }
+    }
+    return item
+  })
+)
+
+const go = (item) => {
+  if (item.locked) {
+    ElMessage.info(item.lockedTip || '老师暂未开放')
+    return
+  }
+  router.push(item.path)
+}
+
+onMounted(async () => {
+  loading.value = true
+  try {
+    const [scratchRes, typingRes] = await Promise.all([
+      getScratchSettings().catch(() => ({ data: { enabled: true } })),
+      getTypingBattleSettings().catch(() => ({ data: { enabled: true } }))
+    ])
+    scratchOpen.value = scratchRes.data?.enabled !== false
+    typingOpen.value = typingRes.data?.enabled !== false
+  } finally {
+    loading.value = false
+  }
+})
 </script>
 
 <style scoped>
@@ -76,10 +125,10 @@ const go = (path) => router.push(path)
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   align-content: center;
-  max-width: 720px;
+  max-width: 980px;
   width: 100%;
   margin: 0 auto;
 }
@@ -102,6 +151,16 @@ const go = (path) => router.push(path)
   box-shadow: 0 16px 36px rgba(49, 46, 129, 0.14);
   border-color: rgba(99, 102, 241, 0.35);
 }
+.entry.locked {
+  opacity: 0.72;
+  cursor: not-allowed;
+  filter: grayscale(0.25);
+}
+.entry.locked:hover {
+  transform: none;
+  box-shadow: 0 10px 28px rgba(49, 46, 129, 0.08);
+  border-color: rgba(99, 102, 241, 0.14);
+}
 .entry-name {
   font-size: 18px;
   font-weight: 700;
@@ -118,6 +177,7 @@ const go = (path) => router.push(path)
   font-weight: 700;
   color: #4f46e5;
 }
+.entry.locked .entry-go { color: #94a3b8; }
 .entry.teal .entry-go { color: #0f766e; }
 .entry.amber .entry-go { color: #b45309; }
 .entry.teal:hover { border-color: rgba(13, 148, 136, 0.35); }

@@ -1,0 +1,765 @@
+{
+  "layout": "unit_quiz",
+  "quizKey": "g4-up-unit12",
+  "title": "第一、二单元小测",
+  "subtitle": "四年级上册 · 《泛在的数据》《数据证明观点》· 诊断性测试 · 建议用时 30 分钟 · 满分 100 分",
+  "intro": "",
+  "maxScore": 100,
+  "paperHtmlStudent": "/lessons/g4-up-unit12-quiz/student.html",
+  "paperHtmlTeacher": "/lessons/g4-up-unit12-quiz/teacher.html",
+  "domainMap": {
+    "1": "A",
+    "2": "A",
+    "3": "B",
+    "4": "B",
+    "5": "A",
+    "6": "C",
+    "7": "D",
+    "8": "D",
+    "9": "E",
+    "10": "F",
+    "11": "A",
+    "12": "C",
+    "13": "D",
+    "14": "E",
+    "15": "F",
+    "16": "B",
+    "17": "D",
+    "18": "E",
+    "19": "F",
+    "20": "C"
+  },
+  "sections": [
+    {
+      "id": "single",
+      "title": "一、单选题",
+      "hint": "每题只有一个正确答案，每题 5 分，共 50 分"
+    },
+    {
+      "id": "multi",
+      "title": "二、多选题",
+      "hint": "每题有 2～3 个正确答案；全对 5 分，漏选 2 分，错选或不选 0 分，共 25 分"
+    },
+    {
+      "id": "fill",
+      "title": "三、填空题",
+      "hint": "共 5 题，每题 1 空，每空 5 分，共 25 分"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "section": "single",
+      "no": 1,
+      "type": "single",
+      "score": 5,
+      "required": true,
+      "domain": "A",
+      "stem": "教材中提到：着装可以参考气温数据，医生诊断往往借助医疗数据，出行路线规划需要导航数据。这些例子主要说明（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "数据会影响人们的生活"
+        },
+        {
+          "value": "B",
+          "label": "数据只能保存在计算机里"
+        },
+        {
+          "value": "C",
+          "label": "只有数字才是数据"
+        },
+        {
+          "value": "D",
+          "label": "数据越多就越难使用"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "q2",
+      "section": "single",
+      "no": 2,
+      "type": "single",
+      "score": 5,
+      "required": true,
+      "domain": "A",
+      "stem": "关于\"大数据\"，下列说法正确的是（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "大数据就是\"一个很大的数字\""
+        },
+        {
+          "value": "B",
+          "label": "大数据只存在于购物平台"
+        },
+        {
+          "value": "C",
+          "label": "大数据具有数量大、类型多等特点"
+        },
+        {
+          "value": "D",
+          "label": "个人的搜索和浏览记录不属于大数据"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "id": "q3",
+      "section": "single",
+      "no": 3,
+      "type": "single",
+      "score": 5,
+      "required": true,
+      "domain": "B",
+      "stem": "下列数据与其形式的对应，正确的是（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "一段 MP3 音乐 —— 视频数据"
+        },
+        {
+          "value": "B",
+          "label": "一首唐诗 —— 音频数据"
+        },
+        {
+          "value": "C",
+          "label": "一段 MP4 录像 —— 文本数据"
+        },
+        {
+          "value": "D",
+          "label": "一张气象云图 —— 图片数据"
+        }
+      ],
+      "answer": "D"
+    },
+    {
+      "id": "q4",
+      "section": "single",
+      "no": 4,
+      "type": "single",
+      "score": 5,
+      "required": true,
+      "domain": "B",
+      "stem": "按教材介绍的存储介质变化顺序，排列正确的是（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "云端存储 → 光盘 → 竹简 → 有刻痕记录的骨头"
+        },
+        {
+          "value": "B",
+          "label": "甲骨、竹简 → 纸质图书 → 磁带、光盘 → 云端存储"
+        },
+        {
+          "value": "C",
+          "label": "纸质图书 → 甲骨 → 云端存储 → 磁带"
+        },
+        {
+          "value": "D",
+          "label": "磁带 → 竹简 → 云端存储 → 纸质图书"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "q5",
+      "section": "single",
+      "no": 5,
+      "type": "single",
+      "score": 5,
+      "required": true,
+      "domain": "A",
+      "stem": "同一份气象预报数据，有人据此增减衣服，有人据此选择交通工具，还有人据此决定是否出海捕鱼。这主要说明（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "相同的数据对不同的人有不同的作用"
+        },
+        {
+          "value": "B",
+          "label": "一份数据只能被一个人使用"
+        },
+        {
+          "value": "C",
+          "label": "数据必须画成图表才有价值"
+        },
+        {
+          "value": "D",
+          "label": "天气预报数据没有价值"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "q6",
+      "section": "single",
+      "no": 6,
+      "type": "single",
+      "score": 5,
+      "required": true,
+      "domain": "C",
+      "stem": "下面哪一项不属于教材列出的\"威胁数据安全的主要因素\"？（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "设备损坏"
+        },
+        {
+          "value": "B",
+          "label": "按时备份数据"
+        },
+        {
+          "value": "C",
+          "label": "操作失误"
+        },
+        {
+          "value": "D",
+          "label": "计算机感染病毒"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "id": "q7",
+      "section": "single",
+      "no": 7,
+      "type": "single",
+      "score": 5,
+      "required": true,
+      "domain": "D",
+      "stem": "开展问卷调查时，正确的步骤顺序是（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "开展问卷调查 → 制作调查问卷 → 设计调查问题"
+        },
+        {
+          "value": "B",
+          "label": "制作调查问卷 → 设计调查问题 → 开展问卷调查"
+        },
+        {
+          "value": "C",
+          "label": "设计调查问题 → 制作调查问卷 → 开展问卷调查"
+        },
+        {
+          "value": "D",
+          "label": "设计调查问题 → 开展问卷调查 → 制作调查问卷"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "id": "q8",
+      "section": "single",
+      "no": 8,
+      "type": "single",
+      "score": 5,
+      "required": true,
+      "domain": "D",
+      "stem": "在电子表格软件中，\"选项卡、功能区、行标、列标、工作区、单元格、名称框\"属于（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "电子表格软件工作界面的组成部分"
+        },
+        {
+          "value": "B",
+          "label": "常见的数据获取方法"
+        },
+        {
+          "value": "C",
+          "label": "威胁数据安全的主要因素"
+        },
+        {
+          "value": "D",
+          "label": "一份数据分析报告的基本内容"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "id": "q9",
+      "section": "single",
+      "no": 9,
+      "type": "single",
+      "score": 5,
+      "required": true,
+      "domain": "E",
+      "stem": "要在电子表格中求出\"学生周末使用手机的平均时间\"，下列做法不正确的是（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "先求出总时间，再除以总人数"
+        },
+        {
+          "value": "B",
+          "label": "使用 AVERAGE 函数"
+        },
+        {
+          "value": "C",
+          "label": "直接使用\"自动求和\"按钮就能得到平均数"
+        },
+        {
+          "value": "D",
+          "label": "在单元格中输入 =B94/91 这样的公式"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "id": "q10",
+      "section": "single",
+      "no": 10,
+      "type": "single",
+      "score": 5,
+      "required": true,
+      "domain": "F",
+      "stem": "关于图表与数据分析报告，下列说法正确的是（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "制作图表时，先确定图表类型，再选择数据区域"
+        },
+        {
+          "value": "B",
+          "label": "常见的图表只有柱形图一种"
+        },
+        {
+          "value": "C",
+          "label": "分析报告只需写出结论，不必提出建议"
+        },
+        {
+          "value": "D",
+          "label": "分析报告一般包括标题、作者、研究目的、数据分析、结论与建议"
+        }
+      ],
+      "answer": "D"
+    },
+    {
+      "id": "q11",
+      "section": "multi",
+      "no": 11,
+      "type": "multi",
+      "score": 5,
+      "partialScore": 2,
+      "required": true,
+      "domain": "A",
+      "stem": "下列关于数据的说法，正确的有（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "数字、文本、图片、音频、视频都是常见的数据形式"
+        },
+        {
+          "value": "B",
+          "label": "浏览器中的历史记录也是数据"
+        },
+        {
+          "value": "C",
+          "label": "只有写在纸上的内容才算数据"
+        },
+        {
+          "value": "D",
+          "label": "人们自身的行为也会产生数据"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "D"
+      ]
+    },
+    {
+      "id": "q12",
+      "section": "multi",
+      "no": 12,
+      "type": "multi",
+      "score": 5,
+      "partialScore": 2,
+      "required": true,
+      "domain": "C",
+      "stem": "下列做法有利于保护数据安全的有（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "丢弃快递盒前，先抹去或撕毁面单上的个人信息"
+        },
+        {
+          "value": "B",
+          "label": "随意把身份证照片发给不认识的人"
+        },
+        {
+          "value": "C",
+          "label": "手机丢失后及时挂失，并修改重要账号的密码"
+        },
+        {
+          "value": "D",
+          "label": "给所有 APP 一律开放位置、通讯录等全部权限"
+        }
+      ],
+      "answer": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "q13",
+      "section": "multi",
+      "no": 13,
+      "type": "multi",
+      "score": 5,
+      "partialScore": 2,
+      "required": true,
+      "domain": "D",
+      "stem": "关于问卷调查，下列说法正确的有（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "调查问卷应包含调查目的、调查说明、调查内容等"
+        },
+        {
+          "value": "B",
+          "label": "设计的问题要具体、明确，便于回答"
+        },
+        {
+          "value": "C",
+          "label": "周一和周六的调查数据一定完全相同，不必考虑调查日期"
+        },
+        {
+          "value": "D",
+          "label": "问卷语句是否通顺、排版是否整齐，不影响数据的采集质量"
+        }
+      ],
+      "answer": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "q14",
+      "section": "multi",
+      "no": 14,
+      "type": "multi",
+      "score": 5,
+      "partialScore": 2,
+      "required": true,
+      "domain": "E",
+      "stem": "关于电子表格与数据计算，下列说法正确的有（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "原始数据格式不统一或有明显偏差时，需要进行修复或删除"
+        },
+        {
+          "value": "B",
+          "label": "拖动单元格右下角的黑色方块（填充柄），可以按一定规律自动填充"
+        },
+        {
+          "value": "C",
+          "label": "求平均数可以使用 AVERAGE 函数"
+        },
+        {
+          "value": "D",
+          "label": "公式不必以\"=\"开始，直接写 B94/91 也能计算"
+        }
+      ],
+      "answer": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "id": "q15",
+      "section": "multi",
+      "no": 15,
+      "type": "multi",
+      "score": 5,
+      "partialScore": 2,
+      "required": true,
+      "domain": "F",
+      "stem": "关于图表与数据分析报告，下列说法正确的有（ ）",
+      "options": [
+        {
+          "value": "A",
+          "label": "常见的图表有柱形图、条形图、折线图等"
+        },
+        {
+          "value": "B",
+          "label": "要选取不连续的数据区域，可以借助 Ctrl 键"
+        },
+        {
+          "value": "C",
+          "label": "制作图表时，应先确定图表类型，再选择数据区域"
+        },
+        {
+          "value": "D",
+          "label": "分析报告只需贴上图表，不必写结论与建议"
+        }
+      ],
+      "answer": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "q16",
+      "section": "fill",
+      "no": 16,
+      "type": "fill_group",
+      "required": true,
+      "domain": "B",
+      "stem": "小宇收集了四个数据：① 天气预报中的 34℃；② 语文书里的《静夜思》；③ 音乐课上的一段 MP3 歌曲；④ 体育成绩表里的 50 米跑 8.8 秒。",
+      "blanks": [
+        {
+          "id": "q16_1",
+          "label": "③属于____数据",
+          "score": 5,
+          "answer": "音频",
+          "accept": [
+            "音频",
+            "声音",
+            "音乐",
+            "音频数据",
+            "声音数据"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "section": "fill",
+      "no": 17,
+      "type": "fill_group",
+      "required": true,
+      "domain": "D",
+      "stem": "四（1）班开展\"学生周末使用数字设备情况\"调查。回收的原始数据里，有的写\"半小时\"、有的写\"30\"，还有明显偏大的\"360\"分钟。",
+      "blanks": [
+        {
+          "id": "q17_1",
+          "label": "先对这些数据进行____",
+          "score": 5,
+          "answer": "整理",
+          "accept": [
+            "整理",
+            "清洗",
+            "修复",
+            "删除",
+            "数据整理",
+            "数据清洗",
+            "修复或删除",
+            "统一格式"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "section": "fill",
+      "no": 18,
+      "type": "fill_group",
+      "required": true,
+      "domain": "E",
+      "stem": "下图是四（1）班调查数据汇总表的一部分：B94 存放使用手机总时间 4350 分钟，B95 存放总人数 91 人，B96 用来计算平均时间。",
+      "blanks": [
+        {
+          "id": "q18_1",
+          "label": "应输入公式____",
+          "score": 5,
+          "answer": "=B94/B95",
+          "accept": [
+            "=B94/B95",
+            "=B94/91",
+            "=4350/91",
+            "=4350/B95"
+          ],
+          "halfAccept": [
+            "B94/B95",
+            "B94/91",
+            "4350/91"
+          ]
+        }
+      ],
+      "figureHtml": "<div class=\"figure\">\n      <svg viewBox=\"0 0 560 184\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"电子表格汇总表局部示意图：B94 为总时间 4350，B95 为总人数 91，B96 待填写公式\">\n        <rect x=\"6\" y=\"6\" width=\"548\" height=\"172\" fill=\"#ffffff\" stroke=\"#9aa5b1\" stroke-width=\"1\"/>\n        <rect x=\"6\" y=\"6\" width=\"548\" height=\"30\" fill=\"#f2f4f7\" stroke=\"#9aa5b1\" stroke-width=\"1\"/>\n        <rect x=\"14\" y=\"12\" width=\"78\" height=\"18\" fill=\"#ffffff\" stroke=\"#9aa5b1\" stroke-width=\"1\"/>\n        <text x=\"53\" y=\"25\" text-anchor=\"middle\" font-size=\"11\" font-family=\"monospace\" fill=\"#222222\">B96</text>\n        <text x=\"102\" y=\"25\" font-size=\"11\" font-style=\"italic\" font-family=\"Georgia,serif\" fill=\"#555555\">fx</text>\n        <rect x=\"124\" y=\"12\" width=\"420\" height=\"18\" fill=\"#ffffff\" stroke=\"#9aa5b1\" stroke-width=\"1\"/>\n        <rect x=\"6\" y=\"36\" width=\"548\" height=\"22\" fill=\"#f7f9fb\" stroke=\"#9aa5b1\" stroke-width=\"1\"/>\n        <line x1=\"46\" y1=\"36\" x2=\"46\" y2=\"178\" stroke=\"#b6bfc9\" stroke-width=\"1\"/>\n        <line x1=\"250\" y1=\"36\" x2=\"250\" y2=\"178\" stroke=\"#b6bfc9\" stroke-width=\"1\"/>\n        <line x1=\"400\" y1=\"36\" x2=\"400\" y2=\"178\" stroke=\"#b6bfc9\" stroke-width=\"1\"/>\n        <line x1=\"6\" y1=\"58\" x2=\"554\" y2=\"58\" stroke=\"#b6bfc9\" stroke-width=\"1\"/>\n        <line x1=\"6\" y1=\"88\" x2=\"554\" y2=\"88\" stroke=\"#b6bfc9\" stroke-width=\"1\"/>\n        <line x1=\"6\" y1=\"118\" x2=\"554\" y2=\"118\" stroke=\"#b6bfc9\" stroke-width=\"1\"/>\n        <line x1=\"6\" y1=\"148\" x2=\"554\" y2=\"148\" stroke=\"#b6bfc9\" stroke-width=\"1\"/>\n        <text x=\"148\" y=\"51\" text-anchor=\"middle\" font-size=\"11\" fill=\"#555555\">A</text>\n        <text x=\"325\" y=\"51\" text-anchor=\"middle\" font-size=\"11\" fill=\"#555555\">B</text>\n        <text x=\"477\" y=\"51\" text-anchor=\"middle\" font-size=\"11\" fill=\"#555555\">C</text>\n        <text x=\"26\" y=\"77\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#666666\">93</text>\n        <text x=\"26\" y=\"107\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#666666\">94</text>\n        <text x=\"26\" y=\"137\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#666666\">95</text>\n        <text x=\"26\" y=\"167\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#666666\">96</text>\n        <text x=\"54\" y=\"77\" font-size=\"11.5\" fill=\"#222222\">项目</text>\n        <text x=\"258\" y=\"77\" font-size=\"11.5\" fill=\"#222222\">数值</text>\n        <text x=\"54\" y=\"107\" font-size=\"11.5\" fill=\"#222222\">使用手机总时间（分钟）</text>\n        <text x=\"392\" y=\"107\" text-anchor=\"end\" font-size=\"11.5\" font-family=\"monospace\" fill=\"#111111\">4350</text>\n        <text x=\"54\" y=\"137\" font-size=\"11.5\" fill=\"#222222\">总人数（人）</text>\n        <text x=\"392\" y=\"137\" text-anchor=\"end\" font-size=\"11.5\" font-family=\"monospace\" fill=\"#111111\">91</text>\n        <text x=\"54\" y=\"167\" font-size=\"11.5\" fill=\"#222222\">平均时间（分钟）</text>\n        <rect x=\"251\" y=\"149\" width=\"148\" height=\"28\" fill=\"none\" stroke=\"#2b6cb0\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n        <text x=\"410\" y=\"167\" font-size=\"11\" fill=\"#2b6cb0\">← 在此输入公式</text>\n      </svg>\n      <div class=\"figcap\">图 1　汇总表局部（B96 单元格待填写公式）</div>\n    </div>"
+    },
+    {
+      "id": "q19",
+      "section": "fill",
+      "no": 19,
+      "type": "fill_group",
+      "required": true,
+      "domain": "F",
+      "stem": "下图是\"各年级学生周末使用手机平均时间统计图\"。请仔细比较柱顶标注的数值：",
+      "blanks": [
+        {
+          "id": "q19_1",
+          "label": "平均时间最长的年级是____",
+          "score": 5,
+          "answer": "四年级",
+          "accept": [
+            "四年级",
+            "四年级（47.80）",
+            "47.80",
+            "47.8"
+          ]
+        }
+      ],
+      "figureHtml": "<div class=\"figure\">\n      <svg viewBox=\"0 0 560 232\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"各年级学生周末使用手机平均时间柱形统计图\">\n        <text x=\"280\" y=\"16\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#222222\">各年级学生周末使用手机平均时间统计图</text>\n        <text x=\"536\" y=\"32\" text-anchor=\"end\" font-size=\"10\" fill=\"#555555\">单位：分钟</text>\n        <line x1=\"64\" y1=\"56\" x2=\"536\" y2=\"56\" stroke=\"#e6eaef\" stroke-width=\"1\"/>\n        <line x1=\"64\" y1=\"84\" x2=\"536\" y2=\"84\" stroke=\"#e6eaef\" stroke-width=\"1\"/>\n        <line x1=\"64\" y1=\"112\" x2=\"536\" y2=\"112\" stroke=\"#e6eaef\" stroke-width=\"1\"/>\n        <line x1=\"64\" y1=\"140\" x2=\"536\" y2=\"140\" stroke=\"#e6eaef\" stroke-width=\"1\"/>\n        <line x1=\"64\" y1=\"168\" x2=\"536\" y2=\"168\" stroke=\"#e6eaef\" stroke-width=\"1\"/>\n        <text x=\"56\" y=\"60\" text-anchor=\"end\" font-size=\"10\" fill=\"#666666\">50</text>\n        <text x=\"56\" y=\"88\" text-anchor=\"end\" font-size=\"10\" fill=\"#666666\">40</text>\n        <text x=\"56\" y=\"116\" text-anchor=\"end\" font-size=\"10\" fill=\"#666666\">30</text>\n        <text x=\"56\" y=\"144\" text-anchor=\"end\" font-size=\"10\" fill=\"#666666\">20</text>\n        <text x=\"56\" y=\"172\" text-anchor=\"end\" font-size=\"10\" fill=\"#666666\">10</text>\n        <text x=\"56\" y=\"200\" text-anchor=\"end\" font-size=\"10\" fill=\"#666666\">0</text>\n        <rect x=\"81\" y=\"106\" width=\"44\" height=\"90\" fill=\"#dbe6f3\" stroke=\"#2b6cb0\" stroke-width=\"1\"/>\n        <rect x=\"160\" y=\"114\" width=\"44\" height=\"82\" fill=\"#dbe6f3\" stroke=\"#2b6cb0\" stroke-width=\"1\"/>\n        <rect x=\"239\" y=\"102\" width=\"44\" height=\"94\" fill=\"#dbe6f3\" stroke=\"#2b6cb0\" stroke-width=\"1\"/>\n        <rect x=\"317\" y=\"62\" width=\"44\" height=\"134\" fill=\"#dbe6f3\" stroke=\"#2b6cb0\" stroke-width=\"1\"/>\n        <rect x=\"396\" y=\"76\" width=\"44\" height=\"120\" fill=\"#dbe6f3\" stroke=\"#2b6cb0\" stroke-width=\"1\"/>\n        <rect x=\"475\" y=\"66\" width=\"44\" height=\"130\" fill=\"#dbe6f3\" stroke=\"#2b6cb0\" stroke-width=\"1\"/>\n        <g font-size=\"10.5\" font-weight=\"600\" text-anchor=\"middle\" fill=\"#1a1a1a\" stroke=\"#ffffff\" stroke-width=\"2.5\" paint-order=\"stroke\">\n          <text x=\"103\" y=\"101\">32.23</text>\n          <text x=\"182\" y=\"109\">29.34</text>\n          <text x=\"261\" y=\"97\">33.43</text>\n          <text x=\"339\" y=\"57\">47.80</text>\n          <text x=\"418\" y=\"71\">42.76</text>\n          <text x=\"497\" y=\"61\">46.49</text>\n        </g>\n        <line x1=\"64\" y1=\"56\" x2=\"64\" y2=\"196\" stroke=\"#666666\" stroke-width=\"1.2\"/>\n        <line x1=\"64\" y1=\"196\" x2=\"536\" y2=\"196\" stroke=\"#666666\" stroke-width=\"1.2\"/>\n        <g font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\">\n          <text x=\"103\" y=\"214\">一年级</text>\n          <text x=\"182\" y=\"214\">二年级</text>\n          <text x=\"261\" y=\"214\">三年级</text>\n          <text x=\"339\" y=\"214\">四年级</text>\n          <text x=\"418\" y=\"214\">五年级</text>\n          <text x=\"497\" y=\"214\">六年级</text>\n        </g>\n      </svg>\n      <div class=\"figcap\">图 2　柱顶数字为该年级的平均时间（分钟）</div>\n    </div>"
+    },
+    {
+      "id": "q20",
+      "section": "fill",
+      "no": 20,
+      "type": "fill_group",
+      "required": true,
+      "domain": "C",
+      "stem": "小宇把全班的调查数据只存在一台旧电脑里，从不另存一份。一旦设备损坏，这些数据就可能全部丢失。",
+      "blanks": [
+        {
+          "id": "q20_1",
+          "label": "应该定期做____",
+          "score": 5,
+          "answer": "备份",
+          "accept": [
+            "备份",
+            "另存",
+            "另存一份",
+            "复制保存",
+            "存到云端",
+            "优盘",
+            "备份数据",
+            "定期备份"
+          ]
+        }
+      ]
+    }
+  ],
+  "gradeRules": {
+    "A": {
+      "min": 80,
+      "feedback": "本单元学的很好！继续保持"
+    },
+    "B": {
+      "min": 60,
+      "feedback": "本单元学的还行！但是还需要查缺补漏，有问题多问问张老师噢！"
+    },
+    "C": {
+      "min": 40,
+      "feedback": "本单元学起来是不是感觉很困难！多找张老师聊一聊吧！"
+    },
+    "D": {
+      "min": 0,
+      "feedback": "你是不是没有好好学？"
+    }
+  },
+  "studentTips": {
+    "q1": {
+      "explain": "着装、就医、出行都要靠数据，说明数据会影响人们的生活。",
+      "advice": "回忆第1课：找一找身边哪些决策用到了数据。"
+    },
+    "q2": {
+      "explain": "大数据强调数量大、类型多等特点，不是“一个很大的数字”。",
+      "advice": "用人口普查、浏览记录举例，圈出“量大”和“类型多”。"
+    },
+    "q3": {
+      "explain": "气象云图属于图片数据；MP3是音频，MP4是视频，唐诗是文本。",
+      "advice": "对照教材五种数据形式做连线练习。"
+    },
+    "q4": {
+      "explain": "存储介质大致按时间：甲骨竹简→纸质图书→磁带光盘→云端存储。",
+      "advice": "用介质卡片按时间线排序并说理由。"
+    },
+    "q5": {
+      "explain": "同一份气象数据，不同人有不同用途，说明相同数据对不同人作用不同。",
+      "advice": "拿作息表分别说对学生、教师、食堂的不同用法。"
+    },
+    "q6": {
+      "explain": "按时备份是保护措施，不是威胁因素。",
+      "advice": "把威胁因素与保护措施做成两列配对卡。"
+    },
+    "q7": {
+      "explain": "问卷步骤：设计问题→制作问卷→开展调查。",
+      "advice": "三步卡片排序，并现场写一道具体明确的问题。"
+    },
+    "q8": {
+      "explain": "选项卡、功能区、行标等属于电子表格工作界面组成部分。",
+      "advice": "打开表格软件，指认名称框、行标、列标、单元格。"
+    },
+    "q9": {
+      "explain": "“自动求和”求的是总和，不能直接得到平均数。",
+      "advice": "同一组数据分别用求和、AVERAGE、总数÷人数对比结果。"
+    },
+    "q10": {
+      "explain": "分析报告一般包括标题、作者、研究目的、数据分析、结论与建议。",
+      "advice": "把报告五部分做成卡片排序。"
+    },
+    "q11": {
+      "explain": "数字文本图片音视频都是数据形式；历史记录与人的行为也会产生数据；并非只有纸上才算。",
+      "advice": "给10个生活例子快速判断是不是数据。"
+    },
+    "q12": {
+      "explain": "撕毁面单、挂失改密有利于安全；乱发证件照、滥开权限不安全。",
+      "advice": "快递盒、APP权限、手机丢失三情境各写正确做法。"
+    },
+    "q13": {
+      "explain": "问卷要有目的说明内容，问题要具体明确；调查日期会影响数据，排版语句也会影响质量。",
+      "advice": "对比周一与周六数据，讨论样本与时间代表性。"
+    },
+    "q14": {
+      "explain": "脏数据要先修复/删除；填充柄可自动填充；AVERAGE可求平均；公式必须以=开头。",
+      "advice": "上机故意漏写=，观察它变成普通文本。"
+    },
+    "q15": {
+      "explain": "常见图表有柱形/条形/折线等；可用Ctrl选不连续区域；应先选数据再定类型；报告要有结论与建议。",
+      "advice": "上机演示先选数据区域再插图表。"
+    },
+    "q16_1": {
+      "explain": "MP3歌曲属于音频数据。",
+      "advice": "MP3/MP4/唐诗/云图四张卡快速分类。"
+    },
+    "q17_1": {
+      "explain": "格式不统一或异常偏大的数据，计算前要先整理（清洗/修复或删除）。",
+      "advice": "发一张脏数据表，现场统一格式再计算。"
+    },
+    "q18_1": {
+      "explain": "平均时间=总时间÷人数，在B96输入=B94/B95或=B94/91。",
+      "advice": "对着图圈出B94与B95，上机输入公式；漏=只给半分。"
+    },
+    "q19_1": {
+      "explain": "柱顶数值四年级47.80最高，不能只看柱高误判六年级。",
+      "advice": "先读柱顶数字再比较高低。"
+    },
+    "q20_1": {
+      "explain": "只存一台电脑很危险，应定期备份（另存副本）。",
+      "advice": "现场演示把文件另存到优盘或云端。"
+    }
+  },
+  "domainTips": {
+    "A": {
+      "name": "数据与生活、数据价值",
+      "advice": "建议重做“找一找身边的数据”分类，并能说出同一数据对不同人的不同作用。"
+    },
+    "B": {
+      "name": "数据形式与存储介质",
+      "advice": "对照五种数据形式与常见文件；用介质卡片按时间线排序。"
+    },
+    "C": {
+      "name": "数据安全",
+      "advice": "分清威胁因素与保护措施；快递盒、权限、丢失三情境写出可执行做法，并练习备份。"
+    },
+    "D": {
+      "name": "数据获取与整理",
+      "advice": "问卷三步骤排序；脏数据先整理再计算；熟悉电子表格界面术语。"
+    },
+    "E": {
+      "name": "数据计算",
+      "advice": "区分求和与求平均；上机写=B94/B95或=B94/91，故意漏=观察结果。"
+    },
+    "F": {
+      "name": "图表与数据分析报告",
+      "advice": "先读柱顶数值再比较；报告要有结论与建议；先选数据再定图表类型。"
+    }
+  }
+}

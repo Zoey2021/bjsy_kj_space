@@ -1,5 +1,13 @@
 <template>
   <div class="detail" v-loading="loading">
+    <div v-if="closed && !loading" class="closed">
+      <button type="button" class="back" @click="router.push('/student/tech-space')">← 科技空间</button>
+      <b>编程作品社区暂未开放</b>
+      <p>请等待老师开启后再来试玩。</p>
+      <el-button type="primary" @click="router.push('/student/tech-space')">返回科技空间</el-button>
+    </div>
+
+    <template v-if="!closed">
     <header class="meta" v-if="project">
       <button type="button" class="back" @click="router.push('/student/tech-space/scratch')">← 编程作品社区</button>
       <div class="title-row">
@@ -49,6 +57,7 @@
         rel="noopener"
       >新窗口打开</a>
     </footer>
+    </template>
   </div>
 </template>
 
@@ -56,12 +65,13 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { getScratchProject, likeScratchProject } from '../../api'
+import { getScratchProject, getScratchSettings, likeScratchProject } from '../../api'
 
 const route = useRoute()
 const router = useRouter()
 const loading = ref(false)
 const liking = ref(false)
+const closed = ref(false)
 const project = ref(null)
 
 const canLike = computed(() => {
@@ -79,6 +89,12 @@ const formatCount = (n) => {
 const load = async () => {
   loading.value = true
   try {
+    const settings = await getScratchSettings().catch(() => ({ data: { enabled: true } }))
+    closed.value = settings.data?.enabled === false
+    if (closed.value) {
+      project.value = null
+      return
+    }
     const res = await getScratchProject(route.params.id)
     project.value = res.data
   } finally {
@@ -116,6 +132,28 @@ onMounted(load)
   padding: 0 8px 10px;
   box-sizing: border-box;
   overflow: hidden;
+}
+.closed {
+  margin: 24px auto;
+  max-width: 480px;
+  padding: 36px 24px;
+  text-align: center;
+  background: #f8fafc;
+  border-radius: 16px;
+  border: 1px dashed #cbd5e1;
+}
+.closed .back { margin-bottom: 16px; display: block; }
+.closed b {
+  display: block;
+  font-size: 18px;
+  color: #334155;
+  margin-bottom: 8px;
+}
+.closed p {
+  margin: 0 0 16px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
 }
 .back {
   border: 0;

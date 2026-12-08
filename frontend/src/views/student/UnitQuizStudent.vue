@@ -11,7 +11,8 @@
       <p class="feedback">{{ mine.feedback }}</p>
       <p class="hint">具体分数仅教师可见。如有疑问，请找张老师聊聊。</p>
       <div class="wait-actions">
-        <el-button type="primary" @click="goPark">申请游学乐园</el-button>
+        <el-button type="primary" @click="goAdvice">学习建议</el-button>
+        <el-button @click="goPark">申请游学乐园</el-button>
       </div>
     </section>
 
@@ -25,7 +26,7 @@
     </section>
 
     <section v-else class="paper-card">
-      <p class="intro">{{ intro }}</p>
+      <p v-if="intro" class="intro">{{ intro }}</p>
 
       <template v-for="sec in sections" :key="sec.id">
         <h3 class="sec-title">{{ sec.title }}<span v-if="sec.hint">{{ sec.hint }}</span></h3>
@@ -43,6 +44,7 @@
           </div>
 
           <pre v-if="q.code" class="code">{{ q.code }}</pre>
+          <div v-if="q.figureHtml" class="q-figure" v-html="q.figureHtml"></div>
 
           <el-radio-group v-if="q.type === 'single' || q.type === 'choice'" v-model="answers[q.id]" class="choice-group">
             <el-radio v-for="opt in q.options || []" :key="opt.value" :label="opt.value">
@@ -87,6 +89,7 @@ import { reactive, ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUnitQuiz, submitUnitQuiz } from '../../api'
+import { studentUnitQuizAdvicePath } from '../../utils/unitQuiz'
 
 const route = useRoute()
 const router = useRouter()
@@ -110,6 +113,7 @@ const goBack = () => {
 }
 
 const goPark = () => router.push('/student/park')
+const goAdvice = () => router.push(studentUnitQuizAdvicePath(lessonId.value))
 
 const formatTime = (v) => {
   if (!v) return '—'
@@ -290,6 +294,18 @@ onMounted(load)
   white-space: pre;
   overflow-x: auto;
   border-radius: 6px;
+}
+.q-figure {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #d8dde5;
+  border-radius: 10px;
+  background: #fff;
+  overflow-x: auto;
+}
+.q-figure :deep(svg) { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
+.q-figure :deep(.figcap) {
+  text-align: center; font-size: 12px; color: #64748b; margin-top: 6px;
 }
 .choice-group {
   display: flex;

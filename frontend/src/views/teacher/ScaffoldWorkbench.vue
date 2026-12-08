@@ -176,6 +176,7 @@
           <div class="wb-actions">
             <el-button @click="goStep(1)">上一步</el-button>
             <el-button type="primary" :disabled="!canPublish" :loading="publishing" @click="publish">发布到学生端</el-button>
+            <el-button v-if="lessonId" @click="openStudentPreview">学生端预览</el-button>
           </div>
         </section>
       </main>
@@ -188,7 +189,7 @@
 
 <script setup>
 import { computed, onUnmounted, reactive, ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   teacherGetTextbooks,
@@ -201,6 +202,11 @@ import {
 } from '../../api'
 
 const route = useRoute()
+const router = useRouter()
+const openStudentPreview = () => {
+  if (!lessonId.value) return
+  router.push(`/teacher/lesson/${lessonId.value}`)
+}
 const booting = ref(false)
 const step = ref(0)
 const grades = ref([])

@@ -30,6 +30,24 @@ public class ScratchCommunityController {
         this.authService = authService;
     }
 
+    /** 学生/教师均可读：是否对学生开放编程作品社区 */
+    @GetMapping("/settings")
+    public ApiResponse<Map<String, Object>> settings() {
+        return ApiResponse.ok(scratchCommunityService.getSettings());
+    }
+
+    @GetMapping("/teacher/settings")
+    public ApiResponse<Map<String, Object>> teacherSettings() {
+        requireTeacher();
+        return ApiResponse.ok(scratchCommunityService.getSettings());
+    }
+
+    @PutMapping("/teacher/settings")
+    public ApiResponse<Map<String, Object>> saveTeacherSettings(@RequestBody Map<String, Object> body) {
+        requireTeacher();
+        return ApiResponse.ok("已保存", scratchCommunityService.saveSettings(body));
+    }
+
     @GetMapping("/projects")
     public ApiResponse<List<Map<String, Object>>> list(
             @RequestParam(value = "sort", defaultValue = "hot") String sort) {
@@ -119,6 +137,16 @@ public class ScratchCommunityController {
         String action = body == null ? null : body.get("action");
         String reason = body == null ? null : body.get("reason");
         return ApiResponse.ok(scratchCommunityService.review(id, authService.currentUser(), action, reason));
+    }
+
+    /** 教师强制修改作品名称 */
+    @PutMapping("/teacher/projects/{id}/title")
+    public ApiResponse<Map<String, Object>> rename(
+            @PathVariable("id") long id,
+            @RequestBody Map<String, String> body) {
+        requireTeacher();
+        String title = body == null ? null : body.get("title");
+        return ApiResponse.ok("已改名", scratchCommunityService.teacherRename(id, authService.currentUser(), title));
     }
 
     private void requireTeacher() {

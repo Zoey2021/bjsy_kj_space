@@ -36,6 +36,7 @@ export const teacherClearPretestG6 = (classId) =>
 /** 单元小测 */
 export const getUnitQuiz = (lessonId) => request.get(`/learn/unit-quiz/${lessonId}`)
 export const submitUnitQuiz = (lessonId, data) => request.post(`/learn/unit-quiz/${lessonId}/submit`, data)
+export const getUnitQuizAdvice = (lessonId) => request.get(`/learn/unit-quiz/${lessonId}/advice`)
 export const teacherGetUnitQuiz = (lessonId, classId) =>
   request.get(`/teacher/unit-quiz/${lessonId}`, { params: { classId } })
 export const teacherGradeUnitQuiz = (lessonId, data) =>
@@ -123,6 +124,19 @@ export const getEvaluationStudent = (classId, studentId, gradeId) =>
   request.get(`/teacher/evaluation/class/${classId}/student/${studentId}`, { params: { gradeId } })
 export const getEvaluationLesson = (classId, studentId, lessonId) =>
   request.get(`/teacher/evaluation/class/${classId}/student/${studentId}/lesson/${lessonId}`)
+
+/** 评价中心 / 学情看板（与班级学情分开：班级完成率 + 学生个人数据） */
+export const getLearningInsightLessons = () => request.get('/teacher/learning-insights/lessons')
+export const getLearningInsights = (lessonId, classId) =>
+  request.get(`/teacher/learning-insights/${lessonId}`, { params: { classId } })
+export const getLearningInsightStudent = (lessonId, classId, studentId) =>
+  request.get(`/teacher/learning-insights/${lessonId}/students/${studentId}`, { params: { classId } })
+export const exportLearningInsights = (lessonId, classId) =>
+  request.get(`/teacher/learning-insights/${lessonId}/export`, {
+    params: { classId },
+    responseType: 'blob',
+    timeout: 120000
+  })
 
 /** AI 活动推荐（Dify，工作流可能需 30～120 秒） */
 export const aiRecommendActivities = (lessonId) =>
@@ -218,6 +232,7 @@ export const getLessonContent = (lessonId) =>
 export const reportHintUsed = (data) => request.post('/learn/hint-used', data)
 
 /** Scratch 作品社区（科技空间） */
+export const getScratchSettings = () => request.get('/scratch/settings')
 export const listScratchProjects = (sort = 'hot') =>
   request.get('/scratch/projects', { params: { sort } })
 export const listMyScratchProjects = () => request.get('/scratch/mine')
@@ -232,11 +247,21 @@ export const submitScratchProject = (title, file) => {
     timeout: 120000
   })
 }
+export const teacherScratchSettings = () => request.get('/scratch/teacher/settings')
+export const saveTeacherScratchSettings = (data) =>
+  request.put('/scratch/teacher/settings', data)
 export const teacherScratchList = (status) =>
   request.get('/scratch/teacher/projects', { params: status ? { status } : {} })
 export const teacherScratchCounts = () => request.get('/scratch/teacher/counts')
 export const teacherScratchReview = (id, data) =>
   request.post(`/scratch/teacher/projects/${id}/review`, data)
+export const teacherScratchRename = (id, title) =>
+  request.put(`/scratch/teacher/projects/${id}/title`, { title })
+/** 文字大作战：全校开关。enabled 对学生是否开放，canPlay 当前登录者能否进入 */
+export const getTypingBattleSettings = () => request.get('/learn/typing-battle/settings')
+export const saveTeacherTypingBattleSettings = (data) =>
+  request.put('/learn/typing-battle/teacher/settings', data)
+
 export const teacherScratchPublish = (title, file) => {
   const form = new FormData()
   form.append('title', title)

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第9课 算法的评价方法 · 三个学习活动 · 我的学习单</title>
+<style>
+  :root{
+    --blue:#1B5FA8; --blue2:#2E86DE; --blue-soft:#EAF3FD; --blue-line:#C7DDF6;
+    --orange:#E8791B; --orange-soft:#FFF2E4; --orange-line:#F6D6B4;
+    --green:#21875B; --green-soft:#E8F6EE; --green-line:#B9E0C9;
+    --ink:#1E2E3F; --sub:#4E647B; --muted:#7C90A5;
+    --line:#DCE6F1; --bg:#F4F8FD; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;
+       font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif}
+  button,input,textarea{font-family:inherit;font-size:inherit}
+  .top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);
+       padding:12px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .brand{font-size:18px;font-weight:700;color:var(--blue);white-space:nowrap}
+  .brand small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+  .who{display:flex;gap:10px;align-items:center;margin-left:auto;flex-wrap:wrap}
+  .who label{font-size:14px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:6px}
+  .who input{width:110px;border:2px solid var(--line);border-radius:9px;padding:7px 10px;text-align:center;
+             font-weight:700;color:var(--blue);background:#FBFDFF}
+  .who input:focus{outline:none;border-color:var(--blue2)}
+  .savetip{font-size:12px;color:var(--muted)}
+  main{max-width:1020px;margin:0 auto;padding:24px 20px 60px}
+  .intro{background:linear-gradient(120deg,#FFF6EC,#FFFDF9);border:1px solid var(--orange-line);
+         border-left:7px solid var(--orange);border-radius:16px;padding:18px 22px;margin-bottom:20px}
+  .intro h1{margin:0 0 6px;font-size:25px;color:#8A3D08}
+  .intro p{margin:0;color:#7A5B41;font-size:15.5px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+        padding:20px 22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(30,70,120,.05)}
+  .act-tag{display:inline-block;background:var(--orange-soft);color:var(--orange);border:1px solid var(--orange-line);
+           border-radius:20px;padding:3px 14px;font-size:13px;font-weight:700;letter-spacing:1px}
+  .card-title{font-size:22px;font-weight:700;margin:10px 0 4px;color:var(--blue)}
+  h3.sec{font-size:18px;margin:18px 0 8px;color:var(--ink)}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;
+       padding:9px 16px;font-size:15px;font-weight:700;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--blue2);color:var(--blue)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.primary:hover{background:#124887;color:#fff}
+  .btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+  .btn.orange:hover{background:#C9610E;color:#fff}
+  .btn.small{padding:6px 12px;font-size:13.5px;border-radius:8px}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .feedback{display:none;margin-top:10px;padding:10px 14px;border-radius:10px;font-size:15px;font-weight:700;
+            background:var(--green-soft);border:1px solid var(--green-line);color:var(--green)}
+  .feedback.show{display:block}
+  .feedback.warn{background:#FFF7E8;border-color:#F1DDB4;color:#8A5A08}
+  input.num{width:96px;border:2px solid var(--line);border-radius:9px;padding:8px 10px;text-align:center;
+            font-weight:700;color:var(--blue);background:#FBFDFF}
+  input.num:focus{outline:none;border-color:var(--blue2)}
+  input.wide{width:150px}
+  textarea{width:100%;min-height:64px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;
+           color:var(--ink);background:#FBFDFF;resize:vertical;font-size:15px}
+  textarea:focus{outline:none;border-color:var(--blue2)}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin-top:8px}
+  th{background:var(--blue-soft);color:var(--blue);text-align:center;padding:10px 12px;font-size:14.5px;vertical-align:middle;white-space:nowrap}
+  td{border-top:1px solid var(--line);padding:9px 12px;font-size:15px;text-align:center;vertical-align:middle}
+  td:first-child,th:first-child{text-align:left}
+  td input.num{width:90px}
+  .badge{display:inline-block;min-width:26px;padding:3px 9px;border-radius:12px;font-size:13px;font-weight:700}
+  .badge.ok{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+  .badge.no{background:#FFF7E8;color:#8A5A08;border:1px solid #F1DDB4}
+  .sheetview{display:none;background:#fff;border:2px solid var(--blue-line);border-radius:14px;padding:18px 22px;margin-top:14px}
+  .sheetview.show{display:block}
+  .sheetview h3{margin:0 0 6px;font-size:18px;color:var(--blue);text-align:center}
+  .sheetview .meta{text-align:center;font-size:14px;color:var(--sub);margin-bottom:10px}
+  .sheetview pre{white-space:pre-wrap;border-left:0;background:#F8FAFD;font-size:14px;max-height:320px;overflow:auto;
+      font-family:"Courier New",Consolas,monospace;line-height:1.8;color:#233B55;border-radius:10px;padding:14px 18px}
+  body.embedded .intro{display:none}
+  body.embedded .step-panel{display:none}
+  body.embedded .step-panel.on{display:block}
+  body.embedded .top{display:none}
+  @media(max-width:760px){
+    .card{padding:16px}
+    table td,table th{padding:7px 8px;font-size:14px}
+    th{white-space:normal}
+    input.num{width:80px}
+  }
+  @media print{
+    body{background:#fff}
+    .top,.intro,.no-print{display:none !important}
+    main{padding:0;max-width:100%}
+    .card{display:none !important;box-shadow:none;border:0}
+    body.print-sheet .card.sheet-card{display:block !important}
+    .sheetview{display:block !important;border:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">第9课　算法的评价方法<small>六年级上册 · 信息科技 · 三个学习活动</small></div>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>跑一跑 · 填一填 · 比一比</h1>
+  </div>
+
+  <section class="card step-panel" data-step="1" id="act1">
+    <span class="act-tag">学习活动 1</span>
+    <h2 class="card-title">1~100 里找 73，两种算法差多少？</h2>
+    <h3 class="sec">填学习单（活动 1）</h3>
+    <table>
+      <thead><tr><th style="width:130px">使用的算法</th><th>循环语句执行次数</th><th>算法运行时间（秒，保留 7 位小数）</th><th style="width:90px">核对</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>顺序查找法</td>
+          <td><input class="num" id="a1_seq" data-save placeholder="?"></td>
+          <td><input class="num wide" id="a1_seq_t" data-save placeholder="0.0000000"></td>
+          <td><span class="badge" id="bg_a1_seq">—</span></td>
+        </tr>
+        <tr>
+          <td>二分查找法</td>
+          <td><input class="num" id="a1_bin" data-save placeholder="?"></td>
+          <td><input class="num wide" id="a1_bin_t" data-save placeholder="0.0000000"></td>
+          <td><span class="badge" id="bg_a1_bin">—</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="btnrow no-print" style="margin-top:10px">
+      <button class="btn primary" id="checkAct1" type="button">核对两个次数</button>
+    </div>
+    <div class="feedback" id="fbAct1"></div>
+    <h3 class="sec">我的发现</h3>
+    <textarea data-save id="a1_find" placeholder="哪种算法次数少？次数少和时间长短有什么关系？"></textarea>
+  </section>
+
+  <section class="card step-panel" data-step="2" id="act2">
+    <span class="act-tag">学习活动 2</span>
+    <h2 class="card-title">范围越来越大，二分要猜几次？</h2>
+    <table>
+      <thead><tr><th style="width:170px">猜数范围</th><th>循环语句执行次数</th><th style="width:90px">核对</th></tr></thead>
+      <tbody id="a2body"></tbody>
+    </table>
+    <div class="btnrow no-print" style="margin-top:10px">
+      <button class="btn primary" id="checkAct2" type="button">核对全部</button>
+    </div>
+    <div class="feedback" id="fbAct2"></div>
+    <h3 class="sec">我的发现</h3>
+    <textarea data-save id="a2_find" placeholder="范围变大，次数怎么变？是跟着涨 10 倍吗？"></textarea>
+  </section>
+
+  <section class="card step-panel" data-step="3" id="act3">
+    <span class="act-tag">学习活动 3</span>
+    <h2 class="card-title">换不同的目标数，还是二分更快吗？</h2>
+    <table>
+      <thead><tr><th style="width:90px">目标数</th><th>顺序查找 · 次数</th><th>二分查找 · 次数</th><th>平均次数</th><th style="width:80px">核对</th></tr></thead>
+      <tbody id="a3body"></tbody>
+    </table>
+    <div class="btnrow no-print" style="margin-top:10px">
+      <button class="btn small" id="addRow" type="button">再加一组</button>
+      <button class="btn primary" id="checkAct3" type="button">核对全部</button>
+    </div>
+    <div class="feedback" id="fbAct3"></div>
+    <h3 class="sec">我的发现</h3>
+    <textarea data-save id="a3_find" placeholder="每个目标数都是二分更快吗？举一个反例。"></textarea>
+  </section>
+</main>
+
+<script>
+function $(id){ return document.getElementById(id); }
+function val(id){ var e=$(id); return e?String(e.value).trim():""; }
+
+function seqCount(da,zz){ return da>zz?zz:da; }
+function binCount(da,zz){
+  var cz=1,hi=zz,ci=0;
+  while(cz<=hi && ci<500){
+    var cai=Math.floor((cz+hi)/2);
+    ci++;
+    if(cai===da) return ci;
+    if(da<cai) hi=cai-1; else cz=cai+1;
+  }
+  return ci;
+}
+var RANGES=[1000,10000,100000,1000000,10000000];
+var A3_START=6, A3_MAX=12;
+var KEY="lesson9_acts_v2";
+var learnSpaceNotified={};
+
+function setBadge(id,ok,text){
+  var e=$(id); if(!e) return;
+  e.className="badge "+(ok?"ok":"no"); e.textContent=text;
+}
+function showFb(id,text,warn){
+  var e=$(id); if(!e) return;
+  e.textContent=text; e.className="feedback show"+(warn?" warn":"");
+}
+function pageStep(){
+  try{
+    var params=new URLSearchParams(location.search);
+    var n=parseInt(params.get("step")||params.get("activityIndex")||"0",10);
+    if(document.body.classList.contains("embedded") && (n<1||n>3)) return 1;
+    if(n<1||n>3) return 0;
+    return n;
+  }catch(e){ return 0; }
+}
+function fieldStep(id){
+  if(/^a1_/.test(id)) return 1;
+  if(/^a2_/.test(id)) return 2;
+  if(/^a3_/.test(id)) return 3;
+  return 0;
+}
+function notifyStep(step, answers){
+  if(!window.parent || window.parent===window) return;
+  var again=!!learnSpaceNotified[step];
+  learnSpaceNotified[step]=true;
+  var payload={
+    activityIndex: step,
+    step: step,
+    stepCompleted: true,
+    deferNext: true,
+    source: "g6-up-lesson9",
+    answers: answers
+  };
+  if(again) payload.flowchartRevision=true;
+  window.parent.postMessage({ type: "LEARN_SPACE_SUBMIT", payload: payload }, "*");
+}
+
+function buildAct2(){
+  var body=$("a2body"); body.innerHTML="";
+  RANGES.forEach(function(zz){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><b>1~'+zz+'</b></td>'+
+      '<td><input class="num" id="a2_'+zz+'" data-save placeholder="?"></td>'+
+      '<td><span class="badge" id="bg_a2_'+zz+'">—</span></td>';
+    body.appendChild(tr);
+  });
+}
+function buildRow(i){
+  var tr=document.createElement("tr");
+  tr.innerHTML='<td><input class="num" id="a3_t'+i+'" data-save placeholder="自选"></td>'+
+    '<td><input class="num" id="a3_s'+i+'" data-save placeholder="?"></td>'+
+    '<td><input class="num" id="a3_b'+i+'" data-save placeholder="?"></td>'+
+    '<td><span id="a3_avg'+i+'">—</span></td>'+
+    '<td><span class="badge" id="bg_a3_'+i+'">—</span></td>';
+  return tr;
+}
+function buildAct3(n){
+  var body=$("a3body"); body.innerHTML="";
+  for(var i=0;i<n;i++) body.appendChild(buildRow(i));
+  $("addRow").disabled = n>=A3_MAX;
+}
+function refreshAvg(){
+  var rows=$("a3body").children.length;
+  for(var i=0;i<rows;i++){
+    var s=parseInt(val("a3_s"+i),10), b=parseInt(val("a3_b"+i),10);
+    var cell=$("a3_avg"+i);
+    if(cell) cell.textContent = (!isNaN(s)&&!isNaN(b)) ? ((s+b)/2) : "—";
+  }
+}
+
+function readSaved(){
+  try{ return JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ return null; }
+}
+function save(){
+  var prev=readSaved()||{};
+  var vals=prev.vals||{};
+  var step=pageStep();
+  document.querySelectorAll("[data-save]").forEach(function(el){
+    if(!el.id) return;
+    var fs=fieldStep(el.id);
+    if(step && fs && fs!==step) return;
+    vals[el.id]=el.value;
+  });
+  var s={
+    a3rows: $("a3body").children.length || prev.a3rows || A3_START,
+    vals: vals
+  };
+  if(step && step!==3 && prev.a3rows) s.a3rows=prev.a3rows;
+  try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
+}
+function restore(s){
+  if(!s) return;
+  var vals=s.vals||{};
+  document.querySelectorAll("[data-save]").forEach(function(el){
+    if(el.id && vals[el.id]!==undefined && !el.value) el.value=vals[el.id];
+  });
+  refreshAvg();
+}
+function reloadSaved(){
+  var s=readSaved();
+  if(!s) return;
+  var vals=s.vals||{};
+  document.querySelectorAll("[data-save]").forEach(function(el){
+    if(el.id && vals[el.id]!==undefined) el.value=vals[el.id];
+  });
+  refreshAvg();
+}
+
+$("checkAct1").onclick=function(){
+  var s=val("a1_seq"), b=val("a1_bin"), msg=[], allOk=true;
+  var rs=seqCount(73,100), rb=binCount(73,100);
+  if(s===""){ setBadge("bg_a1_seq",false,"未填"); msg.push("顺序查找的次数还没填。"); allOk=false; }
+  else if(parseInt(s,10)===rs){ setBadge("bg_a1_seq",true,"✓"); msg.push("顺序查找 "+s+" 次，和程序一致。"); }
+  else{ setBadge("bg_a1_seq",false,"✗"); msg.push("顺序查找你填了 "+s+" 次，程序算出来是 "+rs+" 次。"); allOk=false; }
+  if(b===""){ setBadge("bg_a1_bin",false,"未填"); msg.push("二分查找的次数还没填。"); allOk=false; }
+  else if(parseInt(b,10)===rb){ setBadge("bg_a1_bin",true,"✓"); msg.push("二分查找 "+b+" 次，和程序一致。"); }
+  else{ setBadge("bg_a1_bin",false,"✗"); msg.push("二分查找你填了 "+b+" 次，程序算出来是 "+rb+" 次。"); allOk=false; }
+  showFb("fbAct1", msg.join(" "), !allOk);
+  save();
+  if(allOk) notifyStep(1, { seq:s, seqTime:val("a1_seq_t"), bin:b, binTime:val("a1_bin_t"), find:val("a1_find") });
+};
+$("checkAct2").onclick=function(){
+  var msg=[], allOk=true, filled=0;
+  var answers={};
+  RANGES.forEach(function(zz){
+    var v=val("a2_"+zz), real=binCount(73,zz);
+    if(v===""){ setBadge("bg_a2_"+zz,false,"未填"); allOk=false; return; }
+    filled++;
+    answers[String(zz)]=v;
+    if(parseInt(v,10)===real){ setBadge("bg_a2_"+zz,true,"✓"); msg.push("1~"+zz+"："+v+" 次 ✓"); }
+    else{ setBadge("bg_a2_"+zz,false,"✗"); msg.push("1~"+zz+"：你填 "+v+"，程序算出 "+real); allOk=false; }
+  });
+  if(!msg.length) msg=["先把次数填进去，再核对。"];
+  showFb("fbAct2", msg.join("　"), !(allOk&&filled===RANGES.length));
+  save();
+  if(allOk && filled===RANGES.length) notifyStep(2, { counts:answers, find:val("a2_find") });
+};
+$("addRow").onclick=function(){
+  save();
+  var snap=readSaved();
+  var n=Math.min(A3_MAX, $("a3body").children.length+1);
+  buildAct3(n);
+  if(snap){
+    snap.a3rows=n;
+    var vals=snap.vals||{};
+    document.querySelectorAll("[data-save]").forEach(function(el){
+      if(el.id && vals[el.id]!==undefined) el.value=vals[el.id];
+    });
+  }
+  refreshAvg();
+  save();
+};
+$("a3body").addEventListener("input", function(){ refreshAvg(); });
+$("checkAct3").onclick=function(){
+  var msg=[], allOk=true, any=false, rows=$("a3body").children.length, groups=[];
+  for(var i=0;i<rows;i++){
+    var t=parseInt(val("a3_t"+i),10), s=val("a3_s"+i), b=val("a3_b"+i);
+    if(!t && s==="" && b===""){ setBadge("bg_a3_"+i,false,"—"); $("bg_a3_"+i).className="badge"; continue; }
+    any=true;
+    if(!t || t<1 || t>100){ setBadge("bg_a3_"+i,false,"✗"); msg.push("第"+(i+1)+"组目标数要填 1~100。"); allOk=false; continue; }
+    var rs=seqCount(t,100), rb=binCount(t,100), line="第"+(i+1)+"组（找 "+t+"）：", ok=true;
+    if(s===""){ line+="顺序未填 "; ok=false; }
+    else if(parseInt(s,10)===rs){ line+="顺序 "+s+" ✓ "; }
+    else{ line+="顺序你填"+s+"（程序 "+rs+"） "; ok=false; }
+    if(b===""){ line+="二分未填 "; ok=false; }
+    else if(parseInt(b,10)===rb){ line+="二分 "+b+" ✓ "; }
+    else{ line+="二分你填"+b+"（程序 "+rb+"） "; ok=false; }
+    setBadge("bg_a3_"+i, ok, ok?"✓":"✗");
+    msg.push(line);
+    if(!ok) allOk=false;
+    else groups.push({ target:t, seq:parseInt(s,10), bin:parseInt(b,10) });
+  }
+  if(!any) msg=["先选几个目标数，把两种算法的次数填进去。"];
+  showFb("fbAct3", msg.join("　"), !(allOk&&any));
+  save();
+  if(allOk && any) notifyStep(3, { groups:groups, find:val("a3_find") });
+};
+
+["a1_find","a2_find","a3_find"].forEach(function(id){
+  $(id).addEventListener("change", function(){
+    save();
+    var step=fieldStep(id);
+    if(learnSpaceNotified[step]){
+      if(step===1) notifyStep(1, { seq:val("a1_seq"), seqTime:val("a1_seq_t"), bin:val("a1_bin"), binTime:val("a1_bin_t"), find:val("a1_find") });
+      if(step===2){
+        var counts={};
+        RANGES.forEach(function(zz){ counts[String(zz)]=val("a2_"+zz); });
+        notifyStep(2, { counts:counts, find:val("a2_find") });
+      }
+      if(step===3) notifyStep(3, { find:val("a3_find") });
+    }
+  });
+});
+
+document.addEventListener("change", function(e){
+  if(e.target && e.target.hasAttribute("data-save")) save();
+});
+
+function applyStep(){
+  var embedded=false;
+  try{
+    var params=new URLSearchParams(location.search);
+    if(params.get("embedded")==="1" || params.get("embed")==="1") embedded=true;
+  }catch(e){}
+  try{ if(window.parent && window.parent!==window) embedded=true; }catch(e2){}
+  if(!embedded) return;
+  document.body.classList.add("embedded");
+  var step=pageStep();
+  document.querySelectorAll(".step-panel").forEach(function(p){
+    p.classList.toggle("on", p.getAttribute("data-step")===String(step));
+  });
+}
+
+buildAct2();
+var saved=readSaved();
+var rows=A3_START;
+if(saved && saved.a3rows) rows=Math.max(A3_START, Math.min(A3_MAX, saved.a3rows));
+buildAct3(rows);
+restore(saved);
+applyStep();
+</script>
+</body>
+</html>

@@ -11,6 +11,10 @@ export function studentUnitQuizPath(lessonId) {
   return `/student/unit-quiz/${lessonId}`
 }
 
+export function studentUnitQuizAdvicePath(lessonId) {
+  return `/student/unit-quiz/${lessonId}/advice`
+}
+
 export function teacherUnitQuizPath(lessonId, gradeId) {
   const q = gradeId != null ? `?gradeId=${gradeId}` : ''
   return `/teacher/unit-quiz/${lessonId}${q}`

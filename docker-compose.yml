@@ -109,6 +109,7 @@ services:
       - ./frontend/public/lessons/g6-up-lesson6:/usr/share/nginx/html/lessons/g6-up-lesson6:ro
       - ./frontend/public/lessons/g6-up-lesson7:/usr/share/nginx/html/lessons/g6-up-lesson7:ro
       - ./frontend/public/lessons/g6-up-lesson8:/usr/share/nginx/html/lessons/g6-up-lesson8:ro
+      - ./frontend/public/lessons/g6-up-lesson9:/usr/share/nginx/html/lessons/g6-up-lesson9:ro
       # school / textbooks 已改走 OSS（见 nginx.conf 301），不再挂载本机大目录
       - ./frontend/public/pdfjs:/usr/share/nginx/html/pdfjs:ro
 

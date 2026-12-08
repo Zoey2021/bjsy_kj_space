@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>进入学习空间</title>
+  <style>
+    body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f5f7ff;color:#1e2a44}
+    a{display:inline-block;padding:14px 22px;border-radius:999px;background:#4b63d8;color:#fff;text-decoration:none;font-weight:700}
+    p{opacity:.75}
+  </style>
+  <script>
+    // 新路径，避开机房对 / 的 HTML 缓存；带时间戳进入主站
+    location.replace('/?unlock=' + Date.now());
+  </script>
+</head>
+<body>
+  <div style="text-align:center">
+    <p>正在进入学习空间…</p>
+    <p><a href="/">点这里进入</a></p>
+  </div>
+</body>
+</html>

@@ -241,6 +241,8 @@ public class TeacherCourseService {
         result.put("objectives", cfg.get("objectives") == null ? "" : String.valueOf(cfg.get("objectives")));
         result.put("activityCount", Integer.valueOf(activities.size()));
         result.put("activities", activities);
+        result.put("quiz", cfg.get("quiz"));
+        result.put("evaluationForm", cfg.get("evaluationForm"));
         result.put("hasRichWorkspace", Boolean.valueOf(
                 cfg.containsKey("quiz") || cfg.containsKey("evaluationForm") || cfg.containsKey("introMap")));
         return result;
@@ -483,7 +485,9 @@ public class TeacherCourseService {
         result.put("draftSlug", draftSlug);
         result.put("count", Integer.valueOf(activities.size()));
         result.put("activities", activities);
-        result.put("tip", "已拆成 " + activities.size() + " 个探究，请预览确认标题后发布");
+        result.put("evaluationForm", buildDraftEvaluation(lesson.getTitle(), activities));
+        result.put("quiz", buildDraftQuiz(lesson.getTitle(), activities));
+        result.put("tip", "已拆成 " + activities.size() + " 个探究，并生成学习评价与课堂小测初稿，请核对后发布");
         return result;
     }
 
@@ -578,8 +582,24 @@ public class TeacherCourseService {
         } else if (cfg.get("objectives") == null) {
             cfg.put("objectives", "");
         }
-        // 整课覆盖只替换探究列表，保留测验 / 评价 / 导图等既有字段
         cfg.put("activities", activityMeta);
+        if (body != null && body.get("evaluationForm") instanceof Map) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> form = sanitizeEvaluation((Map<String, Object>) body.get("evaluationForm"));
+            if (form != null) {
+                cfg.put("evaluationForm", form);
+            }
+        }
+        if (body != null && body.get("quiz") instanceof Map) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> quiz = sanitizeQuiz((Map<String, Object>) body.get("quiz"), activityMeta.size());
+            if (quiz != null) {
+                cfg.put("quiz", quiz);
+            }
+        }
+        if (!(cfg.get("introMap") instanceof Map)) {
+            cfg.put("introMap", buildIntroMap(lesson.getTitle(), activityMeta));
+        }
 
         if (external == null) {
             external = new CourseTask();
@@ -602,6 +622,229 @@ public class TeacherCourseService {
         result.put("activities", activityMeta);
         result.put("publishedBy", teacherId);
         return result;
+    }
+
+    private Map<String, Object> buildDraftEvaluation(String lessonTitle, List<Map<String, Object>> activities) {
+        String title = StringUtils.hasText(lessonTitle) ? lessonTitle : "本课";
+        List<String> names = activityTitles(activities);
+        List<String> hard = new ArrayList<String>(names);
+        hard.add("我觉得都不难，掌握较好");
+        Map<String, Object> form = new LinkedHashMap<String, Object>();
+        form.put("title", "学习评价");
+        form.put("intro", "以下题目没有标准答案，请根据本课真实学习感受选择。");
+        List<Map<String, Object>> questions = new ArrayList<Map<String, Object>>();
+        questions.add(evalQuestion("e1", "学习兴趣",
+                "本课「" + title + "」的内容，你的学习兴趣如何？",
+                Arrays.asList("非常感兴趣，还想继续探究", "比较感兴趣，愿意完成任务", "一般，能跟着完成要求", "不太感兴趣，觉得有点难")));
+        questions.add(evalQuestion("e2", "难度感知",
+                "你觉得本课哪个探究最有挑战性？", hard));
+        questions.add(evalQuestion("e3", "学习信心",
+                "完成探究后，你对自己完成本课任务的信心如何？",
+                Arrays.asList("非常有信心，能独立完成", "比较有信心，偶尔需要提示", "信心一般，还需要再练一次", "还不太有信心，希望获得更多帮助")));
+        form.put("questions", questions);
+        return form;
+    }
+
+    private Map<String, Object> evalQuestion(String id, String aspect, String stem, List<String> options) {
+        Map<String, Object> q = new LinkedHashMap<String, Object>();
+        q.put("id", id);
+        q.put("aspect", aspect);
+        q.put("stem", stem);
+        q.put("options", options);
+        return q;
+    }
+
+    private Map<String, Object> buildDraftQuiz(String lessonTitle, List<Map<String, Object>> activities) {
+        String title = StringUtils.hasText(lessonTitle) ? lessonTitle : "本课";
+        List<String> names = activityTitles(activities);
+        String first = names.isEmpty() ? "探究一" : names.get(0);
+        Map<String, Object> quiz = new LinkedHashMap<String, Object>();
+        quiz.put("title", "课堂小测");
+        quiz.put("unlockAfterActivity", Integer.valueOf(Math.max(activities.size(), 1)));
+        List<Map<String, Object>> questions = new ArrayList<Map<String, Object>>();
+        questions.add(quizQuestion("k1", "知识掌握",
+                "「" + first + "」主要要求学生：",
+                Arrays.asList("按页面任务动手完成并说清做法", "只看标题不操作", "跳过全部探究", "交一份空白"),
+                0, "本课探究要完成页面上的任务，而不是只看标题。"));
+        questions.add(quizQuestion("k2", "知识掌握",
+                "完成本课探究之后，还需要：",
+                Arrays.asList("填写学习评价，并作答课堂小测", "直接关闭页面", "只交空白", "删除学习记录"),
+                0, "探究做完后还要完成学习评价和课堂小测。"));
+        questions.add(quizQuestion("a1", "能力提升",
+                "做「" + title + "」的探究时，比较合适的做法是：",
+                Arrays.asList("按要求完成，并自己检查结果", "只抄同学答案", "随便填几个字", "让别人代做"),
+                0, "要自己完成并检查，不能只抄答案。"));
+        questions.add(quizQuestion("a2", "能力提升",
+                "探究过程中卡住了，更好的做法是：",
+                Arrays.asList("先看提示，再自己修改", "直接放弃", "交空白", "关掉页面"),
+                0, "可以借助提示，但还是要自己改到做对。"));
+        questions.add(quizQuestion("l1", "素养变化",
+                "和同学交流本课时，更好的方式是：",
+                Arrays.asList("说清自己的做法和理由", "只看答案不思考", "不参与讨论", "直接照抄"),
+                0, "交流时要能说出自己的做法。"));
+        questions.add(quizQuestion("l2", "素养变化",
+                "学完「" + title + "」，更值得坚持的是：",
+                Arrays.asList("先理解再完成，遇到问题会调整", "只要交上去就行", "可以不做", "答案越短越好"),
+                0, "理解任务、完成并调整，比只求交上去更重要。"));
+        quiz.put("questions", questions);
+        return quiz;
+    }
+
+    private Map<String, Object> quizQuestion(String id, String dimension, String stem,
+                                             List<String> options, int answer, String explanation) {
+        Map<String, Object> q = new LinkedHashMap<String, Object>();
+        q.put("id", id);
+        q.put("dimension", dimension);
+        q.put("stem", stem);
+        q.put("options", options);
+        q.put("answer", Integer.valueOf(answer));
+        q.put("explanation", explanation);
+        return q;
+    }
+
+    private List<String> activityTitles(List<Map<String, Object>> activities) {
+        List<String> names = new ArrayList<String>();
+        if (activities == null) {
+            return names;
+        }
+        for (Map<String, Object> act : activities) {
+            Object title = act.get("title");
+            if (title != null && StringUtils.hasText(String.valueOf(title))) {
+                names.add(String.valueOf(title).trim());
+            }
+        }
+        return names;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> sanitizeEvaluation(Map<String, Object> raw) {
+        Object qs = raw.get("questions");
+        if (!(qs instanceof List)) {
+            return null;
+        }
+        List<Map<String, Object>> cleanQs = new ArrayList<Map<String, Object>>();
+        int n = 0;
+        for (Object item : (List<?>) qs) {
+            if (!(item instanceof Map) || cleanQs.size() >= 4) {
+                continue;
+            }
+            Map<String, Object> src = (Map<String, Object>) item;
+            String stem = src.get("stem") == null ? "" : String.valueOf(src.get("stem")).trim();
+            List<String> options = stringOptions(src.get("options"), 4);
+            if (!StringUtils.hasText(stem) || options.size() < 2) {
+                continue;
+            }
+            n++;
+            Map<String, Object> q = new LinkedHashMap<String, Object>();
+            q.put("id", "e" + n);
+            q.put("aspect", src.get("aspect") == null ? "学习感受" : String.valueOf(src.get("aspect")).trim());
+            q.put("stem", stem);
+            q.put("options", options);
+            cleanQs.add(q);
+        }
+        if (cleanQs.isEmpty()) {
+            return null;
+        }
+        Map<String, Object> form = new LinkedHashMap<String, Object>();
+        form.put("title", "学习评价");
+        form.put("intro", raw.get("intro") == null
+                ? "以下题目没有标准答案，请根据本课真实学习感受选择。"
+                : String.valueOf(raw.get("intro")));
+        form.put("questions", cleanQs);
+        return form;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> sanitizeQuiz(Map<String, Object> raw, int activityCount) {
+        Object qs = raw.get("questions");
+        if (!(qs instanceof List)) {
+            return null;
+        }
+        List<Map<String, Object>> cleanQs = new ArrayList<Map<String, Object>>();
+        int n = 0;
+        for (Object item : (List<?>) qs) {
+            if (!(item instanceof Map) || cleanQs.size() >= 8) {
+                continue;
+            }
+            Map<String, Object> src = (Map<String, Object>) item;
+            String stem = src.get("stem") == null ? "" : String.valueOf(src.get("stem")).trim();
+            List<String> options = stringOptions(src.get("options"), 4);
+            if (!StringUtils.hasText(stem) || options.size() < 2) {
+                continue;
+            }
+            int answer = toInt(src.get("answer"), 0);
+            if (answer < 0 || answer >= options.size()) {
+                answer = 0;
+            }
+            n++;
+            String dim = src.get("dimension") == null ? "" : String.valueOf(src.get("dimension")).trim();
+            if (!"知识掌握".equals(dim) && !"能力提升".equals(dim) && !"素养变化".equals(dim)) {
+                dim = n <= 2 ? "知识掌握" : (n <= 4 ? "能力提升" : "素养变化");
+            }
+            Map<String, Object> q = new LinkedHashMap<String, Object>();
+            q.put("id", "k" + n);
+            q.put("dimension", dim);
+            q.put("stem", stem);
+            q.put("options", options);
+            q.put("answer", Integer.valueOf(answer));
+            q.put("explanation", src.get("explanation") == null ? "" : String.valueOf(src.get("explanation")).trim());
+            cleanQs.add(q);
+        }
+        if (cleanQs.isEmpty()) {
+            return null;
+        }
+        Map<String, Object> quiz = new LinkedHashMap<String, Object>();
+        quiz.put("title", "课堂小测");
+        quiz.put("unlockAfterActivity", Integer.valueOf(Math.max(activityCount, 1)));
+        quiz.put("questions", cleanQs);
+        return quiz;
+    }
+
+    private List<String> stringOptions(Object raw, int max) {
+        List<String> options = new ArrayList<String>();
+        if (!(raw instanceof List)) {
+            return options;
+        }
+        for (Object item : (List<?>) raw) {
+            if (options.size() >= max) {
+                break;
+            }
+            String text = item == null ? "" : String.valueOf(item).trim();
+            if (StringUtils.hasText(text)) {
+                options.add(text);
+            }
+        }
+        return options;
+    }
+
+    private Map<String, Object> buildIntroMap(String lessonTitle, List<Map<String, Object>> activities) {
+        List<Map<String, Object>> goalNodes = new ArrayList<Map<String, Object>>();
+        List<Map<String, Object>> orderNodes = new ArrayList<Map<String, Object>>();
+        for (Map<String, Object> act : activities) {
+            String name = String.valueOf(act.get("title"));
+            Map<String, Object> goal = new LinkedHashMap<String, Object>();
+            goal.put("text", "完成「" + name + "」");
+            goalNodes.add(goal);
+            Map<String, Object> order = new LinkedHashMap<String, Object>();
+            order.put("text", "探究" + act.get("index") + "：" + name);
+            orderNodes.add(order);
+        }
+        Map<String, Object> done = new LinkedHashMap<String, Object>();
+        done.put("text", "学习评价与课堂小测");
+        orderNodes.add(done);
+        Map<String, Object> branchGoal = new LinkedHashMap<String, Object>();
+        branchGoal.put("label", "本课学习目标");
+        branchGoal.put("nodes", goalNodes);
+        Map<String, Object> branchOrder = new LinkedHashMap<String, Object>();
+        branchOrder.put("label", "课堂完成顺序");
+        branchOrder.put("nodes", orderNodes);
+        List<Map<String, Object>> branches = new ArrayList<Map<String, Object>>();
+        branches.add(branchGoal);
+        branches.add(branchOrder);
+        Map<String, Object> map = new LinkedHashMap<String, Object>();
+        map.put("title", StringUtils.hasText(lessonTitle) ? lessonTitle : "本课");
+        map.put("branches", branches);
+        return map;
     }
 
     private String buildStudentWorkspaceConfigJson(String lessonTitle, String objectives,

@@ -245,6 +245,16 @@ public class LearnController {
         return ApiResponse.ok("提交成功", unitQuizService.submit(lessonId, user, body));
     }
 
+    /** 单元小测学习建议：错题解析 + 个性化建议（不含总分） */
+    @GetMapping("/unit-quiz/{lessonId}/advice")
+    public ApiResponse<Map<String, Object>> unitQuizAdvice(@PathVariable Long lessonId) {
+        SysUser user = authService.currentUser();
+        if (!"STUDENT".equals(user.getRole())) {
+            throw new BusinessException(403, "仅学生可查看学习建议");
+        }
+        return ApiResponse.ok(unitQuizService.studentAdvice(lessonId, user));
+    }
+
     /** 班级学习大屏：本班排行 + 本课环节完成人数 */
     @GetMapping("/class-screen")
     public ApiResponse<Map<String, Object>> classScreen(@RequestParam Long lessonId) {

@@ -44,7 +44,7 @@
           </div>
         </div>
       </div>
-      <p class="header-sub">先查看本课已有探究；可单独改标题或替换某一探究。整课重新上传会覆盖全部探究，请谨慎操作。</p>
+      <p class="header-sub">上传 HTML → 核对探究、学习评价和课堂小测 → 发布到学生端 → 再去配置 A/B/C 分层脚手架。发布后即可在学生画面预览，不用再打包上传服务器。</p>
     </header>
 
     <div class="lc-body" v-if="lessonId">
@@ -58,10 +58,17 @@
               改标题立即生效；单独替换只更新该探究，不影响其它内容。
             </p>
           </div>
-          <el-tag :type="configSource === 'platform' ? 'info' : 'success'" effect="plain">
-            {{ statusLabel }}
-          </el-tag>
+          <div class="head-actions">
+            <button type="button" class="action-btn ghost sm" @click="openScaffold">配置分层脚手架</button>
+            <button type="button" class="action-btn indigo sm" @click="openStudentPreview">学生端预览</button>
+            <el-tag :type="configSource === 'platform' ? 'info' : 'success'" effect="plain">
+              {{ statusLabel }}
+            </el-tag>
+          </div>
         </div>
+        <p v-if="publishedQuizCount || publishedEvalCount" class="meta-note">
+          已随本课发布：学习评价 {{ publishedEvalCount }} 题，课堂小测 {{ publishedQuizCount }} 题。
+        </p>
 
         <el-form label-width="88px" class="meta-form">
           <el-form-item label="学习目标">
@@ -167,6 +174,28 @@
             sandbox="allow-scripts allow-same-origin"
           />
         </article>
+
+        <div class="draft-extra">
+          <h3>学习评价初稿</h3>
+          <p class="extra-tip">没有标准答案。可改题干，选项一行一个。</p>
+          <div v-for="(q, qi) in evaluationDraft" :key="'ev-' + qi" class="q-card">
+            <div class="q-head">{{ q.aspect || '评价' }} {{ qi + 1 }}</div>
+            <el-input v-model="q.stem" type="textarea" :rows="2" />
+            <el-input v-model="q.optionsText" type="textarea" :rows="4" placeholder="每行一个选项" />
+          </div>
+
+          <h3>课堂小测初稿</h3>
+          <p class="extra-tip">请核对题干，并点选正确答案。发布后学生做完探究即可作答。</p>
+          <div v-for="(q, qi) in quizDraft" :key="'qz-' + qi" class="q-card">
+            <div class="q-head">{{ q.dimension }} {{ qi + 1 }}</div>
+            <el-input v-model="q.stem" type="textarea" :rows="2" />
+            <el-radio-group v-model="q.answer" class="opt-group">
+              <el-radio v-for="(opt, oi) in q.options" :key="oi" :label="oi">
+                <el-input v-model="q.options[oi]" size="small" />
+              </el-radio>
+            </el-radio-group>
+          </div>
+        </div>
       </section>
 
       <!-- 整课重新上传：有内容时折叠 -->
@@ -234,6 +263,7 @@
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   teacherGetTextbooks,
@@ -246,6 +276,7 @@ import {
   teacherPublishHtmlPack
 } from '../../api'
 
+const router = useRouter()
 const booting = ref(true)
 const loadingConfig = ref(false)
 const grades = ref([])
@@ -264,6 +295,10 @@ const selectedFileName = ref('')
 const splitting = ref(false)
 const publishing = ref(false)
 const draftActivities = ref([])
+const evaluationDraft = ref([])
+const quizDraft = ref([])
+const publishedQuizCount = ref(0)
+const publishedEvalCount = ref(0)
 const activeDraftSeq = ref(1)
 const uploadCollapse = ref([])
 
@@ -334,6 +369,8 @@ const applyConfig = (data) => {
     title: a.title || `探究${a.seq || a.index}`,
     path: a.path || a.previewPath || ''
   }))
+  publishedQuizCount.value = Array.isArray(cfg.quiz?.questions) ? cfg.quiz.questions.length : 0
+  publishedEvalCount.value = Array.isArray(cfg.evaluationForm?.questions) ? cfg.evaluationForm.questions.length : 0
   if (publishedActivities.value.length) {
     const keep = publishedActivities.value.some((a) => a.seq === activePubSeq.value)
     activePubSeq.value = keep ? activePubSeq.value : publishedActivities.value[0].seq
@@ -386,7 +423,21 @@ const clearDraftOnly = () => {
   selectedFile.value = null
   selectedFileName.value = ''
   draftActivities.value = []
+  evaluationDraft.value = []
+  quizDraft.value = []
 }
+
+const openScaffold = () => {
+  if (!lessonId.value) return
+  router.push({ path: '/teacher/scaffold-workbench', query: { lessonId: String(lessonId.value) } })
+}
+
+const openStudentPreview = () => {
+  if (!lessonId.value) return
+  router.push(`/teacher/lesson/${lessonId.value}`)
+}
+
+const linesOf = (text) => String(text || '').split(/\n/).map((s) => s.trim()).filter(Boolean).slice(0, 4)
 
 const clearSelectedFile = () => {
   selectedFile.value = null
@@ -455,7 +506,19 @@ const doSplit = async () => {
       return
     }
     activeDraftSeq.value = draftActivities.value[0].seq
-    ElMessage.success(data.tip || `已拆成 ${draftActivities.value.length} 个探究，请预览后发布`)
+    evaluationDraft.value = (data.evaluationForm?.questions || []).map((q) => ({
+      aspect: q.aspect || '学习感受',
+      stem: q.stem || '',
+      optionsText: (q.options || []).join('\n')
+    }))
+    quizDraft.value = (data.quiz?.questions || []).map((q) => ({
+      dimension: q.dimension || '知识掌握',
+      stem: q.stem || '',
+      options: (q.options || []).slice(0, 4),
+      answer: Number(q.answer || 0),
+      explanation: q.explanation || ''
+    }))
+    ElMessage.success(data.tip || `已拆成 ${draftActivities.value.length} 个探究，请核对小测和评价后发布`)
   } catch (e) {
     ElMessage.error(e?.message || '拆分失败')
   } finally {
@@ -480,13 +543,32 @@ const doPublish = async () => {
   try {
     const res = await teacherPublishHtmlPack(lessonId.value, {
       objectives: objectives.value,
-      activities: draftActivities.value.map((a) => ({ seq: a.seq, title: a.title }))
+      activities: draftActivities.value.map((a) => ({ seq: a.seq, title: a.title })),
+      evaluationForm: {
+        title: '学习评价',
+        intro: '以下题目没有标准答案，请根据本课真实学习感受选择。',
+        questions: evaluationDraft.value.map((q) => ({
+          aspect: q.aspect,
+          stem: q.stem,
+          options: linesOf(q.optionsText)
+        }))
+      },
+      quiz: {
+        title: '课堂小测',
+        questions: quizDraft.value.map((q) => ({
+          dimension: q.dimension,
+          stem: q.stem,
+          options: q.options,
+          answer: q.answer,
+          explanation: q.explanation
+        }))
+      }
     })
     const data = res.data || {}
     clearDraftOnly()
     await loadLessonConfig()
     tipType.value = 'success'
-    tipMessage.value = `已发布「${data.lessonTitle || currentLessonTitle.value}」共 ${data.activityCount || publishedActivities.value.length} 个探究。`
+    tipMessage.value = `已发布「${data.lessonTitle || currentLessonTitle.value}」。学生端现在就能上课。下一步请配置 A/B/C 分层脚手架，或先打开学生端预览。`
     ElMessage.success(res.message || '已发布')
   } catch (e) {
     ElMessage.error(e?.message || '发布失败')
@@ -683,7 +765,22 @@ onMounted(async () => {
   gap: 12px;
   margin-bottom: 12px;
 }
-.head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.meta-note { margin: 0 0 10px; color: #64748b; font-size: 13px; }
+.draft-extra { margin-top: 8px; }
+.draft-extra h3 { margin: 16px 0 4px; color: #312e81; font-size: 15px; }
+.extra-tip { margin: 0 0 10px; color: #94a3b8; font-size: 12px; }
+.q-card {
+  background: #fafafe;
+  border: 1px solid #e9e5ff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.q-head { font-size: 12px; font-weight: 700; color: #6d28d9; margin-bottom: 6px; }
+.opt-group { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 8px; }
+.opt-group :deep(.el-radio) { margin-right: 0; height: auto; align-items: center; }
+.opt-group :deep(.el-radio__label) { flex: 1; }
 .warn-text { color: #c2410c; font-weight: 600; }
 
 .meta-form { margin-bottom: 8px; max-width: 900px; }

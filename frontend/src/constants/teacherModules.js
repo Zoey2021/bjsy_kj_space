@@ -10,7 +10,7 @@
  * 激励乐园
  *   课堂积分 / 乐园游戏 / 科技世界
  * 评价中心
- *   智能评价
+ *   智能评价 / 学情看板（课时诊断与导出；与「班级学情」课堂运营分开）
  *
  * 仅调整前端导航；AI 实验室配置用独立表，不改学生学习记录。
  */
@@ -28,7 +28,7 @@ export const TEACHER_MODULES = [
     path: '/teacher/dashboard',
     title: '班级学情',
     icon: 'DataAnalysis',
-    desc: '班级码、完成情况、催交与乐园授权'
+    desc: '当前课时、催交与乐园授权'
   },
   {
     key: 'settings',
@@ -99,7 +99,7 @@ export const TEACHER_MODULES = [
     key: 'evaluate',
     title: '评价中心',
     icon: 'MagicStick',
-    desc: '智能评价与报告',
+    desc: '智能评价与学情诊断',
     children: [
       {
         key: 'ai-evaluation',
@@ -107,6 +107,13 @@ export const TEACHER_MODULES = [
         title: '智能评价',
         icon: 'MagicStick',
         desc: '学生过程档案与综合等级'
+      },
+      {
+        key: 'learning-insights',
+        path: '/teacher/learning-insights',
+        title: '学情看板',
+        icon: 'DataBoard',
+        desc: '班级完成率与学生个人学习数据'
       }
     ]
   }
