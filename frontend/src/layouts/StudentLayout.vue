@@ -8,8 +8,8 @@
         :default-active="activeMenu"
         router
         background-color="transparent"
-        text-color="rgba(255,255,255,0.92)"
-        active-text-color="#fde68a"
+        text-color="#1d1d1f"
+        active-text-color="#4f46e5"
         class="top-menu"
       >
         <el-menu-item index="/student/map">课程内容</el-menu-item>
@@ -271,18 +271,19 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   padding: 0 22px;
-  background: linear-gradient(135deg, #312e81 0%, #4f46e5 48%, #6366f1 100%);
-  box-shadow: 0 4px 24px rgba(49, 46, 129, 0.28);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
 }
 .logo {
-  color: #fff;
+  color: #1d1d1f;
   font-size: 18px;
   font-weight: 700;
   margin-right: 28px;
   white-space: nowrap;
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  letter-spacing: -0.02em;
 }
 .top-menu {
   border: none !important;
@@ -292,10 +293,13 @@ onUnmounted(() => {
 .top-menu :deep(.el-menu-item) {
   border-bottom: none !important;
   font-weight: 500;
+  border-radius: 14px;
+  margin: 0 4px;
 }
 .top-menu :deep(.el-menu-item.is-active) {
-  background: rgba(255, 255, 255, 0.12) !important;
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.86) !important;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
 }
 .user {
   margin-left: auto;
@@ -313,17 +317,17 @@ onUnmounted(() => {
   border-radius: 8px;
   background: transparent;
   cursor: pointer;
-  color: #fff;
+  color: #1d1d1f;
 }
 .user-name-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.7);
 }
 .user-name {
-  color: #fff;
+  color: #1d1d1f;
   font-size: 14px;
 }
 .user-caret {
-  color: rgba(255, 255, 255, 0.75);
+  color: #6e6e73;
   font-size: 11px;
   line-height: 1;
 }
@@ -333,13 +337,13 @@ onUnmounted(() => {
   color: #475569;
 }
 .logout {
-  color: rgba(255, 255, 255, 0.92) !important;
+  color: #4f46e5 !important;
   margin-left: 8px;
 }
 .notify-wrap {
   flex-shrink: 0;
   padding: 10px 20px 0;
-  background: #eef1f8;
+  background: transparent;
 }
 .layout :deep(.el-main) {
   flex: 1;
@@ -347,7 +351,7 @@ onUnmounted(() => {
   overflow-y: auto;
   overflow-x: hidden;
   padding: 20px;
-  background: linear-gradient(180deg, #eef1f8 0%, #e8ecf4 100%);
+  background: transparent;
 }
 .layout :deep(.el-main.main-pbl) {
   padding: 0;
@@ -363,7 +367,7 @@ onUnmounted(() => {
 .layout :deep(.el-main.main-lesson) {
   padding: 0;
   overflow: hidden;
-  background: #eef1f6;
+  background: transparent;
 }
 .layout :deep(.el-main.main-map) {
   overflow-x: hidden;

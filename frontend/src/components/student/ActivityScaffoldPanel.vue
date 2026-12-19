@@ -1,40 +1,20 @@
 <template>
-  <div v-if="content" class="scaffold-panel" :class="'tier-' + levelCode">
-    <div class="tier-line">
-      <span class="tier-name">{{ tierName }}</span>
-      <p v-if="taskText" class="task-text">{{ taskText }}</p>
+  <div v-if="content" class="scaffold-panel">
+    <p v-if="taskText" class="task-text">{{ taskText }}</p>
+
+    <div v-if="visibleLines.length" class="pushed">
+      <p v-for="(line, i) in visibleLines" :key="i" class="hint-open">{{ line }}</p>
     </div>
 
-    <template v-if="levelCode === 'A'">
-      <button v-if="!asked" type="button" class="layer-btn" :disabled="reporting" @click="askHelp">
-        求助
+    <div class="actions">
+      <button type="button" class="layer-btn" :disabled="reporting" @click="askHelp">
+        遇到困难，求助
       </button>
-      <p v-else-if="helpText" class="hint-open">{{ helpText }}</p>
-    </template>
-
-    <template v-else-if="levelCode === 'B'">
-      <p v-if="currentTitle" class="step-now">当前：{{ currentTitle }}</p>
-      <p v-if="currentClue" class="hint-open">{{ currentClue }}</p>
-      <button v-if="hasNext" type="button" class="layer-btn" :disabled="reporting" @click="nextStep">
-        下一步
+      <button type="button" class="layer-btn solid" :disabled="reporting" @click="claimNext">
+        自己领一条
       </button>
-    </template>
-
-    <template v-else>
-      <ol v-if="steps.length" class="step-list">
-        <li
-          v-for="(s, i) in steps"
-          :key="i"
-          :class="{ on: i === stepIndex, done: i < stepIndex }"
-        >
-          {{ s.title || ('第' + (i + 1) + '步') }}
-        </li>
-      </ol>
-      <p v-if="currentDemo" class="hint-open">这一步：{{ currentDemo }}</p>
-      <button v-if="hasNext" type="button" class="layer-btn solid" :disabled="reporting" @click="nextStep">
-        下一步
-      </button>
-    </template>
+    </div>
+    <p v-if="note" class="note">{{ note }}</p>
   </div>
 </template>
 
@@ -50,61 +30,76 @@ const props = defineProps({
   preview: { type: Boolean, default: false }
 })
 
-const asked = ref(false)
-const stepIndex = ref(0)
+const emit = defineEmits(['hint', 'tier'])
+
 const reporting = ref(false)
+const stuckOn = ref(false)
+const claimCount = ref(0)
+const note = ref('')
+const entranceSent = ref(false)
 
 const levelCode = computed(() => {
   const code = String(props.level || 'B').toUpperCase()
   return code === 'A' || code === 'C' ? code : 'B'
 })
-const tierName = computed(() => {
-  const name = { A: '少帮助', B: '标准帮助', C: '多帮助' }[levelCode.value]
-  return props.preview ? `${levelCode.value} · ${name}` : name
-})
+
 const taskText = computed(() => String(props.content?.task || '').trim())
+
 const hintList = computed(() => {
   const list = Array.isArray(props.content?.hints) ? props.content.hints : []
   return list.map((h) => String(h || '').trim()).filter(Boolean)
 })
+
 const steps = computed(() => {
   const raw = props.content?.ui?.steps
   if (Array.isArray(raw) && raw.length) {
     return raw.map((s) => ({
-      title: String(s?.title || '').trim(),
       clue: String(s?.clue || '').trim(),
       demo: String(s?.demo || '').trim()
-    })).filter((s) => s.title || s.clue || s.demo)
-  }
-  if (levelCode.value === 'C' && hintList.value.length) {
-    return hintList.value.map((h, i) => ({ title: `第${i + 1}步`, clue: '', demo: h }))
+    })).filter((s) => s.clue || s.demo)
   }
   return []
 })
-const helpText = computed(() => hintList.value[0] || steps.value[0]?.clue || String(props.content?.extraText || '').trim())
-const current = computed(() => steps.value[stepIndex.value] || { title: '', clue: '', demo: '' })
-const currentTitle = computed(() => current.value.title)
-const currentClue = computed(() => current.value.clue || (!steps.value.length ? helpText.value : ''))
-const currentDemo = computed(() => current.value.demo)
-const hasNext = computed(() => stepIndex.value < steps.value.length - 1)
 
-const resetView = () => {
-  asked.value = false
-  stepIndex.value = 0
-}
+const delivery = computed(() => {
+  if (levelCode.value === 'A') {
+    return {
+      entrance: '',
+      stuck: hintList.value[0] || steps.value[0]?.clue || '',
+      claims: hintList.value.slice(1)
+    }
+  }
+  if (levelCode.value === 'C') {
+    const demos = steps.value.map((s) => s.demo || s.clue).filter(Boolean)
+    const pool = demos.length ? demos : hintList.value
+    return { entrance: pool[0] || '', stuck: pool[1] || '', claims: pool.slice(2) }
+  }
+  const clues = steps.value.map((s) => s.clue).filter(Boolean)
+  const pool = clues.length ? clues : hintList.value
+  return { entrance: pool[0] || '', stuck: pool[1] || '', claims: pool.slice(2) }
+})
 
-watch(() => [props.activityIndex, props.level, props.content], resetView)
+const visibleLines = computed(() => {
+  const lines = []
+  if (delivery.value.entrance) lines.push(delivery.value.entrance)
+  if (stuckOn.value && delivery.value.stuck) lines.push(delivery.value.stuck)
+  delivery.value.claims.slice(0, claimCount.value).forEach((line) => lines.push(line))
+  return lines
+})
 
 const report = async (index) => {
+  emit('hint', { index, level: levelCode.value })
   if (props.preview) return
   const hintIndex = Math.max(0, Math.min(3, index))
   reporting.value = true
   try {
-    await reportHintUsed({
+    const res = await reportHintUsed({
       lessonId: props.lessonId,
       activityIndex: props.activityIndex,
       hintIndex
     })
+    const tier = String(res?.data?.liveTier || '').toUpperCase()
+    if (tier && tier !== levelCode.value) emit('tier', tier)
   } catch {
     /* 全局拦截器已提示 */
   } finally {
@@ -112,88 +107,99 @@ const report = async (index) => {
   }
 }
 
+watch(() => [props.activityIndex, levelCode.value], () => {
+  stuckOn.value = false
+  claimCount.value = 0
+  note.value = ''
+  entranceSent.value = false
+  if (delivery.value.entrance) {
+    entranceSent.value = true
+    report(0)
+  }
+}, { immediate: true })
+
 const askHelp = async () => {
-  if (asked.value) return
-  await report(0)
-  asked.value = true
+  note.value = ''
+  if (!delivery.value.stuck) {
+    note.value = delivery.value.entrance ? '先按上面这一句再试一次。' : '这一环节先自己试，没有额外的求助句。'
+    return
+  }
+  if (stuckOn.value) {
+    note.value = '求助的这句已经在上面了。'
+    return
+  }
+  await report(1)
+  stuckOn.value = true
 }
 
-const nextStep = async () => {
-  if (!hasNext.value) return
-  await report(stepIndex.value + 1)
-  stepIndex.value += 1
+const claimNext = async () => {
+  note.value = ''
+  if (claimCount.value >= delivery.value.claims.length) {
+    note.value = delivery.value.claims.length ? '可以领的都在上面了。' : '这一环节没有更多可领的提示。'
+    return
+  }
+  await report(Math.min(3, 2 + claimCount.value))
+  claimCount.value += 1
 }
+
+defineExpose({ askHelp, claimNext })
 </script>
 
 <style scoped>
 .scaffold-panel {
   margin: 0 12px 8px;
-  padding: 10px 12px;
-  border: 1px solid #e2e8f0;
-  border-left-width: 4px;
-  border-radius: 10px;
-  background: #fff;
+  padding: 14px 16px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
-.tier-A { border-left-color: #2563eb; background: #f8fbff; }
-.tier-B { border-left-color: #d97706; background: #fffbeb; }
-.tier-C { border-left-color: #059669; background: #f0fdf4; }
-.tier-line { display: flex; gap: 8px; align-items: flex-start; }
-.tier-name {
-  flex-shrink: 0;
-  margin-top: 1px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid currentColor;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 20px;
-}
-.tier-A .tier-name { color: #1d4ed8; }
-.tier-B .tier-name { color: #b45309; }
-.tier-C .tier-name { color: #047857; }
 .task-text {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.55;
-  color: #1e293b;
+  color: #1d1d1f;
+  font-weight: 600;
 }
-.step-now {
-  margin: 8px 0 0;
-  font-size: 12px;
-  font-weight: 700;
-  color: #92400e;
+.pushed {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f2f2f7;
 }
 .hint-open {
-  margin: 8px 0 0;
-  font-size: 14px;
+  margin: 0;
+  font-size: 16px;
   line-height: 1.55;
-  color: #1e293b;
+  color: #1d1d1f;
 }
-.step-list {
-  margin: 8px 0 0;
-  padding-left: 18px;
-  color: #64748b;
-  font-size: 13px;
-  line-height: 1.6;
+.hint-open + .hint-open { margin-top: 8px; }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }
-.step-list .on { color: #047857; font-weight: 700; }
-.step-list .done { color: #94a3b8; }
 .layer-btn {
-  margin-top: 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #d2d2d7;
   background: #fff;
-  color: #334155;
+  color: #1d1d1f;
   border-radius: 999px;
-  padding: 2px 12px;
-  font-size: 12px;
-  line-height: 22px;
+  padding: 8px 16px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
   cursor: pointer;
 }
-.layer-btn:disabled { opacity: 0.45; cursor: default; }
 .layer-btn.solid {
-  background: #0f766e;
-  border-color: #0f766e;
+  background: #4f46e5;
+  border-color: #4f46e5;
   color: #fff;
+}
+.layer-btn:disabled { opacity: 0.45; cursor: default; }
+.note {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #6e6e73;
 }
 </style>

@@ -2,8 +2,8 @@
   <div class="detail" v-loading="loading">
     <div v-if="closed && !loading" class="closed">
       <button type="button" class="back" @click="router.push('/student/tech-space')">← 科技空间</button>
-      <b>编程作品社区暂未开放</b>
-      <p>请等待老师开启后再来试玩。</p>
+      <b>暂时进不去</b>
+      <p>{{ closedReason }}</p>
       <el-button type="primary" @click="router.push('/student/tech-space')">返回科技空间</el-button>
     </div>
 
@@ -72,6 +72,7 @@ const router = useRouter()
 const loading = ref(false)
 const liking = ref(false)
 const closed = ref(false)
+const closedReason = ref('请先完成本课的学习后再进入编程作品社区')
 const project = ref(null)
 
 const canLike = computed(() => {
@@ -89,8 +90,10 @@ const formatCount = (n) => {
 const load = async () => {
   loading.value = true
   try {
-    const settings = await getScratchSettings().catch(() => ({ data: { enabled: true } }))
-    closed.value = settings.data?.enabled === false
+    const settings = await getScratchSettings().catch(() => ({ data: { enabled: true, canEnter: true } }))
+    const data = settings.data || {}
+    closed.value = data.canEnter === false || data.enabled === false
+    if (data.blockReason) closedReason.value = data.blockReason
     if (closed.value) {
       project.value = null
       return

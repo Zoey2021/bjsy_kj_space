@@ -71,6 +71,12 @@
   .sheetview .meta{text-align:center;font-size:14px;color:var(--sub);margin-bottom:10px}
   .sheetview pre{white-space:pre-wrap;border-left:0;background:#F8FAFD;font-size:14px;max-height:320px;overflow:auto;
       font-family:"Courier New",Consolas,monospace;line-height:1.8;color:#233B55;border-radius:10px;padding:14px 18px}
+  .helpbox{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#EAF3FD;border:1px solid #C7DDF6}
+  .helpbox b{display:block;color:#1B5FA8;margin-bottom:4px}
+  .helpbox p{margin:6px 0 0}
+  .helpbox ol{margin:8px 0 0;padding-left:1.2em}
+  .helpbox li.on{font-weight:700;color:#1B5FA8}
+  .helpbox button{margin-top:8px}
   body.embedded .intro{display:none}
   body.embedded .step-panel{display:none}
   body.embedded .step-panel.on{display:block}
@@ -107,18 +113,18 @@
     <h2 class="card-title">1~100 里找 73，两种算法差多少？</h2>
     <h3 class="sec">填学习单（活动 1）</h3>
     <table>
-      <thead><tr><th style="width:130px">使用的算法</th><th>循环语句执行次数</th><th>算法运行时间（秒，保留 7 位小数）</th><th style="width:90px">核对</th></tr></thead>
+      <thead><tr><th style="width:130px">使用的算法</th><th>循环语句执行次数</th><th>算法运行时间（微秒，保留 2 位小数）</th><th style="width:90px">核对</th></tr></thead>
       <tbody>
         <tr>
           <td>顺序查找法</td>
           <td><input class="num" id="a1_seq" data-save placeholder="?"></td>
-          <td><input class="num wide" id="a1_seq_t" data-save placeholder="0.0000000"></td>
+          <td><input class="num wide" id="a1_seq_t" data-save placeholder="0.00"></td>
           <td><span class="badge" id="bg_a1_seq">—</span></td>
         </tr>
         <tr>
           <td>二分查找法</td>
           <td><input class="num" id="a1_bin" data-save placeholder="?"></td>
-          <td><input class="num wide" id="a1_bin_t" data-save placeholder="0.0000000"></td>
+          <td><input class="num wide" id="a1_bin_t" data-save placeholder="0.00"></td>
           <td><span class="badge" id="bg_a1_bin">—</span></td>
         </tr>
       </tbody>
@@ -206,6 +212,26 @@ function fieldStep(id){
   if(/^a3_/.test(id)) return 3;
   return 0;
 }
+function postLearn(payload){
+  if(!window.parent || window.parent===window) return;
+  window.parent.postMessage({ type: "LEARN_SPACE_SUBMIT", payload: payload }, "*");
+}
+function findingsOf(step){
+  var box={};
+  box[String(step)] = val("a"+step+"_find");
+  return box;
+}
+function notifyFinding(step){
+  postLearn({
+    type: "progress",
+    progressSave: true,
+    quiet: true,
+    activityIndex: step,
+    step: step,
+    source: "g6-up-lesson9",
+    findings: findingsOf(step)
+  });
+}
 function notifyStep(step, answers){
   if(!window.parent || window.parent===window) return;
   var again=!!learnSpaceNotified[step];
@@ -216,11 +242,22 @@ function notifyStep(step, answers){
     stepCompleted: true,
     deferNext: true,
     source: "g6-up-lesson9",
-    answers: answers
+    answers: answers,
+    findings: findingsOf(step)
   };
   if(again) payload.flowchartRevision=true;
-  window.parent.postMessage({ type: "LEARN_SPACE_SUBMIT", payload: payload }, "*");
+  postLearn(payload);
 }
+var findingTimer=null;
+["a1_find","a2_find","a3_find"].forEach(function(id){
+  var el=$(id);
+  if(!el) return;
+  el.addEventListener("input", function(){
+    save();
+    clearTimeout(findingTimer);
+    findingTimer=setTimeout(function(){ notifyFinding(fieldStep(id)); }, 700);
+  });
+});
 
 function buildAct2(){
   var body=$("a2body"); body.innerHTML="";
@@ -382,6 +419,16 @@ $("checkAct3").onclick=function(){
 document.addEventListener("change", function(e){
   if(e.target && e.target.hasAttribute("data-save")) save();
 });
+
+function clearInlineScaffold(){
+  document.querySelectorAll(".helpbox").forEach(function(n){ n.remove(); });
+}
+window.addEventListener("message", function(e){
+  var data=e.data||{};
+  if(data.type!=="LEARN_SPACE_SCAFFOLD") return;
+  clearInlineScaffold();
+});
+clearInlineScaffold();
 
 function applyStep(){
   var embedded=false;

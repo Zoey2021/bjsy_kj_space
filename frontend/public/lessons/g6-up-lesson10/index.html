@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第10课 韩信点兵 · 三个探究活动</title>
+<style>
+  :root{
+    --blue:#1B5FA8; --blue2:#2E86DE; --blue-soft:#EAF3FD; --blue-line:#C7DDF6;
+    --orange:#E8791B; --orange-soft:#FFF2E4; --orange-line:#F6D6B4;
+    --green:#21875B; --green-soft:#E8F6EE; --green-line:#B9E0C9;
+    --ink:#1E2E3F; --sub:#4E647B; --muted:#7C90A5;
+    --line:#DCE6F1; --bg:#F4F8FD; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;
+       font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif}
+  button,input,select,textarea{font-family:inherit;font-size:inherit}
+  .top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);
+       padding:12px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .brand{font-size:18px;font-weight:700;color:var(--blue);white-space:nowrap}
+  .brand small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+  .who{display:flex;gap:10px;align-items:center;margin-left:auto;flex-wrap:wrap}
+  .who label{font-size:14px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:6px}
+  .who input{width:110px;border:2px solid var(--line);border-radius:9px;padding:7px 10px;text-align:center;
+             font-weight:700;color:var(--blue);background:#FBFDFF}
+  .savetip{font-size:12px;color:var(--muted)}
+  main{max-width:1020px;margin:0 auto;padding:24px 20px 60px}
+  .intro h1{font-size:24px;color:var(--ink);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+        padding:20px 22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(30,70,120,.05)}
+  .act-tag{display:inline-block;background:var(--orange-soft);color:var(--orange);border:1px solid var(--orange-line);
+           border-radius:20px;padding:3px 14px;font-size:13px;font-weight:700;letter-spacing:1px}
+  .card-title{font-size:22px;font-weight:700;margin:10px 0 14px;color:var(--blue)}
+  h3.sec{font-size:17px;margin:16px 0 10px;color:var(--ink);display:flex;align-items:center;gap:8px}
+  h3.sec .no{width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--blue2);color:#fff;
+             font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;
+       padding:9px 16px;font-size:15px;font-weight:700;cursor:pointer}
+  .btn:hover{border-color:var(--blue2);color:var(--blue)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .feedback{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;font-size:15px;font-weight:700;
+            background:var(--green-soft);border:1px solid var(--green-line);color:var(--green)}
+  .feedback.show{display:block}
+  .feedback.warn{background:#FFF7E8;border-color:#F1DDB4;color:#8A5A08}
+  .q{font-size:16px;font-weight:700;line-height:1.9;margin:0 0 12px}
+  .kp{display:inline-block;background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:10px;
+      padding:6px 14px;font-size:15px;font-weight:700;color:var(--blue)}
+
+  /* 活动一：已知条件 */
+  .given{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin:4px 0 14px}
+  .gcard{border:2px solid var(--blue-line);background:var(--blue-soft);border-radius:12px;padding:12px 16px}
+  .gcard.cond{border-color:var(--orange-line);background:var(--orange-soft)}
+  .gt{font-size:14px;font-weight:700;color:var(--sub);letter-spacing:1px}
+  .gv{font-size:19px;font-weight:800;color:var(--blue);margin-top:2px}
+  .gcard.cond .gv{color:var(--orange);font-size:17px}
+
+  /* 活动一：流程图 */
+  .flowsvg{overflow-x:auto;background:#FBFDFF;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+  .flowsvg svg{max-width:100%;height:auto}
+  .flowfill{margin-top:14px}
+  .fillgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+  .fillrow{display:flex;align-items:center;gap:8px;background:#FBFDFF;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+  .fillrow .lbl{font-size:14px;font-weight:700;color:var(--sub);min-width:64px}
+  select{border:2px solid var(--blue-line);border-radius:9px;padding:6px 10px;color:var(--blue);
+         background:#fff;font-weight:700;flex:1;min-width:0;font-size:14px}
+  select:focus{outline:none;border-color:var(--blue2)}
+  .mini-badge{display:inline-block;min-width:24px;text-align:center;padding:2px 8px;border-radius:10px;
+              font-size:13px;font-weight:700;background:var(--blue-soft);color:var(--blue)}
+
+  /* 活动二：代码调试台 */
+  .code{background:#F5F8FC;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:6px 0}
+  .cl{display:flex;align-items:center;gap:10px;font-family:"Courier New",Consolas,monospace;
+      font-size:15px;line-height:2.1;white-space:pre-wrap;flex-wrap:wrap}
+  .cl .ln{width:18px;flex:0 0 18px;text-align:right;color:var(--muted);font-size:13px}
+  .cl.ind1{padding-left:30px}
+  .cl.ind2{padding-left:60px}
+  .code input{border:1px dashed var(--blue2);border-radius:6px;background:#fff;color:var(--blue);
+              font-family:"Courier New",Consolas,monospace;font-size:14px;font-weight:700;
+              padding:3px 8px;min-width:110px}
+  .code input:focus{outline:none;border-style:solid}
+  .term{background:#132A3E;border-radius:12px;margin-top:12px;overflow:hidden}
+  .term-h{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;
+          background:#1C3A52;color:#BFE3FF;font-size:14px;font-weight:700}
+  .term-h button{background:#2E86DE;color:#fff;border:0;border-radius:6px;padding:3px 10px;font-size:13px;cursor:pointer}
+  .term pre{margin:0;padding:14px 16px;color:#DCEEFF;font-family:"Courier New",Consolas,monospace;
+            font-size:14px;line-height:1.8;white-space:pre-wrap;min-height:70px}
+  .term .ok{color:#7FE0A6}
+  .term .bad{color:#FFB27A}
+
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin-top:10px}
+  th{background:var(--blue-soft);color:var(--blue);text-align:center;padding:10px 12px;font-size:14.5px;white-space:nowrap}
+  td{border-top:1px solid var(--line);padding:10px 12px;font-size:15px;text-align:center;vertical-align:middle}
+  td:first-child,th:first-child{text-align:left}
+  .runview{display:none;background:#fff;border:2px solid var(--green-line);border-radius:12px;
+           padding:14px 18px;margin-top:12px}
+  .runview.show{display:block}
+  .runview .big{font-size:26px;font-weight:800;color:var(--green)}
+  .runview .row{font-size:15px;color:var(--sub);margin:2px 0}
+  .sheetview{display:none;background:#fff;border:2px solid var(--blue-line);border-radius:14px;padding:18px 22px;margin-top:14px}
+  .sheetview.show{display:block}
+  .sheetview pre{white-space:pre-wrap;border:0;background:#F8FAFD;border-radius:10px;font-size:14px;padding:14px;
+                 font-family:"Courier New",Consolas,monospace}
+  .teacher{max-width:1020px;margin:0 auto 60px;padding:0 20px}
+  .teacher details{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:14px 20px;
+                   color:var(--sub);font-size:14px}
+  .teacher summary{cursor:pointer;font-weight:700}
+  @media(max-width:760px){
+    .card{padding:16px}
+    .given{grid-template-columns:1fr}
+    .fillgrid{grid-template-columns:1fr}
+  }
+  @media print{
+    .top,.teacher,.no-print{display:none !important}
+    main{padding:0}
+    .card{box-shadow:none;border:0}
+  }
+  .act1-split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.9fr);gap:12px;align-items:start}
+  .act1-side .given{grid-template-columns:1fr;gap:8px;margin:0 0 8px}
+  .act1-side .gcard{padding:8px 12px}
+  .act1-side .gv{font-size:16px}
+  .act1-side .gcard.cond .gv{font-size:15px}
+  .act1-side .fillgrid{grid-template-columns:1fr}
+  .act1-side .fillrow{padding:6px 10px}
+  .act1-side h3.sec{margin:6px 0;font-size:16px}
+  .act1-side .btnrow{margin-top:8px}
+  body.embedded .top,.intro{display:none}
+  body.embedded main{max-width:none;margin:0;padding:6px 10px 8px}
+  body.embedded .step-panel{display:none}
+  body.embedded .step-panel.on{display:block}
+  body.embedded #act1.on{
+    height:calc(100vh - 12px);margin:0;padding:10px 12px;
+    display:flex;flex-direction:column;overflow:hidden
+  }
+  body.embedded #act1 .act-tag,
+  body.embedded #act1 .card-title{display:none}
+  body.embedded #act1 .act1-split{flex:1;min-height:0;align-items:stretch}
+  body.embedded #act1 .flowsvg{
+    height:100%;min-height:0;margin:0;padding:4px;
+    display:flex;align-items:center;justify-content:center;overflow:hidden
+  }
+  body.embedded #act1 .flowsvg svg{width:auto;height:100%;max-width:100%;max-height:100%}
+  body.embedded #act1 .act1-side{min-height:0;overflow:auto}
+  @media(max-width:900px){
+    .act1-split{grid-template-columns:1fr}
+    body.embedded #act1.on{height:auto;overflow:visible}
+    body.embedded #act1 .flowsvg{height:auto}
+    body.embedded #act1 .flowsvg svg{width:100%;height:auto}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">第10课　“韩信点兵”枚举法的实现<small>六年级上册 · 信息科技 · 三个探究活动</small></div>
+</header>
+
+<main>
+  <!-- ================= 探究活动一 ================= -->
+  <section class="card step-panel" data-step="1" id="act1">
+    <span class="act-tag">探究活动一</span>
+    <h2 class="card-title">用枚举法完成算法设计</h2>
+    <div class="act1-split">
+    <div class="flowsvg">
+      <svg viewBox="0 0 1080 1010" role="img" aria-label="枚举法流程图：开始、填起始值、判断范围、判断三个余数条件、输出或加一继续、结束">
+        <defs>
+          <marker id="blk" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto">
+            <path d="M0,0 L11,5 L0,10 Z" fill="#111111"></path>
+          </marker>
+        </defs>
+        <g font-family="PingFang SC, Microsoft YaHei, sans-serif" text-anchor="middle">
+          <!-- 开始（实心蓝圆角） -->
+          <rect x="285" y="18" width="280" height="72" rx="16" fill="#2E6FDB"></rect>
+          <text x="425" y="66" fill="#FFFFFF" font-size="30" font-weight="700">开始</text>
+          <line x1="425" y1="90" x2="425" y2="162" stroke="#111" stroke-width="3" marker-end="url(#blk)"></line>
+          <!-- 空框1：起始值 -->
+          <rect x="285" y="165" width="280" height="76" fill="#B9CFF3" stroke="#4A7FD4" stroke-width="2.5" stroke-dasharray="9 6"></rect>
+          <text x="425" y="212" fill="#12365F" font-size="23" font-weight="700">X = <tspan id="svgF0">____</tspan></text>
+          <line x1="425" y1="241" x2="425" y2="316" stroke="#111" stroke-width="3" marker-end="url(#blk)"></line>
+          <!-- 菱形1：范围判断 -->
+          <polygon points="425,320 612,378 425,436 238,378" fill="#B9CFF3" stroke="#4A7FD4" stroke-width="2.5" stroke-dasharray="9 6"></polygon>
+          <text x="425" y="386" fill="#12365F" font-size="23" font-weight="700"><tspan id="svgF1">____</tspan></text>
+          <!-- 否 → 最右 → 底部 → 结束框右侧 -->
+          <polyline points="612,378 1048,378 1048,956 568,956" fill="none" stroke="#111" stroke-width="3" marker-end="url(#blk)"></polyline>
+          <text x="690" y="364" fill="#111" font-size="30" font-weight="700">否</text>
+          <!-- 是 → 菱形2 -->
+          <line x1="425" y1="436" x2="425" y2="500" stroke="#111" stroke-width="3" marker-end="url(#blk)"></line>
+          <text x="472" y="482" fill="#111" font-size="30" font-weight="700">是</text>
+          <!-- 菱形2：三个条件判断 -->
+          <polygon points="425,502 720,622 425,742 130,622" fill="#B9CFF3" stroke="#4A7FD4" stroke-width="2.5" stroke-dasharray="9 6"></polygon>
+          <text x="425" y="609" fill="#12365F" font-size="21" font-weight="700"><tspan id="svgF2a">____</tspan></text>
+          <text x="425" y="639" fill="#12365F" font-size="21" font-weight="700"><tspan id="svgF2b"></tspan></text>
+          <!-- 是 → 输出框（实心蓝平行四边形，文字已印好） -->
+          <polyline points="720,622 852,622 852,712" fill="none" stroke="#111" stroke-width="3" marker-end="url(#blk)"></polyline>
+          <text x="786" y="606" fill="#111" font-size="30" font-weight="700">是</text>
+          <polygon points="692,715 1030,715 972,792 634,792" fill="#2E6FDB"></polygon>
+          <text x="832" y="763" fill="#FFFFFF" font-size="27" font-weight="700">输出X的值</text>
+          <!-- 否 → 空框2 -->
+          <line x1="425" y1="742" x2="425" y2="798" stroke="#111" stroke-width="3" marker-end="url(#blk)"></line>
+          <text x="366" y="784" fill="#111" font-size="30" font-weight="700">否</text>
+          <rect x="285" y="800" width="280" height="76" fill="#B9CFF3" stroke="#4A7FD4" stroke-width="2.5" stroke-dasharray="9 6"></rect>
+          <text x="425" y="847" fill="#12365F" font-size="23" font-weight="700"><tspan id="svgF4">____</tspan></text>
+          <!-- 回环：空框2 左侧 → 左 → 上 → 汇入菱形1 前 -->
+          <polyline points="285,838 75,838 75,300 418,300" fill="none" stroke="#111" stroke-width="3" marker-end="url(#blk)"></polyline>
+          <!-- 结束（实心蓝圆角） -->
+          <rect x="285" y="920" width="280" height="72" rx="16" fill="#2E6FDB"></rect>
+          <text x="425" y="968" fill="#FFFFFF" font-size="30" font-weight="700">结束</text>
+        </g>
+      </svg>
+    </div>
+    <div class="act1-side">
+      <div class="given">
+        <div class="gcard">
+          <div class="gt">人数范围</div>
+          <div class="gv">1000 ~ 1100 人</div>
+        </div>
+        <div class="gcard cond">
+          <div class="gt">枚举条件：三个余数要同时满足</div>
+          <div class="gv">÷3 余 2　且　÷5 余 3　且　÷7 余 2</div>
+        </div>
+      </div>
+      <h3 class="sec"><span class="no">1</span>把流程图补完整（4 个空框）</h3>
+      <div class="flowfill">
+        <div class="fillgrid">
+          <div class="fillrow"><span class="lbl">① 起点框</span><select id="f0" data-save><option value="">选一选</option><option>1</option><option>1000</option><option>1100</option><option>1101</option></select><span class="mini-badge" id="b0">—</span></div>
+          <div class="fillrow"><span class="lbl">② 范围菱形</span><select id="f1" data-save><option value="">选一选</option><option>X &lt; 1100</option><option>X &lt; 1101</option><option>X &gt; 1101</option><option>X = 1100</option></select><span class="mini-badge" id="b1">—</span></div>
+          <div class="fillrow"><span class="lbl">③ 条件菱形</span><select id="f2" data-save><option value="">选一选</option><option>X%3==2 and X%5==3 and X%7==2</option><option>X%3==2 or X%5==3 or X%7==2</option><option>X%3==2</option><option>X/3==2 and X/5==3</option></select><span class="mini-badge" id="b2">—</span></div>
+          <div class="fillrow"><span class="lbl">④ 处理框</span><select id="f4" data-save><option value="">选一选</option><option>X = X + 1</option><option>X = X − 1</option><option>输出 X 的值</option></select><span class="mini-badge" id="b4">—</span></div>
+        </div>
+      </div>
+      <div class="btnrow no-print">
+        <button class="btn primary" id="chk1">核对流程图</button>
+        <button class="btn" id="reset1">重填</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ================= 探究活动二 ================= -->
+  <section class="card step-panel" data-step="2" id="act2">
+    <span class="act-tag">探究活动二</span>
+    <h2 class="card-title">补全 Python 程序，反复运行直到跑通</h2>
+    <p class="q">目标：让程序输出「剩余的士兵数为：1073」。改一改下面的空，点运行，看结果，再改，直到跑通。</p>
+
+    <div class="code">
+      <div class="cl"><span class="ln">1</span> X = <input id="c0" data-save placeholder="起始值"></div>
+      <div class="cl"><span class="ln">2</span> while <input id="c1" data-save placeholder="循环条件">:</div>
+      <div class="cl ind1"><span class="ln">3</span> if <input id="c2" data-save placeholder="判断条件">:</div>
+      <div class="cl ind2"><span class="ln">4</span> print("剩余的士兵数为：", X)</div>
+      <div class="cl ind1"><span class="ln">5</span> X = X + 1</div>
+    </div>
+    <div class="btnrow no-print">
+      <button class="btn primary" id="chk2">▶ 运行我的程序</button>
+      <button class="btn" id="reset2">重填</button>
+    </div>
+    <div class="feedback" id="fb2"></div>
+
+    <div class="term">
+      <div class="term-h"><span>运行结果（可以反复运行测试）</span><button class="no-print" id="clearTerm2">清空记录</button></div>
+      <pre id="termOut2">（还没有运行）</pre>
+    </div>
+  </section>
+
+  <!-- ================= 探究活动三 ================= -->
+  <section class="card step-panel" data-step="3" id="act3">
+    <span class="act-tag">探究活动三</span>
+    <h2 class="card-title">换个数字，再解一题</h2>
+    <p class="q">韩信带领 <b>1500</b> 名将士与楚王大将李锋交战，战后死伤一二百人。他让士兵 3 人一排，多出 <b>1</b> 名；5 人一排，多出 <b>4</b> 名；7 人一排，多出 <b>3</b> 名。剩下的士兵一共多少人？</p>
+    <table>
+      <thead><tr><th style="width:200px">要填的内容</th><th>我的答案</th><th style="width:90px">核对</th></tr></thead>
+      <tbody>
+        <tr><td>人数范围</td><td><select id="m0" data-save><option value="">选一选</option><option>1000~1100</option><option>1300~1400</option><option>1400~1500</option></select></td><td><span class="mini-badge" id="mb0">—</span></td></tr>
+        <tr><td>循环条件</td><td><input id="m1" data-save placeholder="while 条件" style="width:170px;border:2px solid var(--blue-line);border-radius:9px;padding:6px 10px"></td><td><span class="mini-badge" id="mb1">—</span></td></tr>
+        <tr><td>判断条件</td><td><input id="m2" data-save placeholder="if 条件" style="width:100%;border:2px solid var(--blue-line);border-radius:9px;padding:6px 10px"></td><td><span class="mini-badge" id="mb2">—</span></td></tr>
+      </tbody>
+    </table>
+    <div class="btnrow no-print">
+      <button class="btn primary" id="chk3">核对并运行</button>
+      <button class="btn" id="reset3">重填</button>
+    </div>
+    <div class="feedback" id="fb3"></div>
+    <div class="runview" id="run3">
+      <div class="row">程序输出：</div>
+      <div class="big" id="run3out">—</div>
+      <div class="row" id="run3detail"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+function $(id){ return document.getElementById(id); }
+function val(id){ var e=$(id); return e?String(e.value).trim():""; }
+function norm(s){ return String(s||"").toLowerCase().replace(/\s+/g,""); }
+function setBadge(id,ok,text){
+  var e=$(id); e.textContent=text;
+  e.style.background = ok?"var(--green-soft)":"var(--orange-soft)";
+  e.style.color = ok?"var(--green)":"#8A5A08";
+}
+function showFb(id,text,warn){
+  var e=$(id); if(!e) return;
+  e.textContent=text; e.className="feedback show"+(warn?" warn":"");
+}
+function runEnum(lo, hi, mods){
+  var tried=0, found=null;
+  for(var x=lo; x<hi; x++){
+    tried++;
+    if(x%mods[0][0]===mods[0][1] && x%mods[1][0]===mods[1][1] && x%mods[2][0]===mods[2][1]){
+      found=x; break;
+    }
+  }
+  return {found:found, tried:tried};
+}
+function condOK(s, mods){
+  var n=norm(s), parts=[];
+  for(var i=0;i<3;i++) parts.push("x%"+mods[i][0]+"=="+mods[i][1]);
+  return n===parts.join("and") || n===parts.join("&&");
+}
+
+/* ---------- 活动一：流程图填空 + 图形联动 ---------- */
+var F_ANS={f0:"1000",f1:"X < 1101",f2:"X%3==2 and X%5==3 and X%7==2",f4:"X = X + 1"};
+var F_IDS=["f0","f1","f2","f4"];
+function syncFlow(){
+  var a=val("f0"), b=val("f1"), c=val("f2"), d=val("f4");
+  $("svgF0").textContent = a || "____";
+  $("svgF1").textContent = b || "____";
+  var parts=c.split(/\s+and\s+/i);
+  $("svgF2a").textContent = parts[0] || "____";
+  $("svgF2b").textContent = parts.slice(1).join(" and ");
+  $("svgF4").textContent = d || "____";
+}
+F_IDS.forEach(function(id){ $(id).addEventListener("change",syncFlow); });
+$("chk1").onclick=function(){
+  var msg=[], ok=0, total=F_IDS.length;
+  F_IDS.forEach(function(id){
+    var v=val(id), n=norm(v);
+    var good=(id==="f1") ? (n===norm(F_ANS[id])||n==="x<1100"||n==="x<=1100")
+                         : (n===norm(F_ANS[id]));
+    if(good) ok++;
+    setBadge("b"+id.slice(1), v!=="", good?"✓":"✗");
+    if(!good) msg.push(id+"空"+(v===""?"没填":"不对"));
+  });
+  showFb("fb1", ok===total ? "流程图补全了：从 1000 开始，一个个试到 1100，符合条件就输出。" : ("还有 "+(total-ok)+" 处要改："+msg.join("、")), ok!==total);
+  save();
+  if(ok===total) notifyStep(1, {start:val("f0"), range:val("f1"), cond:val("f2"), next:val("f4")});
+};
+$("reset1").onclick=function(){
+  F_IDS.forEach(function(id){ $(id).value=""; setBadge("b"+id.slice(1),false,"—"); });
+  $("fb1").className="feedback"; syncFlow(); save();
+};
+
+/* ---------- 活动二：可反复运行的代码调试台 ---------- */
+var M1=[[3,2],[5,3],[7,2]], runCount2=0, termLines2=[];
+/* 把学生填写的 Python 条件按受限规则求值（浏览器里模拟，不调用真实 Python） */
+function evalCond(expr, x){
+  var s=String(expr||"").trim()
+    .replace(/X/g,"x").replace(/\band\b/g,"&&").replace(/\bor\b/g,"||");
+  if(!s) throw new Error("条件还没填");
+  if(!/^[0-9x%+\-*\/<>=!&|()\s]+$/.test(s)) throw new Error("条件里有不认识的符号，试试用 % 和 and");
+  try{ return Function("x","\"use strict\";return ("+s+")")(x); }
+  catch(e){ throw new Error("条件写错了："+s); }
+}
+function appendTerm(text, cls){
+  termLines2.push(text);
+  $("termOut2").innerHTML = termLines2.map(function(l){
+    return l.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }).join("\n");
+}
+function looksCareless(s){
+  var t=String(s||"").replace(/\s+/g,"");
+  if(t.length<2) return false;
+  if(/^(哈+|呵+|嘿+|啊+|嗯+|哦+|不知道+|随便写*|乱写+|乱填+|无|没有|111+|666+|233+|test|abc+|asdf+|qwer+)$/i.test(t)) return true;
+  if(/^(.)\1+$/.test(t)) return true;
+  if(/^[\u4e00-\u9fff，。！？、]+$/.test(t)) return true;
+  return false;
+}
+function notifyCareless(){
+  if(!window.parent || window.parent===window) return;
+  window.parent.postMessage({ type:"LEARN_SPACE_SUBMIT", payload:{ type:"careless" } }, "*");
+}
+$("chk2").onclick=function(){
+  runCount2++;
+  var c0=val("c0"), c1=val("c1"), c2=val("c2");
+  if(looksCareless(c0) || looksCareless(c1) || looksCareless(c2)){
+    showFb("fb2","先认真填，不要乱写。",true);
+    notifyCareless();
+    save();
+    return;
+  }
+  var log=[];
+  log.push("▶ 第 "+runCount2+" 次运行");
+  log.push(">>> X = "+(c0||"（空）"));
+  log.push(">>> while "+(c1||"（空）")+":");
+  log.push(">>>     if "+(c2||"（空）")+":");
+  var start=null;
+  if(/^\d+$/.test(c0)) start=parseInt(c0,10);
+  if(start===null){
+    log.push("× 第 1 行的 X 要填一个数字。");
+    appendTerm(log.join("\n"),"bad");
+    showFb("fb2","第 1 行的 X 要填一个数字，再运行。",true);
+    save(); return;
+  }
+  if(!c1 || !c2){
+    log.push("× 循环条件和判断条件都要填上。");
+    appendTerm(log.join("\n"),"bad");
+    showFb("fb2","把 while 和 if 的条件也填上，再运行。",true);
+    save(); return;
+  }
+  var found=null, tried=0, err=null, x=start;
+  try{
+    while(evalCond(c1,x)){
+      tried++;
+      if(tried>20000){ err="程序一直在循环停不下来，检查循环条件是否写反了。"; break; }
+      if(evalCond(c2,x)){ found=x; break; }
+      x++;
+    }
+  }catch(e){ err=e.message; }
+  if(err){
+    log.push("× "+err);
+    appendTerm(log.join("\n"),"bad");
+    showFb("fb2",err,true);
+  } else if(found!==null){
+    log.push("剩余的士兵数为："+found);
+    log.push("（从 "+start+" 开始，第 "+tried+" 次试到）");
+    appendTerm(log.join("\n"), found===1073?"ok":"bad");
+    showFb("fb2", found===1073
+      ? "✅ 跑通了！程序输出 1073，三个条件都满足。"
+      : "程序跑完了，但结果不对。改改条件，再运行一次。", found!==1073);
+    if(found===1073) notifyStep(2, {start:c0, loop:c1, cond:c2, answer:found});
+  } else if(tried===0){
+    log.push("（循环一次都没执行——检查 while 条件写反了没）");
+    appendTerm(log.join("\n"),"bad");
+    showFb("fb2","循环一次都没跑，检查 while 条件是不是写反了。",true);
+  } else {
+    log.push("（循环结束，没有输出——检查判断条件）");
+    appendTerm(log.join("\n"),"bad");
+    showFb("fb2","程序跑完了但没有输出，检查 if 的判断条件。",true);
+  }
+  save();
+};
+$("clearTerm2").onclick=function(){ termLines2=[]; $("termOut2").textContent="（还没有运行）"; $("fb2").className="feedback"; };
+$("reset2").onclick=function(){ ["c0","c1","c2"].forEach(function(id){$(id).value="";}); $("fb2").className="feedback"; save(); };
+
+/* ---------- 活动三：迁移 ---------- */
+var M3=[[3,1],[5,4],[7,3]];
+$("chk3").onclick=function(){
+  var r0=val("m0"), raw1=val("m1"), raw2=val("m2");
+  if(looksCareless(raw1) || looksCareless(raw2)){
+    setBadge("mb1", false, raw1?"✗":"—");
+    setBadge("mb2", false, raw2?"✗":"—");
+    showFb("fb3","先认真填，不要乱写。",true);
+    $("run3").classList.remove("show");
+    notifyCareless();
+    save();
+    return;
+  }
+  var n1=norm(raw1), c2=raw2;
+  var ok0 = r0==="1300~1400";
+  var ok1 = (n1==="x<1401" || n1==="x<=1400");
+  var ok2 = condOK(c2,M3);
+  var ok=ok0&&ok1&&ok2, wrong=[];
+  if(!ok0) wrong.push("人数范围");
+  if(!ok1) wrong.push("循环条件");
+  if(!ok2) wrong.push("判断条件");
+  setBadge("mb0",ok0, r0? (ok0?"✓":"✗") : "—");
+  setBadge("mb1",ok1, raw1? (ok1?"✓":"✗") : "—");
+  setBadge("mb2",ok2, raw2? (ok2?"✓":"✗") : "—");
+  showFb("fb3", ok?"全对，程序已运行。":("这几处还要改："+wrong.join("、")+"。对照题目再想一想。"), !ok);
+  if(ok){
+    var r=runEnum(1300,1401,M3);
+    $("run3out").textContent="剩余的士兵数为："+r.found;
+    $("run3detail").textContent="从 1300 开始，第 "+r.tried+" 次试到 "+r.found+"。";
+    $("run3").classList.add("show");
+    notifyStep(3, {range:r0, loop:val("m1"), cond:c2, answer:r.found});
+  } else { $("run3").classList.remove("show"); }
+  save();
+};
+$("reset3").onclick=function(){
+  ["m0","m1","m2"].forEach(function(id){$(id).value="";});
+  ["mb0","mb1","mb2"].forEach(function(id){setBadge(id,false,"—");});
+  $("fb3").className="feedback"; $("run3").classList.remove("show"); save();
+};
+
+/* ---------- 保存与恢复 ---------- */
+var KEY="lesson10_acts_v3";
+function save(){
+  var s={vals:[],t:Date.now()};
+  document.querySelectorAll("[data-save]").forEach(function(el){ s.vals.push(el.value); });
+  try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
+}
+function load(){
+  var s; try{ s=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){}
+  if(!s) return;
+  var els=document.querySelectorAll("[data-save]");
+  els.forEach(function(el,i){ if(s.vals && s.vals[i]!==undefined) el.value=s.vals[i]; });
+}
+document.addEventListener("change",function(e){ if(e.target&&e.target.hasAttribute("data-save")) save(); });
+
+var learnSpaceNotified={};
+function pageStep(){
+  try{
+    var params=new URLSearchParams(location.search);
+    var n=parseInt(params.get("step")||params.get("activityIndex")||"0",10);
+    if(document.body.classList.contains("embedded") && (n<1||n>3)) return 1;
+    if(n<1||n>3) return 0;
+    return n;
+  }catch(e){ return 0; }
+}
+function notifyStep(step, answers){
+  if(!window.parent || window.parent===window) return;
+  var again=!!learnSpaceNotified[step];
+  learnSpaceNotified[step]=true;
+  var payload={
+    activityIndex: step,
+    step: step,
+    stepCompleted: true,
+    deferNext: true,
+    source: "g6-up-lesson10",
+    answers: answers
+  };
+  if(again) payload.flowchartRevision=true;
+  window.parent.postMessage({ type: "LEARN_SPACE_SUBMIT", payload: payload }, "*");
+}
+function applyStep(){
+  var embedded=false;
+  try{
+    var params=new URLSearchParams(location.search);
+    if(params.get("embedded")==="1" || params.get("embed")==="1") embedded=true;
+  }catch(e){}
+  try{ if(window.parent && window.parent!==window) embedded=true; }catch(e2){}
+  if(!embedded) return;
+  document.body.classList.add("embedded");
+  var step=pageStep();
+  document.querySelectorAll(".step-panel").forEach(function(p){
+    p.classList.toggle("on", p.getAttribute("data-step")===String(step));
+  });
+}
+
+/* ---------- 启动 ---------- */
+syncFlow();
+load();
+syncFlow();
+applyStep();
+</script>
+</body>
+</html>

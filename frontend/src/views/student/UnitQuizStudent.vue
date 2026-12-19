@@ -89,6 +89,8 @@ import { reactive, ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUnitQuiz, submitUnitQuiz } from '../../api'
+import { hasCarelessAnswers } from '../../utils/carelessFill'
+import { showThinkCarefully } from '../../utils/studentNotice'
 import { studentUnitQuizAdvicePath } from '../../utils/unitQuiz'
 
 const route = useRoute()
@@ -190,6 +192,18 @@ const doSubmit = async () => {
       ElMessage.warning(`请完成第 ${q.no} 题`)
       return
     }
+  }
+  const filled = []
+  for (const q of questions.value) {
+    if (q.type === 'fill_group') {
+      for (const b of q.blanks || []) filled.push(answers[b.id])
+    } else if (q.type !== 'single' && q.type !== 'multi' && q.type !== 'choice') {
+      filled.push(answers[q.id])
+    }
+  }
+  if (hasCarelessAnswers(filled)) {
+    await showThinkCarefully()
+    return
   }
   try {
     await ElMessageBox.confirm('提交后将自动批改并给出等级，不可再改。确认提交吗？', '提交单元小测', {

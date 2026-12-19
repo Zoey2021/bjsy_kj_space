@@ -224,6 +224,7 @@ export const teacherPublishLessonScaffold = (lessonId, data) =>
 export const teacherGenerateScaffold = (data, config = {}) =>
   request.post('/teacher/scaffold/generate', data, { timeout: 360000, ...config })
 export const teacherGetTiers = (classId) => request.get('/teacher/tiers', { params: { classId } })
+export const teacherGetTierEvents = (studentId) => request.get('/teacher/tiers/events', { params: { studentId } })
 export const teacherOverrideTier = (data) => request.post('/teacher/tiers/override', data)
 
 /** 学生端按档课时内容（含 effective 档位 tier：教师指定 > 前测 > B） */

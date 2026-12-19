@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>编程作品社区（本地预览）</title>
+  <style>
+    body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7fb; color: #0f172a; }
+    .community { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+    .head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 18px; }
+    .back { border: 0; background: transparent; color: #4338ca; font-weight: 700; padding: 0; cursor: default; }
+    h1 { margin: 6px 0 4px; font-size: 28px; }
+    .head p { margin: 0; color: #64748b; }
+    .sort { display: flex; background: #eef2ff; border-radius: 999px; padding: 4px; }
+    .sort button { border: 0; background: transparent; border-radius: 999px; padding: 6px 12px; font-weight: 700; color: #6366f1; }
+    .sort button.on { background: #fff; color: #4338ca; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
+    .note { margin: 0 0 14px; font-size: 13px; color: #64748b; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .card { border: 1px solid #e2e8f0; background: #fff; border-radius: 14px; overflow: hidden; padding: 0; text-align: left; }
+    .poster { position: relative; aspect-ratio: 16 / 9; background: #4c9fe5; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 22px 16px; text-align: center; }
+    .poster-title { margin: 0; max-width: 100%; font-size: clamp(16px, 1.7vw, 22px); font-weight: 700; letter-spacing: 0.04em; line-height: 1.45; }
+    .poster-author { margin: 0; max-width: 100%; font-size: clamp(14px, 1.4vw, 18px); font-weight: 700; letter-spacing: 0.06em; line-height: 1.4; }
+    .poster-feat { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 700; color: #4c9fe5; background: #fff; border-radius: 999px; padding: 2px 8px; }
+    .body { padding: 10px 12px 12px; }
+    .stats { display: flex; gap: 10px; align-items: center; color: #94a3b8; font-size: 12px; }
+    .like-chip { border: 1px solid #fdba74; background: #fff7ed; color: #c2410c; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 800; }
+    @media (max-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <div class="community">
+    <header class="head">
+      <div>
+        <button class="back" type="button">← 科技空间</button>
+        <h1>编程作品社区</h1>
+        <p>看看老师推荐和同学作品，点进去就能玩，给喜欢的作品点赞！</p>
+      </div>
+      <div class="sort">
+        <button class="on" type="button">最受欢迎</button>
+        <button type="button">最新发布</button>
+      </div>
+    </header>
+    <p class="note">这是本地样子预览，作品名是示例，还没连上课堂数据。</p>
+    <div class="grid">
+      <article class="card">
+        <div class="poster">
+          <span class="poster-feat">老师推荐</span>
+          <p class="poster-title">《猫抓老鼠-双人版》</p>
+          <p class="poster-author">2021级9班匿名同学</p>
+        </div>
+        <div class="body"><div class="stats"><span>浏览 128</span><span class="like-chip">点赞 36</span></div></div>
+      </article>
+      <article class="card">
+        <div class="poster">
+          <p class="poster-title">《勇闯星际》</p>
+          <p class="poster-author">2021级9班匿名同学</p>
+        </div>
+        <div class="body"><div class="stats"><span>浏览 86</span><span class="like-chip">点赞 21</span></div></div>
+      </article>
+      <article class="card">
+        <div class="poster">
+          <p class="poster-title">《接水果》</p>
+          <p class="poster-author">示例班级示例同学</p>
+        </div>
+        <div class="body"><div class="stats"><span>浏览 54</span><span class="like-chip">已赞 18</span></div></div>
+      </article>
+      <article class="card">
+        <div class="poster">
+          <p class="poster-title">《打地鼠》</p>
+          <p class="poster-author">示例班级示例同学</p>
+        </div>
+        <div class="body"><div class="stats"><span>浏览 19</span><span class="like-chip">点赞 4</span></div></div>
+      </article>
+    </div>
+  </div>
+</body>
+</html>

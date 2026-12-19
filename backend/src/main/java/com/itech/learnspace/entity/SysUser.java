@@ -39,6 +39,11 @@ public class SysUser {
     @Column(name = "tier_override", length = 4)
     private String tierOverride;
 
+    /** 学生最近一次登录时间。教师座位图用来显示绿点，不随登录信息返回。 */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "class_login_at")
+    private LocalDateTime classLoginAt;
+
     @Column(nullable = false)
     private Integer status = 1;
 

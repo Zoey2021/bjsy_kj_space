@@ -84,7 +84,12 @@ const routes = [
     ]
   },
   { path: '/portal', redirect: '/login' },
-  { path: '/', redirect: '/login' }
+  { path: '/', redirect: '/login' },
+  {
+    path: '/local/same-task',
+    component: () => import('../views/local/SameTaskPreview.vue'),
+    meta: { public: true }
+  }
 ]
 
 const router = createRouter({
@@ -94,6 +99,7 @@ const router = createRouter({
 
 // 路由守卫：未登录跳转登录页，角色不匹配跳转对应首页
 router.beforeEach((to, from, next) => {
+  if (to.meta.public) return next()
   const token = localStorage.getItem('token')
   const role = localStorage.getItem('role')
 

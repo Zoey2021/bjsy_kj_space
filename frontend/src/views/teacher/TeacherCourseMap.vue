@@ -1,7 +1,6 @@
 <template>
   <div class="map-page">
     <header class="page-header">
-      <h1 class="page-title">课程地图</h1>
       <p class="page-sub">选择配套或校本教材，查看目录或在线阅读电子课本</p>
     </header>
 
@@ -238,12 +237,6 @@ onMounted(async () => {
   flex-shrink: 0;
   margin-bottom: 8px;
 }
-.page-title {
-  margin: 0 0 2px;
-  font-size: 20px;
-  font-weight: 700;
-  color: #1e293b;
-}
 .page-sub {
   margin: 0;
   font-size: 12px;
@@ -261,12 +254,14 @@ onMounted(async () => {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #fafbfc;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 10px 12px 12px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 22px;
+  padding: 12px 14px 14px;
   margin-bottom: 0;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
   overflow: hidden;
 }
 .map-skeleton-row {
@@ -286,11 +281,10 @@ onMounted(async () => {
   0% { background-position: 100% 0; }
   100% { background-position: -100% 0; }
 }
-.panel-main { border-top: 3px solid #2563eb; }
+.panel-main { box-shadow: inset 0 3px 0 #4f46e5, 0 12px 36px rgba(15, 23, 42, 0.06); }
 .panel-school {
-  border-top: 3px solid #0d9488;
-  background: linear-gradient(180deg, #fafcfb 0%, #f4faf8 100%);
-  border-color: #d1e7dd;
+  box-shadow: inset 0 3px 0 #0d9488, 0 12px 36px rgba(15, 23, 42, 0.06);
+  background: rgba(240, 253, 250, 0.62);
 }
 .panel-title {
   flex-shrink: 0;
@@ -319,15 +313,15 @@ onMounted(async () => {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(165deg, #f0f9ff 0%, #e0f2fe 40%, #f8fafc 100%);
-  border: 1px solid #bae6fd;
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
   padding: 8px 8px 10px;
   overflow: hidden;
   transition: box-shadow 0.2s;
 }
 .grade-card:hover {
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
 }
 .grade-card-head {
   position: relative;
@@ -388,7 +382,7 @@ onMounted(async () => {
   min-height: 0;
   width: 100%;
   margin: 0 auto 4px;
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid #cbd5e1;
   background: #fff;

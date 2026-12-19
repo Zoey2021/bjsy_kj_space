@@ -62,6 +62,7 @@ public class ScaffoldService {
     private final ObjectMapper objectMapper;
     private final DashboardService dashboardService;
     private final ActivityProperties activityProperties;
+    private final StudentTierService studentTierService;
 
     public ScaffoldService(ScaffoldTemplateRepository templateRepository,
                            LessonScaffoldRepository scaffoldRepository,
@@ -76,7 +77,8 @@ public class ScaffoldService {
                            BailianAppClient aiClient,
                            ObjectMapper objectMapper,
                            @Lazy DashboardService dashboardService,
-                           ActivityProperties activityProperties) {
+                           ActivityProperties activityProperties,
+                           @Lazy StudentTierService studentTierService) {
         this.templateRepository = templateRepository;
         this.scaffoldRepository = scaffoldRepository;
         this.hintLogRepository = hintLogRepository;
@@ -91,6 +93,7 @@ public class ScaffoldService {
         this.objectMapper = objectMapper;
         this.dashboardService = dashboardService;
         this.activityProperties = activityProperties;
+        this.studentTierService = studentTierService;
     }
 
     /** 仅六年级配套教材按前测分档；四年级等其他课时先不分层，统一按课堂基准 B。 */
@@ -111,11 +114,7 @@ public class ScaffoldService {
         if (isTier(override)) {
             return override.toUpperCase();
         }
-        return pretestRepository.findByStudentId(student.getId())
-                .map(this::resolvedPretestLevel)
-                .filter(this::isTier)
-                .map(String::toUpperCase)
-                .orElse("B");
+        return studentTierService.liveTier(student);
     }
 
     private String resolvedPretestLevel(LearnPretestG6 row) {
@@ -256,12 +255,17 @@ public class ScaffoldService {
         String tier = (!teacherView && tiered) ? effectiveTier(student) : "B";
         out.put("tier", tier);
         LessonScaffold row = scaffoldRepository.findByLessonId(lessonId).orElse(null);
-        if (row == null || !"published".equals(row.getStatus())) {
+        boolean published = row != null && "published".equals(row.getStatus());
+        if (row == null || !StringUtils.hasText(row.getItemsJson())) {
+            return out;
+        }
+        if (!published && !teacherView) {
             return out;
         }
         List<Map<String, Object>> items = parseItems(row.getItemsJson());
         if (teacherView && tiered) {
             out.put("teacherPreview", true);
+            out.put("draftPreview", !published);
             Map<String, Object> byTier = new LinkedHashMap<String, Object>();
             String[] codes = new String[] { "A", "B", "C" };
             for (int i = 0; i < codes.length; i++) {
@@ -273,6 +277,9 @@ public class ScaffoldService {
                 byTier.put(code, one);
             }
             out.put("tierActivities", byTier);
+        }
+        if (!published) {
+            return out;
         }
         List<Map<String, Object>> filtered = new ArrayList<Map<String, Object>>();
         for (Map<String, Object> item : items) {
@@ -300,9 +307,13 @@ public class ScaffoldService {
             log.setActivityIndex(req.getActivityIndex());
             log.setHintIndex(hintIndex);
             hintLogRepository.save(log);
+            if (hintIndex >= 1) {
+                studentTierService.onExtraHint(student, req.getLessonId(), req.getActivityIndex());
+            }
         }
         Map<String, Object> out = new HashMap<String, Object>();
         out.put("ok", true);
+        out.put("liveTier", studentTierService.liveTier(student));
         out.put("usedCount", hintLogRepository.countByStudentAndActivity(
                 student.getId(), req.getLessonId(), req.getActivityIndex()));
         return out;
@@ -333,6 +344,8 @@ public class ScaffoldService {
             item.put("realName", s.getRealName());
             item.put("username", s.getUsername());
             item.put("pretestLevel", pretestLevel);
+            item.put("startTier", studentTierService.startTier(s));
+            item.put("liveTier", studentTierService.liveTier(s));
             item.put("tierOverride", isTier(s.getTierOverride()) ? s.getTierOverride().toUpperCase() : null);
             item.put("effectiveTier", effective);
             list.add(item);
@@ -374,6 +387,22 @@ public class ScaffoldService {
         out.put("studentId", student.getId());
         out.put("effectiveTier", effectiveTier(student));
         return out;
+    }
+
+    public SysUser requireStudentForTeacher(SysUser teacher, Long studentId) {
+        SysUser student = userRepository.findById(studentId)
+                .orElseThrow(() -> new BusinessException("学生不存在"));
+        if (!"STUDENT".equals(student.getRole())) {
+            throw new BusinessException("只能查看学生档位");
+        }
+        if (student.getClassId() != null && !"ADMIN".equals(teacher.getRole())) {
+            dashboardService.checkTeacherOwnsClass(teacher.getId(), student.getClassId());
+        }
+        return student;
+    }
+
+    public List<Map<String, Object>> tierHistory(SysUser student) {
+        return studentTierService.history(student.getId());
     }
 
     public Map<Long, String> effectiveTiers(List<SysUser> students) {
@@ -497,25 +526,14 @@ public class ScaffoldService {
     private String workflowPrompt(String gradeName, String unitName, String lessonTitle, String objectives,
                                   String siblings, int idx, String title, String intro, String pageText,
                                   Map<String, Object> defs) {
-        return "请根据下列课时数据，为本探究环节生成 A/B/C 三档教学支架，只输出 JSON。\n"
+        return "请按你的系统提示词，为下面这一个探究环节生成三档支架草稿。不要改用其他分层规则。\n"
                 + "【当前要出支架的环节】探究" + idx + "「" + title + "」\n"
-                + "【本环节页面任务原文｜唯一任务来源，禁止换成其他课题】\n"
+                + "【本环节页面任务原文】\n"
                 + (StringUtils.hasText(pageText) ? pageText : "（未能读取页面，请严格按环节标题来写，不要换成其他课题）") + "\n"
-                + "【本课全部探究环节｜不要串题】\n" + siblings
+                + "【本课全部探究环节】\n" + siblings
                 + "【课程】" + nvl(gradeName) + " / " + nvl(unitName) + " / " + nvl(lessonTitle) + "\n"
                 + "【本课学习目标】" + (StringUtils.hasText(objectives) ? objectives : "（未填写）") + "\n"
-                + "【课时介绍摘录】" + (StringUtils.hasText(intro) ? intro : "（无）") + "\n"
-                + "【三档目标】" + writeJson(defs) + "\n"
-                + "分层规则：三档是同一任务的不同支架，不是三道不同的题。"
-                + "A 档只说任务（可加变式），少给甚至不给操作提示；"
-                + "B 档在任务后给规范提示（若是画流程图，提示起止、输入输出、处理、判断四种形状）；"
-                + "C 档在 B 档基础上再给逐步操作提示（先拖什么、再连什么），可给半成品/填空/起步问句，但不能替学生做完。"
-                + "必须紧扣上面的「本环节页面任务原文」。禁止因为环节序号是 2 或 3 就改成别的课、别的例题。"
-                + "禁止编造本环节没有的情境；语言口语化，面向小学生；不要 markdown。\n"
-                + "只输出 JSON：{\"A\":{\"task\":\"\",\"hints\":[],\"challenge\":\"\"},"
-                + "\"B\":{\"task\":\"\",\"hints\":[\"\"],\"example\":\"\"},"
-                + "\"C\":{\"task\":\"\",\"hints\":[\"\"],\"workedExample\":\"\","
-                + "\"traceQuestions\":[{\"question\":\"\",\"options\":[\"\",\"\",\"\"],\"answer\":0}]}}";
+                + "【课时介绍摘录】" + (StringUtils.hasText(intro) ? intro : "（无）") + "\n";
     }
 
     private Map<String, Object> normalizeGenerated(Map<String, Object> parsed) {

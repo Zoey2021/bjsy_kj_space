@@ -4,7 +4,7 @@
       <div class="header-row header-row-filters">
         <h1 class="header-title">
           <span class="title-icon">📊</span>
-          全班学习情况看板
+          学情看板
         </h1>
         <div class="header-pills">
           <div class="pill pill-select">
@@ -50,6 +50,12 @@
             <span class="pill-label">人数</span>
             <span class="pill-value">{{ data.totalStudents || 0 }} 人</span>
           </div>
+          <div v-if="classId" class="pill pill-code" :title="codePillTitle">
+            <span class="pill-label">班级码</span>
+            <span class="code-val">{{ classLoginCode || (codeLoading ? '生成中…' : '—') }}</span>
+            <button type="button" class="code-copy" :disabled="!classLoginCode" @click="copyLoginCode">复制</button>
+            <button type="button" class="code-refresh" @click="refreshLoginCode">刷新</button>
+          </div>
         </div>
       </div>
       <div class="header-row header-row-actions">
@@ -81,19 +87,6 @@
       title="还没有匹配到任课班级。请学校管理人员在「后台管理 → 教师管理」里为这位老师勾选班级。"
       style="margin-bottom: 12px"
     />
-    <section v-if="classId" class="class-code-banner">
-      <div class="banner-text">
-        <strong>班级登录码</strong>
-        <span>学生：登录页 → 班级码登录 → 输入 6 位码 → 选择姓名进入课程</span>
-      </div>
-      <div class="banner-code-wrap">
-        <span class="banner-code">{{ classLoginCode || (codeLoading ? '生成中…' : '—') }}</span>
-        <button type="button" class="banner-btn" :disabled="!classLoginCode" @click="copyLoginCode">复制</button>
-        <button type="button" class="banner-btn" @click="refreshLoginCode">刷新</button>
-      </div>
-      <p v-if="codeExpiresHint" class="banner-expires">{{ codeExpiresHint }}</p>
-    </section>
-
     <template v-if="lessonId">
       <!-- 中部三卡片 -->
       <section class="cards-row">
@@ -110,32 +103,19 @@
             <canvas ref="chartRef" />
           </div>
           <p v-if="!data.activities?.length" class="empty-hint">暂无活动数据</p>
+          <div class="help-names">
+            <div class="help-names-label">需要帮助</div>
+            <div v-if="helpStudents.length" class="name-chips">
+              <span v-for="s in helpStudents" :key="'help-' + s.studentId" class="name-chip help">
+                {{ s.realName }}
+              </span>
+            </div>
+            <p v-else class="empty-hint">当前没有学生需要帮助</p>
+          </div>
         </div>
 
-        <div class="card summary-card radar-card">
-          <h3>✨ 课程小测 概况</h3>
-          <p class="radar-meta">
-            参与 {{ quiz.participantCount || 0 }} 人
-            <span v-if="quiz.avgPercent != null"> · 均分 {{ quiz.avgPercent }}分</span>
-            <span v-else-if="quiz.avgTotalScore != null"> · 均分 {{ quiz.avgTotalScore }}/{{ quiz.totalMaxScore || 6 }}</span>
-            <span v-if="quiz.passRate != null"> · 及格率 {{ quiz.passRate }}%</span>
-          </p>
-          <div class="radar-wrap">
-            <canvas ref="quizRadarRef" />
-          </div>
-          <p v-if="!(quiz.dimensions || []).length" class="empty-hint">暂无小测数据</p>
-        </div>
-
-        <div class="card summary-card radar-card">
-          <h3>📝 学习评价 概况</h3>
-          <p class="radar-meta">
-            参与 {{ evaluation.participantCount || 0 }} 人
-            <span v-if="evaluation.submitRate != null"> · 提交率 {{ evaluation.submitRate }}%</span>
-          </p>
-          <div class="radar-wrap">
-            <canvas ref="evalRadarRef" />
-          </div>
-          <p v-if="!(evaluation.dimensions || []).length" class="empty-hint">暂无评价数据</p>
+        <div class="card seat-card">
+          <PixelSeatMap :class-name="data.className" :students="data.seatStudents || []" />
         </div>
       </section>
 
@@ -380,6 +360,25 @@
         </el-table>
       </section>
 
+      <section
+        v-for="act in findingActivities"
+        :key="'finding-' + act.index"
+        class="matrix-section theme-section"
+      >
+        <div class="section-head">
+          <h3><span class="sec-icon">✎</span> 探究{{ chineseNum(act.index) }} · {{ act.title }} · 我的发现</h3>
+          <span class="theme-count">已填写 {{ findingFilled(act) }} / {{ (act.surveyThemes || []).length }} 人</span>
+        </div>
+        <p class="park-tip">学生写在「我的发现」里的原话。还在写的时候也会收上来，核对通过后仍保留。</p>
+        <el-table :data="act.surveyThemes" stripe size="small" max-height="360" empty-text="还没有学生">
+          <el-table-column prop="realName" label="姓名" width="100" />
+          <el-table-column prop="username" label="学号" width="110" />
+          <el-table-column label="我的发现" min-width="280">
+            <template #default="{ row }">{{ row.surveyTheme || '还没写' }}</template>
+          </el-table-column>
+        </el-table>
+      </section>
+
       <section v-if="themeActivity" class="matrix-section theme-section">
         <div class="section-head">
           <h3><span class="sec-icon">◎</span> {{ themeSectionTitle }}</h3>
@@ -614,6 +613,7 @@ import {
   teacherOverrideTier
 } from '../../api'
 import FlowchartPreview from '../../components/teacher/FlowchartPreview.vue'
+import PixelSeatMap from '../../components/teacher/PixelSeatMap.vue'
 
 Chart.register(
   BarController, BarElement, LineController, LineElement, PointElement,
@@ -673,12 +673,17 @@ const quiz = computed(() => data.value.quizSummary || {})
 const tierRoster = computed(() => data.value.tierRoster || {})
 const tierStudents = computed(() => tierRoster.value.students || [])
 const evaluation = computed(() => data.value.evaluationSummary || {})
+const helpStudents = computed(() => (data.value.seatStudents || []).filter((s) => s.helpNeeded))
 
 const codeExpiresHint = computed(() => {
   if (!codeExpiresAt.value) return ''
   const dt = new Date(codeExpiresAt.value)
   if (Number.isNaN(dt.getTime())) return ''
   return `有效期至 ${dt.toLocaleString('zh-CN', { hour12: false })}（1 小时内有效）`
+})
+const codePillTitle = computed(() => {
+  const how = '学生：登录页 → 班级码登录 → 输入 6 位码 → 选择姓名'
+  return codeExpiresHint.value ? `${how}。${codeExpiresHint.value}` : how
 })
 
 const detailTitle = computed(() => {
@@ -699,8 +704,14 @@ const detailHasTheme = computed(() =>
 )
 
 const themeActivity = computed(() =>
-  (data.value.activities || []).find((act) => Array.isArray(act.surveyThemes)) || null
+  (data.value.activities || []).find((act) => Array.isArray(act.surveyThemes) && !act.collectFinding) || null
 )
+
+const findingActivities = computed(() =>
+  (data.value.activities || []).filter((act) => act.collectFinding && Array.isArray(act.surveyThemes))
+)
+
+const findingFilled = (act) => (act.surveyThemes || []).filter((row) => String(row.surveyTheme || '').trim()).length
 
 const themeIsVote = computed(() => {
   const act = themeActivity.value
@@ -719,6 +730,7 @@ const themeIsOpenIdea = computed(() => {
 })
 
 const themeFieldLabel = computed(() => {
+  if (detailAct.value?.collectFinding) return '我的发现'
   if (themeIsVote.value) return '选项'
   if (themeIsOpenIdea.value) return '学生想法'
   return '调查主题'
@@ -1535,63 +1547,6 @@ watch(() => [quiz.value.dimensions, evaluation.value.dimensions], () => nextTick
   margin: -16px -20px -24px;
   background: #eef0f6;
 }
-.class-code-banner {
-  margin: 0;
-  padding: 14px 20px;
-  background: linear-gradient(90deg, #fef3c7 0%, #fff7ed 100%);
-  border-bottom: 1px solid #fcd34d;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-}
-.banner-text {
-  flex: 1;
-  min-width: 220px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-  color: #92400e;
-}
-.banner-text strong {
-  font-size: 15px;
-  color: #78350f;
-}
-.banner-code-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.banner-code {
-  font-family: ui-monospace, monospace;
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  color: #b45309;
-  min-width: 8.5em;
-  text-align: center;
-}
-.banner-btn {
-  border: 1px solid #f59e0b;
-  background: #fff;
-  color: #b45309;
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.banner-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.banner-expires {
-  width: 100%;
-  margin: 0;
-  font-size: 12px;
-  color: #a16207;
-}
 .cld-header {
   display: flex;
   flex-direction: column;
@@ -1630,11 +1585,10 @@ watch(() => [quiz.value.dimensions, evaluation.value.dimensions], () => nextTick
 .header-pills {
   flex: 1;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  overflow: hidden;
 }
 .pill {
   display: flex;
@@ -1656,26 +1610,30 @@ watch(() => [quiz.value.dimensions, evaluation.value.dimensions], () => nextTick
 .class-select { width: 120px; }
 .pill-code {
   padding-right: 6px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 .code-val {
   font-family: ui-monospace, monospace;
-  font-size: 15px;
-  letter-spacing: 0.12em;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
 }
 .code-copy,
 .code-refresh {
   border: none;
-  background: rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.22);
   color: #fff;
-  width: 24px;
   height: 24px;
-  border-radius: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
   cursor: pointer;
-  font-size: 14px;
-  line-height: 1;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.code-copy:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .filter-select :deep(.el-input__wrapper) {
   background: rgba(255, 255, 255, 0.95);
@@ -1711,9 +1669,10 @@ watch(() => [quiz.value.dimensions, evaluation.value.dimensions], () => nextTick
 
 .cards-row {
   display: grid;
-  grid-template-columns: 1.4fr 0.8fr 0.8fr;
+  grid-template-columns: minmax(320px, 0.9fr) minmax(460px, 1.2fr);
   gap: 14px;
   padding: 16px 20px 0;
+  align-items: start;
 }
 @media (max-width: 1200px) {
   .cards-row { grid-template-columns: 1fr; }
@@ -1742,6 +1701,23 @@ watch(() => [quiz.value.dimensions, evaluation.value.dimensions], () => nextTick
 .dot.red { background: #f87171; }
 .dot.blue { background: #6366f1; }
 .chart-wrap { height: 220px; position: relative; }
+.help-names {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+.help-names-label {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6d28d9;
+}
+.name-chip.help {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+  color: #5b21b6;
+}
+.help-names .empty-hint { padding: 4px 0; text-align: left; }
 .radar-card h3 { margin-bottom: 6px; }
 .radar-meta {
   margin: 0 0 8px;

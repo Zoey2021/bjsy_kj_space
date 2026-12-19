@@ -17,6 +17,7 @@
           :collapse="collapsed"
           router
           class="side-menu"
+          background-color="transparent"
         >
           <template v-for="m in visibleModules" :key="m.key">
             <el-sub-menu v-if="m.children?.length" :index="m.key">
@@ -147,28 +148,32 @@ const logout = () => {
   display: flex;
   align-items: center;
   padding: 0 20px;
-  height: 56px;
-  background: linear-gradient(90deg, #5b4fc7 0%, #7c6cf0 50%, #9d8df8 100%);
-  box-shadow: 0 2px 12px rgba(91, 79, 199, 0.35);
+  height: 60px;
+  background: rgba(255, 255, 255, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
 }
 .logo {
-  color: #fff;
+  color: #1d1d1f;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 650;
   margin-right: 12px;
   white-space: nowrap;
+  letter-spacing: -0.02em;
 }
 .header-sub {
-  color: rgba(255, 255, 255, 0.75);
+  color: #6e6e73;
   font-size: 13px;
   flex: 1;
 }
 .user {
-  color: #fff;
+  color: #1d1d1f;
   margin-left: auto;
   white-space: nowrap;
 }
-.logout { color: #fff !important; margin-left: 8px; }
+.logout { color: #4f46e5 !important; margin-left: 8px; }
 
 .body {
   flex: 1;
@@ -178,15 +183,20 @@ const logout = () => {
 .aside {
   display: flex;
   flex-direction: column;
-  background: #f8f9fc;
-  border-right: 1px solid #e8e6f5;
+  background: rgba(255, 255, 255, 0.55);
+  border-right: 1px solid rgba(255, 255, 255, 0.7);
   transition: width 0.2s;
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
 }
 .side-menu {
   flex: 1;
   border-right: none;
-  padding: 8px 0;
+  padding: 10px 0;
   overflow-y: auto;
+  background: transparent;
+  --el-menu-bg-color: transparent;
+  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.55);
 }
 .side-menu :deep(.el-menu-item),
 .side-menu :deep(.el-sub-menu__title) {
@@ -194,8 +204,8 @@ const logout = () => {
   min-height: 48px;
   line-height: 1.35;
   padding: 10px 16px !important;
-  margin: 4px 8px;
-  border-radius: 10px;
+  margin: 4px 10px;
+  border-radius: 14px;
   white-space: normal;
 }
 .side-menu :deep(.el-sub-menu .el-menu-item) {
@@ -204,9 +214,10 @@ const logout = () => {
   margin: 2px 8px;
 }
 .side-menu :deep(.el-menu-item.is-active) {
-  background: linear-gradient(135deg, #ede9fe, #e0e7ff) !important;
-  color: #5b4fc7;
-  font-weight: 600;
+  background: rgba(255, 255, 255, 0.86) !important;
+  color: #4f46e5;
+  font-weight: 650;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
 }
 .collapse-btn {
   margin: 8px;
@@ -216,7 +227,7 @@ const logout = () => {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  background: #eef0f6;
+  background: transparent;
   padding: 16px 20px 24px;
 }
 .main-flush {

@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -378,6 +380,16 @@ public class DashboardService {
      * 课时活动维度看板（参考 keji520 全班学习情况看板）
      * 以课时 EXTERNAL 任务 config_json 中的 activities 为活动列表，按 activityIndex 统计提交
      */
+    /** 登录或求助变化后清掉缓存，避免座位图还显示旧状态。 */
+    public void invalidateClass(Long classId) {
+        if (classId == null) {
+            return;
+        }
+        String suffix = ":" + classId;
+        lessonDashCache.keySet().removeIf(key -> key.endsWith(suffix));
+        lessonDashCachedAt.keySet().removeIf(key -> key.endsWith(suffix));
+    }
+
     public Map<String, Object> buildLessonActivityDashboard(Long lessonId, Long classId) {
         String cacheKey = lessonId + ":" + classId;
         Long cachedAt = lessonDashCachedAt.get(cacheKey);
@@ -453,8 +465,8 @@ public class DashboardService {
                     if ("INTERACTIVE".equals(actType) && String.valueOf(def.get("title")).contains("流程")) {
                         attachFlowchart(row, sub, index);
                     }
-                    if (isSurveyThemeActivity(def)) {
-                        row.put("surveyTheme", surveyThemeOf(sub));
+                    if (isSurveyThemeActivity(def) || Boolean.TRUE.equals(def.get("collectFinding"))) {
+                        row.put("surveyTheme", themeForActivity(sub, index, def));
                     }
                     submittedStudents.add(row);
                 } else {
@@ -476,7 +488,7 @@ public class DashboardService {
             act.put("tierStats", scaffoldService.buildActivityTierSlice(
                     index, students, tierByStudent, subByStudent, hintCounts,
                     (student, sub) -> partDone(doneType, index, doneByStudent.get(student.getId()), sub)));
-            if (isSurveyThemeActivity(def)) {
+            if (isSurveyThemeActivity(def) || Boolean.TRUE.equals(def.get("collectFinding"))) {
                 List<Map<String, Object>> themeRoster = new ArrayList<Map<String, Object>>();
                 for (SysUser student : students) {
                     LearnSubmission sub = subByStudent.get(student.getId());
@@ -484,7 +496,7 @@ public class DashboardService {
                     item.put("studentId", student.getId());
                     item.put("realName", student.getRealName());
                     item.put("username", student.getUsername());
-                    item.put("surveyTheme", surveyThemeOf(sub));
+                    item.put("surveyTheme", themeForActivity(sub, index, def));
                     themeRoster.add(item);
                 }
                 act.put("surveyThemes", themeRoster);
@@ -506,8 +518,51 @@ public class DashboardService {
         result.put("quizSummary", buildQuizSummary(students, subByStudent));
         result.put("evaluationSummary", buildEvaluationSummary(students, subByStudent));
         result.put("tierRoster", buildTierRoster(activityDefs, students, subByStudent, tierByStudent));
+        result.put("seatStudents", buildSeatStudents(students, subByStudent, tierByStudent));
         result.put("updateTime", new Date());
         return result;
+    }
+
+    private List<Map<String, Object>> buildSeatStudents(List<SysUser> students,
+                                                        Map<Long, LearnSubmission> subByStudent,
+                                                        Map<Long, String> tierByStudent) {
+        LocalDate today = LocalDate.now();
+        List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
+        for (SysUser student : students) {
+            String tier = tierByStudent.getOrDefault(student.getId(), "B");
+            if (!"A".equals(tier) && !"C".equals(tier)) {
+                tier = "B";
+            }
+            LocalDateTime loginAt = student.getClassLoginAt();
+            Map<String, Object> row = new LinkedHashMap<String, Object>();
+            row.put("studentId", student.getId());
+            row.put("realName", student.getRealName());
+            row.put("studentNo", PretestG4Service.parseStudentNo(student.getUsername()));
+            row.put("tier", tier);
+            row.put("loggedIn", loginAt != null && today.equals(loginAt.toLocalDate()));
+            row.put("helpNeeded", helpNeededOf(subByStudent.get(student.getId())));
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    private boolean helpNeededOf(LearnSubmission sub) {
+        JsonNode node = parseContentJson(sub);
+        if (node == null) {
+            return false;
+        }
+        JsonNode help = node.get("helpNeeded");
+        if (help == null || !help.isObject()) {
+            return false;
+        }
+        java.util.Iterator<java.util.Map.Entry<String, JsonNode>> fields = help.fields();
+        while (fields.hasNext()) {
+            JsonNode value = fields.next().getValue();
+            if (value != null && value.asBoolean(false)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static final String[] QUIZ_DIMENSIONS = {"知识掌握", "能力提升", "素养变化"};
@@ -540,6 +595,9 @@ public class DashboardService {
                     def.put("surveyTheme", true);
                     def.put("openResponses", act.path("openResponses").asBoolean(false)
                             || act.path("surveyTheme").asBoolean(false));
+                }
+                if (act.path("collectFinding").asBoolean(false)) {
+                    def.put("collectFinding", true);
                 }
                 defs.add(def);
             }
@@ -1099,6 +1157,23 @@ public class DashboardService {
             return node.get("answers").size() > 0;
         }
         return false;
+    }
+
+    private String themeForActivity(LearnSubmission sub, int index, Map<String, Object> def) {
+        JsonNode node = parseContentJson(sub);
+        if (node != null && node.path("findings").isObject()) {
+            return node.path("findings").path(String.valueOf(index)).asText("").trim();
+        }
+        if (node != null && node.path("activityIndex").asInt(-1) == index) {
+            String find = node.path("answers").path("find").asText("").trim();
+            if (StringUtils.hasText(find)) {
+                return find;
+            }
+        }
+        if (Boolean.TRUE.equals(def.get("collectFinding"))) {
+            return "";
+        }
+        return surveyThemeOf(sub);
     }
 
     private boolean isSurveyThemeActivity(Map<String, Object> def) {

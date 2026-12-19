@@ -655,7 +655,7 @@ public class ParkService {
      * - 普通工作台课：探究活动、课堂小测、学习评价都已提交；
      * - 单元小测课：已提交单元小测（系统自动批改后即可申请）。
      */
-    boolean isLessonCompleted(Long studentId, Long lessonId) {
+    public boolean isLessonCompleted(Long studentId, Long lessonId) {
         return missingParts(studentId, lessonId).isEmpty();
     }
 

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第11课 “韩信点兵”筛选法的实现</title>
+<style>
+  :root{
+    --blue:#1B5FA8; --blue2:#2E86DE; --blue-soft:#EAF3FD; --blue-line:#C7DDF6;
+    --orange:#E8791B; --orange-soft:#FFF2E4; --orange-line:#F6D6B4;
+    --green:#21875B; --green-soft:#E8F6EE; --green-line:#B9E0C9;
+    --red:#C74747; --red-soft:#FDEEEE; --red-line:#F2C7C7;
+    --ink:#1E2E3F; --sub:#4E647B; --muted:#7C90A5;
+    --line:#DCE6F1; --bg:#F4F8FD; --card:#fff;
+    --code-bg:#102033; --code-ink:#E7EEF8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;
+       font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif}
+  button,input,select,textarea{font-family:inherit;font-size:inherit}
+  code{font-family:"Courier New",Consolas,monospace;background:#EDF3FA;color:#11509A;padding:1px 6px;border-radius:5px;font-size:15px}
+  main{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+  .hero{background:linear-gradient(135deg,#1B5FA8,#2E86DE);color:#fff;border-radius:18px;padding:22px 24px;margin-bottom:16px}
+  .hero .tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:2px 12px;font-size:13px;font-weight:700}
+  .hero h1{margin:10px 0 6px;font-size:26px;line-height:1.35}
+  .hero p{margin:0;color:#EAF3FD}
+  .objective{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .objective div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;font-size:14px}
+  .objective b{display:block}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;margin-bottom:16px}
+  .act-tag{display:inline-block;background:var(--blue-soft);color:var(--blue);border:1px solid var(--blue-line);border-radius:20px;padding:3px 12px;font-size:13px;font-weight:700}
+  h2{margin:8px 0 4px;color:var(--blue);font-size:22px}
+  .lead{margin:0 0 12px;color:var(--sub)}
+  .task{background:var(--orange-soft);border:1px solid var(--orange-line);border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#7A410D}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .panel{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .panel-head{padding:10px 14px;background:#F7FAFE;border-bottom:1px solid var(--line);font-weight:700;color:var(--blue);display:flex;justify-content:space-between;gap:8px}
+  .panel-body{padding:14px}
+  .code-area{width:100%;min-height:210px;resize:vertical;border:0;outline:none;display:block;
+             background:var(--code-bg);color:var(--code-ink);padding:14px 16px;font-family:"Courier New",Consolas,monospace;
+             font-size:14.5px;line-height:1.75;tab-size:4;white-space:pre;overflow:auto}
+  pre.code-area{margin:0;min-height:280px}
+  .terminal{background:#0B1524;color:#CFE3F7;padding:14px 16px;font-family:"Courier New",Consolas,monospace;
+            font-size:13.5px;line-height:1.75;min-height:96px;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto}
+  .terminal .dim{color:#7F96AE}
+  .terminal .ok{color:#7EE2A8}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:9px 16px;font-weight:700;cursor:pointer}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.green{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.ghost{background:transparent;border-style:dashed;color:var(--muted)}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .feedback{display:none;margin-top:12px;padding:10px 14px;border-radius:11px;font-weight:700;
+            background:var(--green-soft);border:1px solid var(--green-line);color:var(--green)}
+  .feedback.show{display:block}
+  .feedback.warn{background:#FFF7E8;border-color:#F1DDB4;color:#8A5A08}
+  .feedback.bad{background:var(--red-soft);border-color:var(--red-line);color:var(--red)}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+  table{width:100%;border-collapse:collapse;margin-top:14px}
+  th,td{border:1px solid var(--line);padding:10px;text-align:center;vertical-align:middle}
+  th{background:var(--blue-soft);color:var(--blue)}
+  td:first-child,th:first-child{text-align:left}
+  select,input[type=number],textarea.answer{border:2px solid var(--line);border-radius:9px;padding:8px 10px;background:#FBFDFF;color:var(--blue);font-weight:700}
+  select{min-width:140px;max-width:100%}
+  input[type=number]{width:110px;text-align:center}
+  textarea.answer{width:100%;min-height:78px;resize:vertical;line-height:1.7;font-weight:400;color:var(--ink)}
+  ol.steps{margin:0;padding-left:22px;color:var(--sub);line-height:1.95}
+  .order-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+  .order-item{border:1px dashed var(--blue-line);border-radius:12px;padding:12px;background:#FBFDFF;text-align:center}
+  .order-item .step{font-size:12px;color:var(--muted);font-weight:700}
+  .order-item select{margin-top:8px;width:100%}
+  .compare{display:flex;justify-content:space-between;align-items:center;background:#F7FAFE;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:12px}
+  .compare .value{font-size:24px;font-weight:700;color:var(--blue)}
+  .mini-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .mini-cards div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+  .mini-cards span{display:block;font-size:12px;color:var(--muted)}
+  .mini-cards b{font-size:18px;color:var(--blue)}
+  .read-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .read-two p{margin:0 0 8px;font-weight:700}
+  .read-two ul{margin:0;padding-left:18px;color:var(--sub)}
+  body.embedded .hero,
+  body.embedded .act-tag,
+  body.embedded h2,
+  body.embedded .lead{display:none}
+  body.embedded main{max-width:none;margin:0;padding:8px 10px 16px}
+  body.embedded .step-panel{display:none}
+  body.embedded .step-panel.on{display:block}
+  @media(max-width:860px){
+    .two,.objective,.order-row,.mini-cards,.read-two{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <span class="tag">第二单元 · 算法的效率</span>
+    <h1>“韩信点兵”筛选法的实现</h1>
+    <p>1500 名将士战后，3 人一排多出 2 人，5 人一排多出 3 人，7 人一排多出 2 人。在 1000 到 1100 里，用筛选法找出剩余人数。</p>
+    <div class="objective">
+      <div><b>确定范围</b>1000 ≤ x ≤ 1100</div>
+      <div><b>明确条件</b>÷3 余 2、÷5 余 3、÷7 余 2</div>
+      <div><b>依次筛选</b>留下的数才继续往下看</div>
+    </div>
+  </div>
+
+  <section class="card step-panel" data-step="1" id="act1">
+    <span class="act-tag">探究活动一</span>
+    <h2>修改参考程序，筛出第二轮</h2>
+    <p class="lead">先读懂算法，再在右边的程序里补上第二轮筛选，然后运行。</p>
+    <div class="task"><b>任务：</b>补上「÷5 余 3」，只留下两个条件都成立的数。可以用 <code>and</code>，也可以再套一层 <code>if</code>。</div>
+    <div class="two">
+      <div class="panel">
+        <div class="panel-head"><span>算法描述</span></div>
+        <div class="panel-body">
+          <ol class="steps">
+            <li><b>确定范围：</b>从 1000 到 1100。</li>
+            <li><b>第一轮：</b>先看除以 3 是否余 2。</li>
+            <li><b>第二轮：</b>在还留着的数里，再看除以 5 是否余 3。</li>
+            <li><b>输出：</b>只输出两轮都通过的数。</li>
+          </ol>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>参考程序 · 修改并运行</span></div>
+        <textarea class="code-area" id="code1" spellcheck="false" aria-label="探究一代码">x = 1000
+while x &lt; 1101:
+    if x % 3 == 2:
+        print(x, end=" ")
+    x = x + 1</textarea>
+        <div class="panel-body">
+          <div class="btnrow" style="margin-top:0">
+            <button class="btn primary" id="run1" type="button">运行程序</button>
+            <button class="btn ghost" id="reset1" type="button">恢复初始代码</button>
+          </div>
+          <div class="feedback" id="fb1"></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="panel-head"><span>运行结果</span><span id="status1" class="hint" style="margin:0">等待运行</span></div>
+      <div class="terminal" id="out1"><span class="dim">程序还没有运行。</span></div>
+    </div>
+  </section>
+
+  <section class="card step-panel" data-step="2" id="act2">
+    <span class="act-tag">探究活动二</span>
+    <h2>运行三轮筛选，记录结果</h2>
+    <div class="task"><b>任务：</b>运行程序，把每轮新加的条件、还剩几个数填进表。个数自己数。</div>
+    <div class="two">
+      <div class="panel">
+        <div class="panel-head"><span>筛选法程序 · 三轮筛选</span></div>
+        <pre class="code-area">print("第一轮：÷3 余 2")
+x = 1000
+while x &lt; 1101:
+    if x % 3 == 2:
+        print(x, end=" ")
+    x = x + 1
+print()
+
+print("第二轮：÷5 余 3")
+x = 1000
+while x &lt; 1101:
+    if x % 3 == 2:
+        if x % 5 == 3:
+            print(x, end=" ")
+    x = x + 1
+print()
+
+print("第三轮：÷7 余 2")
+x = 1000
+while x &lt; 1101:
+    if x % 3 == 2:
+        if x % 5 == 3:
+            if x % 7 == 2:
+                print(x, end=" ")
+    x = x + 1
+print()</pre>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>运行结果</span><span id="status2" class="hint" style="margin:0">等待运行</span></div>
+        <div class="terminal" id="out2"><span class="dim">点击「运行三轮筛选」查看输出。</span></div>
+        <div class="panel-body">
+          <button class="btn primary" id="run2" type="button">运行三轮筛选</button>
+        </div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:18%">轮次</th><th>新加的条件</th><th>还剩几个</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>第一轮</td>
+          <td><select id="c1" data-save><option value="">请选择</option><option>x % 3 == 2</option><option>x % 5 == 3</option><option>x % 7 == 2</option></select></td>
+          <td><input id="n1" data-save type="number" min="0" max="200" inputmode="numeric" aria-label="第一轮个数"></td>
+        </tr>
+        <tr>
+          <td>第二轮</td>
+          <td><select id="c2" data-save><option value="">请选择</option><option>x % 3 == 2</option><option>x % 5 == 3</option><option>x % 7 == 2</option></select></td>
+          <td><input id="n2" data-save type="number" min="0" max="200" inputmode="numeric" aria-label="第二轮个数"></td>
+        </tr>
+        <tr>
+          <td>第三轮</td>
+          <td><select id="c3" data-save><option value="">请选择</option><option>x % 3 == 2</option><option>x % 5 == 3</option><option>x % 7 == 2</option></select></td>
+          <td><input id="n3" data-save type="number" min="0" max="200" inputmode="numeric" aria-label="第三轮个数"></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="btnrow">
+      <button class="btn green" id="check2" type="button">核对表格</button>
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </section>
+
+  <section class="card step-panel" data-step="3" id="act3">
+    <span class="act-tag">探究活动三</span>
+    <h2>怎样筛选更快？</h2>
+    <div class="task"><b>任务：</b>换至少两种顺序，比一比谁的检查次数更少，再写下发现。</div>
+    <div class="order-row">
+      <div class="order-item"><div class="step">第一轮</div><select id="o1" data-save><option value="3">÷3 余 2</option><option value="5">÷5 余 3</option><option value="7">÷7 余 2</option></select></div>
+      <div class="order-item"><div class="step">第二轮</div><select id="o2" data-save><option value="3">÷3 余 2</option><option value="5" selected>÷5 余 3</option><option value="7">÷7 余 2</option></select></div>
+      <div class="order-item"><div class="step">第三轮</div><select id="o3" data-save><option value="3">÷3 余 2</option><option value="5">÷5 余 3</option><option value="7" selected>÷7 余 2</option></select></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" id="run3" type="button">运行比较</button>
+      <button class="btn ghost" id="reset3" type="button">恢复默认顺序</button>
+    </div>
+    <div class="compare"><div>这一顺序的总检查次数</div><div class="value" id="checks3">—</div></div>
+    <div class="mini-cards">
+      <div><span>第一轮后还剩</span><b id="left1">—</b></div>
+      <div><span>第二轮后还剩</span><b id="left2">—</b></div>
+      <div><span>第三轮后还剩</span><b id="left3">—</b></div>
+    </div>
+    <div class="feedback" id="fb3"></div>
+    <label class="hint" for="conclusion3" style="display:block;font-weight:700;color:var(--sub);margin:14px 0 6px">我的发现</label>
+    <textarea class="answer" id="conclusion3" data-save placeholder="怎样安排顺序，检查次数更少？"></textarea>
+    <div class="btnrow"><button class="btn green" id="check3" type="button">提交我的比较</button></div>
+    <div class="feedback" id="fb3check"></div>
+  </section>
+</main>
+<script>
+(function(){
+  "use strict";
+  var KEY="g6_lesson11_filter_v1";
+  var START_CODE="x = 1000\nwhile x < 1101:\n    if x % 3 == 2:\n        print(x, end=\" \")\n    x = x + 1";
+  var REM={3:2,5:3,7:2};
+  var triedOrders={};
+
+  function $(id){return document.getElementById(id);}
+  function range(){
+    var a=[];
+    for(var x=1000;x<=1100;x++) a.push(x);
+    return a;
+  }
+  function keep(list, mod){
+    var rem=REM[mod];
+    return list.filter(function(x){return x%mod===rem;});
+  }
+  function roundsOf(order){
+    var cur=range(), left=[];
+    for(var i=0;i<order.length;i++){
+      cur=keep(cur, order[i]);
+      left.push(cur.slice());
+    }
+    return left;
+  }
+  function checkCount(order){
+    var cur=range(), n=0;
+    for(var i=0;i<order.length;i++){
+      n+=cur.length;
+      cur=keep(cur, order[i]);
+    }
+    return n;
+  }
+  function bestCount(){
+    var mods=[3,5,7], best=1e9;
+    (function walk(used){
+      if(used.length===3){
+        var n=checkCount(used);
+        if(n<best) best=n;
+        return;
+      }
+      for(var i=0;i<mods.length;i++){
+        if(used.indexOf(mods[i])>=0) continue;
+        used.push(mods[i]);
+        walk(used);
+        used.pop();
+      }
+    })([]);
+    return best;
+  }
+  var BEST=bestCount();
+  function sameList(a,b){
+    if(a.length!==b.length) return false;
+    for(var i=0;i<a.length;i++) if(a[i]!==b[i]) return false;
+    return true;
+  }
+  function fb(id,text,type){
+    var el=$(id);
+    el.textContent=text;
+    el.className="feedback show"+(type?" "+type:"");
+  }
+  function clearFb(id){$(id).className="feedback";$(id).textContent="";}
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function save(){
+    var state={
+      code1:$("code1").value, c1:$("c1").value, c2:$("c2").value, c3:$("c3").value,
+      n1:$("n1").value, n2:$("n2").value, n3:$("n3").value,
+      o1:$("o1").value, o2:$("o2").value, o3:$("o3").value,
+      conclusion3:$("conclusion3").value,
+      tried:Object.keys(triedOrders)
+    };
+    try{localStorage.setItem(KEY, JSON.stringify(state));}catch(e){}
+  }
+  function load(){
+    var state={};
+    try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){state={};}
+    ["code1","c1","c2","c3","n1","n2","n3","o1","o2","o3","conclusion3"].forEach(function(k){
+      if(state[k]!==undefined && state[k]!==null && $(k)) $(k).value=state[k];
+    });
+    if(!state.code1) $("code1").value=START_CODE;
+    (state.tried||[]).forEach(function(k){triedOrders[k]=true;});
+  }
+  function looksCareless(s){
+    var t=String(s||"").replace(/\s+/g,"");
+    if(t.length<2) return false;
+    if(/^(哈+|呵+|嘿+|啊+|嗯+|哦+|不知道+|随便+|乱写+|乱填+|无|没有|111+|666+|233+|test|abc+|asdf+|qwer+)$/i.test(t)) return true;
+    if(/^(.)\1{4,}$/.test(t)) return true;
+    return false;
+  }
+  function notifyCareless(){
+    if(!window.parent || window.parent===window) return;
+    window.parent.postMessage({type:"LEARN_SPACE_SUBMIT", payload:{type:"careless"}}, "*");
+  }
+  var learnSpaceNotified={};
+  function notifyStep(step, answers){
+    if(!window.parent || window.parent===window) return;
+    var again=!!learnSpaceNotified[step];
+    learnSpaceNotified[step]=true;
+    var payload={
+      activityIndex: step,
+      step: step,
+      stepCompleted: true,
+      deferNext: true,
+      source: "g6-up-lesson11",
+      answers: answers
+    };
+    if(again) payload.flowchartRevision=true;
+    window.parent.postMessage({type:"LEARN_SPACE_SUBMIT", payload: payload}, "*");
+  }
+  function parseConds(code){
+    var lines=String(code||"").split(/\r?\n/).filter(function(s){return /^\s*if\b/.test(s);});
+    if(!lines.length) return {error:"没有找到 if。请保留判断，并补上第二个条件。"};
+    var parts=[];
+    for(var i=0;i<lines.length;i++){
+      var c=lines[i].trim().replace(/^if\s+/,"").replace(/:\s*$/,"").replace(/\band\b/gi,"&&").replace(/\bor\b/gi,"||");
+      if(!/^[0-9xX%\s=&|<>!()]+$/.test(c)) return {error:"条件里有不认识的符号。请使用 x、数字、%、== 和 and。"};
+      parts.push(c.replace(/X/g,"x"));
+    }
+    return {expr:parts.join(" && ")};
+  }
+  function runFilter(expr){
+    var test;
+    try{test=new Function("x","return ("+expr+");");}
+    catch(e){return {error:"条件写法有误，请检查 and 和括号。"};}
+    var out=[];
+    for(var x=1000;x<=1100;x++){
+      var ok=false;
+      try{ok=!!test(x);}catch(err){return {error:"这个条件运行不了，请再检查写法。"};}
+      if(ok) out.push(x);
+    }
+    return {out:out};
+  }
+
+  function run1(){
+    clearFb("fb1");
+    var parsed=parseConds($("code1").value);
+    if(parsed.error){fb("fb1", parsed.error, "bad"); save(); return;}
+    var ran=runFilter(parsed.expr);
+    if(ran.error){fb("fb1", ran.error, "bad"); save(); return;}
+    var expect=roundsOf([3,5])[1];
+    var html='<span class="dim">$ python 筛选.py</span>\n';
+    html+=ran.out.length?esc(ran.out.join(" ")):'<span class="dim">（没有输出）</span>';
+    $("out1").innerHTML=html;
+    $("status1").textContent="运行完成";
+    if(sameList(ran.out, expect)){
+      fb("fb1","对了。");
+      notifyStep(1, {code:$("code1").value});
+    }else if(sameList(ran.out, roundsOf([3])[0])){
+      fb("fb1","还只筛了 ÷3 余 2，请再补上 ÷5 余 3。","warn");
+    }else{
+      fb("fb1","还不对。两个条件要同时成立。","warn");
+    }
+    save();
+  }
+
+  function run2(){
+    var order=[3,5,7];
+    var names=["第一轮：÷3 余 2","第二轮：再看 ÷5 余 3","第三轮：再看 ÷7 余 2"];
+    var left=roundsOf(order);
+    var html='<span class="dim">$ python 筛选法.py</span>\n';
+    for(var i=0;i<left.length;i++){
+      html+='<span class="ok">'+esc(names[i])+'</span>\n';
+      html+=left[i].length?esc(left[i].join(" ")):'<span class="dim">（这一轮没有留下数）</span>';
+      html+="\n\n";
+    }
+    $("out2").innerHTML=html;
+    $("status2").textContent="运行完成";
+    save();
+  }
+
+  function check2(){
+    var conds=[$("c1").value,$("c2").value,$("c3").value];
+    var nums=[$("n1").value,$("n2").value,$("n3").value];
+    if(conds.some(function(c){return !c;}) || nums.some(function(n){return n==="";})){
+      fb("fb2","三个条件和三个个数都要填。","warn");
+      save();
+      return;
+    }
+    if(nums.some(function(n){return looksCareless(n);})){
+      fb("fb2","个数要按运行结果来数，不要乱填。","warn");
+      notifyCareless();
+      save();
+      return;
+    }
+    var expectCond=["x % 3 == 2","x % 5 == 3","x % 7 == 2"];
+    var expectNum=roundsOf([3,5,7]).map(function(list){return list.length;});
+    var bad=[];
+    for(var i=0;i<3;i++){
+      if(conds[i]!==expectCond[i] || Number(nums[i])!==expectNum[i]) bad.push(i+1);
+    }
+    if(!bad.length){
+      fb("fb2","对了。");
+      notifyStep(2, {c1:conds[0], n1:nums[0], c2:conds[1], n2:nums[1], c3:conds[2], n3:nums[2]});
+    }else{
+      fb("fb2","第 "+bad.join("、")+" 轮还不对，再看条件和个数。","warn");
+    }
+    save();
+  }
+
+  function currentOrder(){
+    return [Number($("o1").value), Number($("o2").value), Number($("o3").value)];
+  }
+  function run3(){
+    clearFb("fb3");
+    var order=currentOrder();
+    if(order[0]===order[1] || order[0]===order[2] || order[1]===order[2]){
+      fb("fb3","三个条件要各用一次。","warn");
+      return;
+    }
+    var n=checkCount(order);
+    var left=roundsOf(order);
+    $("checks3").textContent=n+" 次";
+    $("left1").textContent=left[0].length+" 个";
+    $("left2").textContent=left[1].length+" 个";
+    $("left3").textContent=left[2].length+" 个";
+    triedOrders[order.join("-")]=true;
+    var kinds=Object.keys(triedOrders).length;
+    if(kinds<2){
+      fb("fb3","再换一种顺序跑一次。","warn");
+    }else{
+      fb("fb3","已比较 "+kinds+" 种顺序，写下发现再提交。","warn");
+    }
+    save();
+  }
+  function check3(){
+    var text=String($("conclusion3").value||"").trim();
+    if(looksCareless(text)){
+      fb("fb3check","发现要按你比较的结果来写，不要乱填。","warn");
+      notifyCareless();
+      save();
+      return;
+    }
+    if(text.length<8){
+      fb("fb3check","用自己的话写下发现。","warn");
+      save();
+      return;
+    }
+    if(Object.keys(triedOrders).length<2){
+      fb("fb3check","先换两种顺序各跑一次。","warn");
+      save();
+      return;
+    }
+    var order=currentOrder();
+    if(order[0]===order[1] || order[0]===order[2] || order[1]===order[2]){
+      fb("fb3check","三个条件要各用一次。","warn");
+      save();
+      return;
+    }
+    if(checkCount(order)!==BEST){
+      fb("fb3check","还不是最少的，再换一种比一比。","warn");
+      save();
+      return;
+    }
+    fb("fb3check","对了。");
+    notifyStep(3, {
+      order: order.join("-"),
+      conclusion: text
+    });
+    save();
+  }
+
+  $("run1").addEventListener("click", run1);
+  $("reset1").addEventListener("click", function(){
+    $("code1").value=START_CODE;
+    clearFb("fb1");
+    $("out1").innerHTML='<span class="dim">程序还没有运行。</span>';
+    $("status1").textContent="等待运行";
+    save();
+  });
+  $("run2").addEventListener("click", run2);
+  $("check2").addEventListener("click", check2);
+  $("run3").addEventListener("click", run3);
+  $("reset3").addEventListener("click", function(){
+    $("o1").value="3"; $("o2").value="5"; $("o3").value="7";
+    $("checks3").textContent="—";
+    $("left1").textContent="—"; $("left2").textContent="—"; $("left3").textContent="—";
+    clearFb("fb3"); clearFb("fb3check");
+    save();
+  });
+  $("check3").addEventListener("click", check3);
+  document.querySelectorAll("[data-save]").forEach(function(el){
+    el.addEventListener("input", save);
+    el.addEventListener("change", save);
+  });
+  $("code1").addEventListener("input", save);
+
+  function applyStep(){
+    var embedded=false, step=0;
+    try{
+      var params=new URLSearchParams(location.search);
+      if(params.get("embedded")==="1" || params.get("embed")==="1") embedded=true;
+      step=parseInt(params.get("step")||params.get("activityIndex")||"0",10);
+    }catch(e){}
+    try{ if(window.parent && window.parent!==window) embedded=true; }catch(e2){}
+    if(!embedded) return;
+    document.body.classList.add("embedded");
+    if(step<1 || step>3) step=1;
+    document.querySelectorAll(".step-panel").forEach(function(p){
+      p.classList.toggle("on", p.getAttribute("data-step")===String(step));
+    });
+  }
+  load();
+  applyStep();
+})();
+</script>
+</body>
+</html>

@@ -30,10 +30,10 @@ public class ScratchCommunityController {
         this.authService = authService;
     }
 
-    /** 学生/教师均可读：是否对学生开放编程作品社区 */
+    /** 学生/教师均可读：开关状态，以及当前学生能否进入 */
     @GetMapping("/settings")
     public ApiResponse<Map<String, Object>> settings() {
-        return ApiResponse.ok(scratchCommunityService.getSettings());
+        return ApiResponse.ok(scratchCommunityService.settingsFor(authService.currentUser()));
     }
 
     @GetMapping("/teacher/settings")

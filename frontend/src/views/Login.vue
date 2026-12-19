@@ -1,7 +1,7 @@
 <template>
   <div class="login-page">
     <aside class="login-visual" aria-hidden="true">
-      <img src="/login-cover.jpg" alt="" class="cover-img" fetchpriority="high" decoding="async" />
+      <img src="/login-cover.png?v=20261213e" alt="" class="cover-img" fetchpriority="high" decoding="async" />
       <div class="visual-mask" />
     </aside>
 
@@ -82,7 +82,6 @@
             <button type="button" class="ding-btn" :disabled="dingLoading" @click="startDingTalk">
               {{ dingLoading ? '正在前往钉钉…' : '钉钉登录' }}
             </button>
-            <p class="ding-note">仅限杭州市滨江实验小学的教师。其他学校、学生不能通过钉钉进入。</p>
           </div>
 
           <div v-if="role === 'STUDENT' && studentMode === 'code'" class="code-form">
@@ -102,8 +101,6 @@
             </el-button>
           </div>
         </div>
-
-        <p class="demo-tip">账号登录要连本机数据库。数据库没开时，账号登录进不去。</p>
       </div>
     </main>
 
@@ -472,15 +469,19 @@ const confirmStudent = async (stu) => {
 
 <style scoped>
 .login-page {
+  height: 100vh;
   min-height: 100vh;
   display: flex;
-  background: #f5f8fc;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  background: #0b1220;
 }
 
 .login-visual {
-  flex: 1.15;
-  position: relative;
-  min-height: 320px;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
 .cover-img {
@@ -489,6 +490,7 @@ const confirmStudent = async (stu) => {
   object-fit: cover;
   object-position: center;
   display: block;
+  opacity: 0.6;
 }
 .visual-mask {
   position: absolute;
@@ -498,35 +500,30 @@ const confirmStudent = async (stu) => {
 }
 
 .login-panel {
-  flex: 0 0 min(480px, 42vw);
+  position: relative;
+  z-index: 1;
+  flex: 0 0 min(500px, 100%);
+  width: min(500px, 100%);
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 32px 36px 28px;
-  background: #fff;
-  box-shadow: -8px 0 32px rgba(30, 64, 120, 0.06);
-  position: relative;
-  min-height: 100vh;
-  max-height: 100vh;
-  overflow-y: auto;
+  padding: 28px 36px 24px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 28px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  backdrop-filter: saturate(180%) blur(28px);
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
   box-sizing: border-box;
-}
-.login-panel::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 220px;
-  height: 120px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' fill='none'%3E%3Cpath d='M0 80V40c20-8 40-12 60-10s40 18 60 20 50-8 80-20v50H0z' fill='%23e8f2ff'/%3E%3C/svg%3E") no-repeat bottom right / contain;
-  opacity: 0.55;
-  pointer-events: none;
 }
 
 .panel-inner {
   width: 100%;
-  max-width: 360px;
-  min-height: 520px;
+  max-width: 420px;
+  min-height: 0;
   position: relative;
   z-index: 1;
   display: flex;
@@ -535,10 +532,10 @@ const confirmStudent = async (stu) => {
 
 .brand {
   text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 .brand-logo-img {
-  width: 188px;
+  width: 168px;
   height: auto;
   margin: 0 auto 8px;
   display: block;
@@ -546,7 +543,7 @@ const confirmStudent = async (stu) => {
 }
 .school-name {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   color: #1e3a8a;
   letter-spacing: 0.02em;
@@ -577,16 +574,17 @@ const confirmStudent = async (stu) => {
 .role-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
   padding: 4px;
-  background: #f1f5f9;
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 16px;
   margin-bottom: 20px;
 }
 .role-btn {
   border: none;
   padding: 10px 8px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
   color: #64748b;
@@ -595,21 +593,20 @@ const confirmStudent = async (stu) => {
   transition: all 0.15s ease;
 }
 .role-btn.active {
-  background: #fff;
-  color: #2563eb;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+  background: rgba(255, 255, 255, 0.92);
+  color: #4f46e5;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
 }
 
 .welcome {
-  margin: 0 0 16px;
+  margin: 0 0 12px;
   font-size: 18px;
   font-weight: 700;
   color: #0f172a;
 }
 
 .form-zone {
-  flex: 1;
-  min-height: 228px;
+  flex: 0 0 auto;
 }
 
 .mode-switch {
@@ -640,7 +637,7 @@ const confirmStudent = async (stu) => {
 }
 
 .login-form {
-  min-height: 176px;
+  min-height: 0;
 }
 .login-form :deep(.el-form-item) {
   margin-bottom: 16px;
@@ -657,7 +654,7 @@ const confirmStudent = async (stu) => {
 }
 
 .code-form {
-  min-height: 176px;
+  min-height: 0;
 }
 .code-form .code-tip {
   margin: 0 0 14px;
@@ -680,12 +677,12 @@ const confirmStudent = async (stu) => {
   width: 100%;
   height: 46px;
   border: none;
-  border-radius: 10px;
+  border-radius: 14px;
   font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.15em;
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32);
+  letter-spacing: 0.12em;
+  background: #4f46e5;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
 }
 .ding-block {
   margin-top: 18px;
@@ -709,7 +706,7 @@ const confirmStudent = async (stu) => {
   width: 100%;
   height: 46px;
   border: none;
-  border-radius: 10px;
+  border-radius: 14px;
   background: #1677ff;
   color: #fff;
   font-size: 16px;
@@ -720,23 +717,8 @@ const confirmStudent = async (stu) => {
   opacity: 0.7;
   cursor: default;
 }
-.ding-note {
-  margin: 10px 0 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #64748b;
-  text-align: center;
-}
-
 .login-btn:hover {
   background: linear-gradient(135deg, #4f8ff7 0%, #3b82f6 100%);
-}
-
-.demo-tip {
-  text-align: center;
-  color: #94a3b8;
-  font-size: 11px;
-  margin: 20px 0 0;
 }
 
 .picker-class {
@@ -828,15 +810,15 @@ const confirmStudent = async (stu) => {
 
 @media (max-width: 900px) {
   .login-page {
-    flex-direction: column;
-  }
-  .login-visual {
-    flex: none;
-    height: 220px;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
   }
   .login-panel {
-    flex: 1;
-    box-shadow: none;
+    width: 100%;
+    flex-basis: auto;
+    max-height: none;
+    overflow: hidden;
   }
 }
 </style>

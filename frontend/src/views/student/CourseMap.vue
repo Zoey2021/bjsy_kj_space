@@ -353,20 +353,22 @@ const openInquirySlot = (slot) => {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #fafbfc;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 10px 12px 14px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 22px;
+  padding: 12px 14px 16px;
   margin-bottom: 0;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
   overflow: visible;
 }
 .panel-main {
-  border-top: 3px solid #2563eb;
+  box-shadow: inset 0 3px 0 #4f46e5, 0 12px 36px rgba(15, 23, 42, 0.06);
 }
 .panel-school {
-  border-top: 3px solid #0d9488;
-  background: linear-gradient(180deg, #fafcfb 0%, #f4faf8 100%);
+  box-shadow: inset 0 3px 0 #0d9488, 0 12px 36px rgba(15, 23, 42, 0.06);
+  background: rgba(240, 253, 250, 0.62);
   border-color: #d1e7dd;
 }
 
@@ -405,9 +407,9 @@ const openInquirySlot = (slot) => {
   min-height: 240px;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(165deg, #f0f9ff 0%, #e0f2fe 40%, #f8fafc 100%);
-  border: 1px solid #bae6fd;
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
   padding: 8px 8px 10px;
   overflow: hidden;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
@@ -558,7 +560,7 @@ const openInquirySlot = (slot) => {
   min-height: 168px;
   width: 100%;
   margin: 0 auto 4px;
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid #cbd5e1;
   background: #fff;

@@ -1,0 +1,167 @@
+/* 外壳材质：大圆角 + 毛玻璃。课页 iframe 不走这里，避免上课时整页发糊、变卡。 */
+
+:root {
+  --ls-canvas: #f2f2f7;
+  --ls-ink: #1d1d1f;
+  --ls-muted: #6e6e73;
+  --ls-accent: #4f46e5;
+  --ls-glass: rgba(255, 255, 255, 0.72);
+  --ls-glass-strong: rgba(255, 255, 255, 0.86);
+  --ls-stroke: rgba(255, 255, 255, 0.66);
+  --ls-hairline: rgba(0, 0, 0, 0.08);
+  --ls-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+  --ls-radius-xl: 22px;
+  --ls-radius-lg: 18px;
+  --ls-radius-md: 14px;
+  --el-border-radius-base: 12px;
+  --el-border-radius-small: 10px;
+  --el-border-radius-round: 999px;
+}
+
+body {
+  color: var(--ls-ink);
+  background:
+    radial-gradient(920px 520px at 0% -8%, rgba(129, 140, 248, 0.28), transparent 62%),
+    radial-gradient(760px 460px at 100% 0%, rgba(251, 191, 210, 0.32), transparent 58%),
+    radial-gradient(860px 540px at 78% 110%, rgba(147, 197, 253, 0.28), transparent 55%),
+    var(--ls-canvas);
+  background-attachment: fixed;
+}
+
+.ls-glass {
+  background: var(--ls-glass-strong);
+  border: 1px solid var(--ls-stroke);
+  box-shadow: var(--ls-shadow);
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .ls-glass {
+    background: var(--ls-glass);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    backdrop-filter: saturate(180%) blur(22px);
+  }
+}
+
+.el-card {
+  border-radius: var(--ls-radius-lg) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06) !important;
+}
+
+.el-dialog,
+.el-message-box,
+.el-dropdown-menu,
+.el-popover.el-popper,
+.el-select__popper.el-popper {
+  border-radius: var(--ls-radius-lg) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14) !important;
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .el-dialog,
+  .el-message-box,
+  .el-dropdown-menu,
+  .el-popover.el-popper,
+  .el-select__popper.el-popper {
+    background: rgba(255, 255, 255, 0.78) !important;
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+  }
+}
+
+.el-dialog__header,
+.el-message-box__header {
+  padding-bottom: 8px;
+}
+
+.el-button {
+  border-radius: 12px !important;
+}
+
+.el-button--primary {
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.22);
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+}
+
+.el-table {
+  --el-table-border-color: rgba(0, 0, 0, 0.06);
+  --el-table-header-bg-color: rgba(255, 255, 255, 0.55);
+  --el-table-tr-bg-color: rgba(255, 255, 255, 0.42);
+  --el-table-row-hover-bg-color: rgba(255, 255, 255, 0.72);
+  border-radius: 16px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.el-tag {
+  border-radius: 999px !important;
+}
+
+.el-message {
+  min-width: min(420px, calc(100vw - 32px));
+  padding: 16px 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
+}
+.el-message__content {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.el-overlay.is-message-box:has(.calm-notice) {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(8px);
+}
+.calm-notice.el-message-box {
+  width: min(520px, calc(100vw - 36px));
+  max-width: calc(100vw - 36px);
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  padding: 8px 8px 4px;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.28);
+}
+.calm-notice .el-message-box__header {
+  padding-top: 18px;
+}
+.calm-notice .el-message-box__title {
+  font-size: 18px;
+  font-weight: 650;
+}
+.calm-notice .el-message-box__message {
+  font-size: 28px;
+  font-weight: 750;
+  color: #1d1d1f;
+  line-height: 1.45;
+  padding: 8px 4px 4px;
+}
+.calm-notice .el-message-box__btns {
+  padding: 8px 16px 18px;
+}
+.calm-notice .el-button {
+  min-width: 168px;
+  height: 48px;
+  font-size: 18px;
+  border-radius: 16px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ls-glass,
+  .el-dialog,
+  .el-message-box,
+  .el-dropdown-menu {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #fff !important;
+  }
+}

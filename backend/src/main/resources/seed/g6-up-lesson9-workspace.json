@@ -32,21 +32,24 @@
       "title": "1~100 里找 73",
       "step": 1,
       "path": "/lessons/g6-up-lesson9/index.html",
-      "unlocked": true
+      "unlocked": true,
+      "collectFinding": true
     },
     {
       "index": 2,
       "title": "范围越来越大",
       "step": 2,
       "path": "/lessons/g6-up-lesson9/index.html",
-      "unlocked": true
+      "unlocked": true,
+      "collectFinding": true
     },
     {
       "index": 3,
       "title": "换不同的目标数",
       "step": 3,
       "path": "/lessons/g6-up-lesson9/index.html",
-      "unlocked": true
+      "unlocked": true,
+      "collectFinding": true
     }
   ],
   "quiz": {

@@ -16,7 +16,7 @@
         <div class="hero-switch">
           <div class="switch-text">
             <b>对学生开放</b>
-            <span>{{ communityOpen ? '学生可在科技空间进入社区' : '学生看不到入口，也无法浏览投稿' }}</span>
+            <span>{{ communityOpen ? '完成本课学习的学生可以进入' : '学生看不到入口，也无法浏览投稿' }}</span>
           </div>
           <el-switch
             v-model="communityOpen"

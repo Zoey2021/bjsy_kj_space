@@ -33,7 +33,8 @@ import { TECH_SPACE, TECH_SPACE_ENTRIES } from '../../constants/techSpace'
 
 const router = useRouter()
 const loading = ref(false)
-const scratchOpen = ref(true)
+const scratchEnter = ref(true)
+const scratchLockTip = ref('请先完成本课的学习后再进入编程作品社区')
 const typingOpen = ref(true)
 
 const visibleEntries = computed(() =>
@@ -41,9 +42,9 @@ const visibleEntries = computed(() =>
     if (item.id === 'scratch-community') {
       return {
         ...item,
-        locked: scratchOpen.value === false,
-        lockedDesc: '老师暂未开放，开放后即可进入浏览与投稿。',
-        lockedTip: '编程作品社区暂未开放，请等待老师开启'
+        locked: scratchEnter.value === false,
+        lockedDesc: scratchLockTip.value,
+        lockedTip: scratchLockTip.value
       }
     }
     if (item.id === 'tech-mystery') {
@@ -73,7 +74,9 @@ onMounted(async () => {
       getScratchSettings().catch(() => ({ data: { enabled: true } })),
       getTypingBattleSettings().catch(() => ({ data: { enabled: true } }))
     ])
-    scratchOpen.value = scratchRes.data?.enabled !== false
+    const scratch = scratchRes.data || {}
+    scratchEnter.value = scratch.canEnter !== false && scratch.enabled !== false
+    if (scratch.blockReason) scratchLockTip.value = scratch.blockReason
     typingOpen.value = typingRes.data?.enabled !== false
   } finally {
     loading.value = false

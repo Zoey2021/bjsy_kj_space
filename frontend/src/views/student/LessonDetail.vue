@@ -115,8 +115,21 @@
           <h2 v-if="showActivityHeadTitle">{{ activityMenuLabel(currentActivity) }}</h2>
           <span v-else class="activity-head-spacer"></span>
           <div class="head-actions">
+            <HelpButton
+              v-if="!playFullscreen"
+              :active="helpOn"
+              :hint="helpOn ? '已选中，再点一次取消' : '遇到困难，慢慢来'"
+              @click="toggleHelp"
+            />
+            <HintButton
+              v-if="!playFullscreen"
+              :active="hintOpen"
+              hint="给我一点小线索"
+              @click="hintOpen = !hintOpen"
+            />
             <div v-if="showTeacherTierSwitch" class="tier-switch" role="group" aria-label="查看支架档位">
               <span>支架</span>
+              <span v-if="lessonContent.draftPreview" class="tier-draft">草稿，学生还看不到</span>
               <button
                 v-for="code in ['A', 'B', 'C']"
                 :key="code"
@@ -127,36 +140,36 @@
                   {{ tierSwitchLabel(code) }}
                 </button>
             </div>
-            <el-button
-              v-if="currentIframeSrc"
-              size="small"
+            <RefreshButton
+              v-if="currentIframeSrc && !playFullscreen"
               @click="refreshActivity(currentActivity.index)"
-            >
-              刷新本栏
-            </el-button>
-            <el-button
-              v-if="currentIframeSrc"
-              type="primary"
-              plain
-              size="small"
+            />
+            <FullscreenButton
+              v-if="currentIframeSrc && !playFullscreen"
+              :label="playFullscreen ? '退出全屏' : '全屏显示'"
+              :hint="playFullscreen ? '恢复窗口大小' : '铺满整个屏幕'"
               @click="togglePlayFullscreen"
-            >
-              {{ playFullscreen ? '退出全屏' : '全屏操作' }}
-            </el-button>
+            />
           </div>
         </header>
         <ActivityScaffoldPanel
-          v-if="currentScaffoldContent && !playFullscreen && !hideInlineScaffold"
+          v-if="hintOpen && currentScaffoldContent && !playFullscreen && !hideInlineScaffold"
           :lesson-id="visitLessonId"
           :activity-index="currentActivity.index"
           :level="scaffoldLevel"
           :content="currentScaffoldContent"
           :preview="isTeacherPreview"
+          @tier="refreshLiveTier"
         />
+        <p v-else-if="hintOpen && currentActivity && !playFullscreen && !currentScaffoldContent" class="assist-empty">
+          这一关暂时没有额外提示，先按页面上的步骤做。
+        </p>
         <div ref="playStageRef" class="play-stage" :class="{ 'is-fs': playFullscreen }">
           <div v-if="playFullscreen" class="play-fs-bar">
             <span>{{ currentActivityTitle }}</span>
             <div class="head-actions">
+              <HelpButton compact :active="helpOn" :show-text="false" @click="toggleHelp" />
+              <HintButton compact :active="hintOpen" :show-text="false" @click="hintOpen = !hintOpen" />
               <div v-if="showTeacherTierSwitch" class="tier-switch" role="group" aria-label="查看支架档位">
                 <span>支架</span>
                 <button
@@ -169,10 +182,19 @@
                   {{ tierSwitchLabel(code) }}
                 </button>
               </div>
-              <el-button size="small" @click="refreshActivity(currentActivity.index)">刷新本栏</el-button>
-              <el-button type="primary" size="small" @click="togglePlayFullscreen">退出全屏</el-button>
+              <RefreshButton compact :show-text="false" @click="refreshActivity(currentActivity.index)" />
+              <FullscreenButton compact :show-text="false" label="退出全屏" hint="恢复窗口大小" @click="togglePlayFullscreen" />
             </div>
           </div>
+          <ActivityScaffoldPanel
+            v-if="playFullscreen && hintOpen && currentScaffoldContent && !hideInlineScaffold"
+            :lesson-id="visitLessonId"
+            :activity-index="currentActivity.index"
+            :level="scaffoldLevel"
+            :content="currentScaffoldContent"
+            :preview="isTeacherPreview"
+            @tier="refreshLiveTier"
+          />
           <div v-if="currentRestorePending" class="restore-bar">
             <span>这一栏有你刚才填写的内容。要恢复吗？只影响这一栏。</span>
             <el-button type="primary" size="small" @click="acceptActivityRestore">恢复刚才的操作</el-button>
@@ -253,6 +275,8 @@
     </main>
 
     <ClassLearningScreen v-model:visible="showClassScreen" :lesson-id="visitLessonId" />
+
+    <TaskCompleteOverlay ref="completeOverlayRef" />
   </div>
 
   <!-- 同步发布：左侧导航 + 右侧内容（旧版五板块） -->
@@ -318,6 +342,8 @@
 import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { hasCarelessAnswers } from '../../utils/carelessFill'
+import { showThinkCarefully } from '../../utils/studentNotice'
 import { getLesson, submitTask, recordVisit, getMyRecords, getMe, getMyPretestG6, getLessonContent } from '../../api'
 import { isUnitQuizLesson, studentUnitQuizPath, teacherUnitQuizPath } from '../../utils/unitQuiz'
 import LessonClassQuiz from '../../components/student/LessonClassQuiz.vue'
@@ -328,6 +354,11 @@ import StudentProfile from '../../components/student/StudentProfile.vue'
 import LessonIntroMindMap from '../../components/student/LessonIntroMindMap.vue'
 import ClassLearningScreen from '../../components/student/ClassLearningScreen.vue'
 import ActivityScaffoldPanel from '../../components/student/ActivityScaffoldPanel.vue'
+import HelpButton from '../../components/student/HelpButton.vue'
+import HintButton from '../../components/student/HintButton.vue'
+import RefreshButton from '../../components/student/RefreshButton.vue'
+import FullscreenButton from '../../components/student/FullscreenButton.vue'
+import TaskCompleteOverlay from '../../components/student/TaskCompleteOverlay.vue'
 import { buildLessonIntroMap } from '../../utils/buildLessonIntroMap'
 import { isExpiredLesson, expiredLessonMeta } from '../../constants/expiredLessons'
 
@@ -389,6 +420,14 @@ const quizMountKey = ref(0)
 const evalMountKey = ref(0)
 const savedQuizPayload = ref(null)
 const savedEvalPayload = ref(null)
+const completeOverlayRef = ref(null)
+const helpNeeded = ref({})
+const hintOpen = ref(false)
+const helpOn = computed(() => {
+  const act = currentActivity.value
+  if (!act) return false
+  return !!helpNeeded.value[String(act.index)]
+})
 let draftTimer = null
 let startTime = Date.now()
 let visitTimer = null
@@ -482,7 +521,8 @@ const scaffoldLevel = computed(() => {
 })
 
 const currentScaffoldContent = computed(() => {
-  if (!lessonContent.value?.published || !currentActivity.value) return null
+  const ready = lessonContent.value?.published || lessonContent.value?.teacherPreview
+  if (!ready || !currentActivity.value) return null
   const idx = currentActivity.value.index
   const tierMap = lessonContent.value.tierActivities
   const tierList = tierMap && tierMap[scaffoldLevel.value]
@@ -495,6 +535,38 @@ const currentScaffoldContent = computed(() => {
   if (!hasText && !hints.length && !traces.length) return null
   return item
 })
+
+const openedScaffold = reactive({})
+watch(activePanel, (panel) => {
+  if (!String(panel).startsWith('act-')) return
+  const idx = String(panel).replace('act-', '')
+  if (!openedScaffold[idx]) openedScaffold[idx] = scaffoldLevel.value
+})
+
+const applyLiveTier = (tier) => {
+  const lv = String(tier || '').toUpperCase()
+  if (lv !== 'A' && lv !== 'B' && lv !== 'C') return
+  lessonContent.value = { ...lessonContent.value, tier: lv }
+}
+
+const refreshLiveTier = async () => {
+  if (isTeacherPreview.value) return
+  try {
+    const res = await getLessonContent(visitLessonId)
+    const data = res?.data || {}
+    const lv = String(data.tier || '').toUpperCase()
+    const current = String(lessonContent.value?.tier || '').toUpperCase()
+    if (lv !== 'A' && lv !== 'B' && lv !== 'C') return
+    if (lv === current) return
+    lessonContent.value = {
+      ...lessonContent.value,
+      tier: lv,
+      activities: Array.isArray(data.activities) ? data.activities : lessonContent.value.activities
+    }
+  } catch {
+    /* 档位稍后再对齐，不影响交作业 */
+  }
+}
 
 const appendActivityParams = (path, act) => {
   if (!path) return ''
@@ -516,7 +588,13 @@ const appendActivityParams = (path, act) => {
       : path.includes('/lessons/g6-up-lesson8/')
         ? '&v=20261204a'
       : path.includes('/lessons/g6-up-lesson9/')
-        ? '&v=20261207a'
+        ? '&v=20261215b'
+      : path.includes('/lessons/g6-up-lesson10/')
+        ? '&v=20261213h'
+      : path.includes('/lessons/g6-up-lesson11/')
+        ? '&v=20261219b'
+      : path.includes('/lessons/g4-up-lesson10/')
+        ? '&v=20261211c'
       : path.includes('/lessons/g4-up-lesson7/')
         ? '&v=20261105a'
       : path.includes('/lessons/g4-up-lesson8/')
@@ -528,7 +606,9 @@ const appendActivityParams = (path, act) => {
         : path.includes('/lessons/g4-up-lesson3/')
           ? '&v=20261009a'
           : (path.includes('/lessons/g4-up-lesson2/') ? '&v=20260920b' : '')
-  return `${path}${sep}step=${step}&activityIndex=${act.index}&embedded=1&scaffold=${scaffoldLevel.value}${preview}${cache}`
+  const locked = openedScaffold[String(act.index)]
+  const level = locked || scaffoldLevel.value
+  return `${path}${sep}step=${step}&activityIndex=${act.index}&embedded=1&scaffold=${level}${preview}${cache}`
 }
 
 const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement
@@ -555,6 +635,7 @@ const onFsChange = () => {
 }
 
 watch(activePanel, () => {
+  hintOpen.value = false
   if (!playFullscreen.value) return
   playFullscreen.value = false
   exitNativeFs().catch(() => {})
@@ -571,9 +652,10 @@ const hideInlineScaffold = computed(() =>
   && Number(currentActivity.value?.index) === 2
 )
 
-const showActivityHeadTitle = computed(() =>
-  !String(currentActivity.value?.path || '').includes('/lessons/g6-up-lesson1/')
-)
+const showActivityHeadTitle = computed(() => {
+  const p = String(currentActivity.value?.path || '')
+  return !p.includes('/lessons/g6-up-lesson1/') && !p.includes('/lessons/g4-up-lesson10/')
+})
 
 const iframeActivities = computed(() =>
   (workspacePlan.value?.activities || []).filter((act) => act?.path)
@@ -771,9 +853,35 @@ const syncRestorePrompts = () => {
   })
 }
 
+const scaffoldPayloadFor = (index) => {
+  const ready = lessonContent.value?.published || lessonContent.value?.teacherPreview
+  if (!ready) return null
+  const tierMap = lessonContent.value.tierActivities
+  const tierList = tierMap && tierMap[scaffoldLevel.value]
+  const list = Array.isArray(tierList) ? tierList : (lessonContent.value.activities || [])
+  return list.find((a) => Number(a.activityIndex) === Number(index)) || null
+}
+
+const pushScaffoldToFrame = (index) => {
+  const frame = frameRefs[index]
+  if (!frame?.contentWindow) return
+  frame.contentWindow.postMessage({
+    type: 'LEARN_SPACE_SCAFFOLD',
+    activityIndex: index,
+    level: scaffoldLevel.value,
+    preview: isTeacherPreview.value,
+    content: scaffoldPayloadFor(index)
+  }, '*')
+}
+
+watch([scaffoldLevel, lessonContent], () => {
+  iframeActivities.value.forEach((act) => pushScaffoldToFrame(act.index))
+})
+
 const onActivityFrameLoad = (act) => {
   const index = act?.index
   if (!index) return
+  pushScaffoldToFrame(index)
   if (isTeacherPreview.value) return
   if (activityHasRestore(index) && !sessionChoice[index]) {
     sessionChoice[index] = 'pending'
@@ -1007,7 +1115,6 @@ const guideAfterActivity = async (activityIndex, options = {}) => {
   const acts = workspacePlan.value?.activities || []
   const next = acts.find((a) => Number(a.index) === idx + 1)
   if (next) {
-    ElMessage.success(`${inquiryActivityLabel(idx)}完成，已为你打开${inquiryActivityLabel(next.index)}`)
     activePanel.value = 'act-' + next.index
     return
   }
@@ -1117,8 +1224,12 @@ const applySubmissionState = (contentJson) => {
   if (!contentJson) return
   try {
     const data = JSON.parse(contentJson)
-    if (data.activityDrafts && typeof data.activityDrafts === 'object') {
-      activityDrafts.value = { ...data.activityDrafts }
+    if (data.helpNeeded && typeof data.helpNeeded === 'object') {
+      const next = {}
+      Object.keys(data.helpNeeded).forEach((key) => {
+        if (data.helpNeeded[key]) next[String(key)] = true
+      })
+      helpNeeded.value = next
     }
     if (data.handedIn) handedIn.value = true
     if (data.type === 'quiz' || data.quizScore != null || data.quizSubmitted) {
@@ -1206,6 +1317,23 @@ const toggleSignIn = () => {
   ElMessage.success('签到成功，+2 积分')
 }
 
+const toggleHelp = () => {
+  const act = currentActivity.value
+  if (!act) return
+  const key = String(act.index)
+  const next = { ...helpNeeded.value }
+  if (next[key]) delete next[key]
+  else next[key] = true
+  helpNeeded.value = next
+  if (isTeacherPreview.value) return
+  submitExternal({
+    type: 'progress',
+    progressSave: true,
+    helpNeeded: { ...next },
+    quiet: true
+  })
+}
+
 const goBack = () => {
   if (isTeacherPreview.value) {
     const gradeId = route.query.gradeId
@@ -1232,8 +1360,11 @@ const previewCompleteActivity = (payload) => {
   }
   if (payload.stepCompleted && payload.activityIndex) {
     const score = payload.flowchartScore ?? payload.userScore
-    const scoreTxt = score != null ? `，得分 ${score}` : ''
-    ElMessage.success(`${inquiryActivityLabel(payload.activityIndex)}完成（教师预览，未提交${scoreTxt}）`)
+    if (!payload.flowchartRevision) {
+      completeOverlayRef.value?.open({
+        subtitle: `${inquiryActivityLabel(payload.activityIndex)}已完成${score != null ? `，本次 ${score} 分` : ''}`
+      })
+    }
     guideAfterActivity(payload.activityIndex, { deferNext: payload.deferNext })
     return
   }
@@ -1287,9 +1418,12 @@ const submitExternal = (payload) => {
     if (early.flowchartRevision) {
       ElMessage.success(`${label}已保存修改${score != null ? `（${score}分）` : ''}`)
     } else {
-      ElMessage.success(`${label}完成${score != null ? `，本次 ${score} 分` : ''}`)
+      // 弹「恭喜你！完成任务！」成功动画（纯 UI，无跳转/帮助/提示逻辑）
+      completeOverlayRef.value?.open({
+        subtitle: `${label}已完成${score != null ? `，本次 ${score} 分` : ''}`
+      })
+      uiAdvanced = advanceUiAfterComplete(early)
     }
-    uiAdvanced = advanceUiAfterComplete(early)
   } else if (early.type === 'quiz') {
     quizSubmitted.value = true
     savedQuizPayload.value = {
@@ -1312,11 +1446,26 @@ const submitExternal = (payload) => {
   const job = async () => {
     submitting.value = task.id
     try {
+      const quiet = !!payload.quiet
       const existing = parseExistingSubmission()
       delete existing.draftSave
       delete existing.progressSave
+      delete existing.quiet
       if (existing.type === 'progress') delete existing.type
       const merged = { ...existing, ...payload }
+      const prevFindings = existing.findings && typeof existing.findings === 'object' ? existing.findings : {}
+      const nextFindings = payload.findings && typeof payload.findings === 'object' ? payload.findings : {}
+      const findText = payload.answers && typeof payload.answers.find === 'string'
+        ? payload.answers.find
+        : ''
+      if (Object.keys(nextFindings).length || (findText && payload.activityIndex)) {
+        merged.findings = {
+          ...prevFindings,
+          ...nextFindings,
+          ...(findText && payload.activityIndex ? { [String(payload.activityIndex)]: findText } : {})
+        }
+      }
+      delete merged.quiet
       delete merged.draftSave
       const keepProgress = merged.type === 'progress' || merged.type === 'handin' || merged.progressSave
       const inquiryFirst = !keepProgress && !!(merged.stepCompleted && merged.activityIndex
@@ -1374,6 +1523,9 @@ const submitExternal = (payload) => {
         })
         const body = res?.data || {}
         if (body.pointsAwarded != null) awarded = Number(body.pointsAwarded) || 0
+        if (payload.stepCompleted || payload.helpNeeded || payload.type === 'progress') {
+          refreshLiveTier()
+        }
         if (body.earnedPoints != null || body.redeemablePoints != null) {
           showPointTotals(body.earnedPoints, body.redeemablePoints, awarded > 0 && !optimistic)
         } else if (optimistic && awarded > 0) {
@@ -1393,7 +1545,7 @@ const submitExternal = (payload) => {
       taskSubmitted.value = true
       const plus = awarded > 0 ? `，+${awarded} 积分` : ''
       if (merged.type === 'progress') {
-        ElMessage.success('进度已保存，下次登录仍会保留已完成的环节')
+        if (!quiet) ElMessage.success('进度已保存，下次登录仍会保留已完成的环节')
       } else if (merged.type === 'handin') {
         ElMessage.success('已确认上交')
       } else if (merged.type === 'quiz') {
@@ -1449,12 +1601,34 @@ const saveProgress = async () => {
   }
 }
 
+const textsInFrame = (index) => {
+  const frame = frameRefs[index]
+  let doc = null
+  try { doc = frame?.contentDocument } catch { return [] }
+  if (!doc) return []
+  return [...doc.querySelectorAll('textarea, input')].filter((el) => {
+    const kind = String(el.type || 'text').toLowerCase()
+    return !['hidden', 'password', 'radio', 'checkbox', 'button', 'submit', 'file', 'range', 'color'].includes(kind)
+  }).map((el) => el.value)
+}
+
+const blockIfCareless = async (index) => {
+  if (isTeacherPreview.value) return false
+  if (!hasCarelessAnswers(textsInFrame(index))) return false
+  await showThinkCarefully()
+  return true
+}
+
 const confirmHandIn = async () => {
   if (!canHandIn.value) return
   if (isTeacherPreview.value) {
     handedIn.value = true
     ElMessage.success('教师预览：已确认上交（未写入学生数据）')
     return
+  }
+  const indexes = (workspacePlan.value?.activities || []).map((act) => act.index)
+  for (const index of indexes) {
+    if (await blockIfCareless(index)) return
   }
   handingIn.value = true
   try {
@@ -1466,7 +1640,7 @@ const confirmHandIn = async () => {
   }
 }
 
-const onLearnMessage = (event) => {
+const onLearnMessage = async (event) => {
   if (!event?.data) return
   if (event.data.type === 'LEARN_SPACE_REQUEST_RESTORE') {
     if (sessionChoice[2] === 'restore') restoreFlowchartToFrame(frameRefs[2])
@@ -1474,6 +1648,10 @@ const onLearnMessage = (event) => {
   }
   if (event.data.type !== MSG_TYPE) return
   const payload = { ...(event.data.payload || {}) }
+  if (payload.type === 'careless') {
+    await showThinkCarefully()
+    return
+  }
   if (!payload.activityIndex && activePanel.value.startsWith('act-')) {
     payload.activityIndex = parseInt(activePanel.value.replace('act-', ''), 10)
   }
@@ -1481,6 +1659,8 @@ const onLearnMessage = (event) => {
     previewCompleteActivity(payload)
     return
   }
+  const finishing = payload.stepCompleted || payload.type === 'quiz' || payload.type === 'evaluation' || payload.type === 'handin'
+  if (finishing && payload.type !== 'progress' && await blockIfCareless(payload.activityIndex)) return
   submitExternal(payload)
 }
 
@@ -1847,6 +2027,14 @@ onUnmounted(() => {
   max-height: 28%;
   overflow: auto;
 }
+.assist-empty {
+  margin: 0 14px 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 14px;
+}
 .activity-panel-head {
   flex-shrink: 0;
   display: flex;
@@ -1859,12 +2047,22 @@ onUnmounted(() => {
 }
 .activity-panel-head h2 {
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 15px;
   font-weight: 700;
   color: #1e3a8a;
 }
 .activity-head-spacer { flex: 1; }
-.head-actions { display: flex; align-items: center; gap: 8px; }
+.head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: 8px;
+}
 .tier-switch {
   display: inline-flex;
   align-items: center;

@@ -105,12 +105,14 @@ const tagType = (s) => ({ NOT_STARTED: 'info', IN_PROGRESS: 'warning', COMPLETED
   font-size: 14px;
 }
 .unit-block {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 22px;
   padding: 18px 20px 22px;
   margin-bottom: 20px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
 }
 .unit-head {
   display: flex;
@@ -123,8 +125,8 @@ const tagType = (s) => ({ NOT_STARTED: 'info', IN_PROGRESS: 'warning', COMPLETED
 .unit-index {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: #2563eb;
+  border-radius: 10px;
+  background: #4f46e5;
   color: #fff;
   font-size: 13px;
   font-weight: 700;
@@ -148,16 +150,16 @@ const tagType = (s) => ({ NOT_STARTED: 'info', IN_PROGRESS: 'warning', COMPLETED
   gap: 14px;
 }
 .lesson-card {
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 18px;
   padding: 14px;
   cursor: pointer;
-  background: #fafbfc;
-  transition: transform 0.15s, box-shadow 0.15s;
+  background: rgba(255, 255, 255, 0.78);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 .lesson-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
 }
 .lesson-title {
   font-weight: 600;

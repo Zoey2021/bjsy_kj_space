@@ -56,7 +56,13 @@
           <span v-else>—</span>
         </template>
       </el-table-column>
-      <el-table-column label="课堂档位" width="200">
+      <el-table-column label="学期初" width="80">
+        <template #default="{ row }">
+          <span v-if="row.startTier">{{ row.startTier }}</span>
+          <span v-else>—</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="课堂档位" min-width="280">
         <template #default="{ row }">
           <el-select
             :model-value="row.tierOverride || 'FOLLOW'"
@@ -64,7 +70,7 @@
             style="width: 128px"
             @change="(v) => changeTier(row, v)"
           >
-            <el-option label="跟随前测" value="FOLLOW" />
+            <el-option label="跟随学习" value="FOLLOW" />
             <el-option label="指定 A" value="A" />
             <el-option label="指定 B" value="B" />
             <el-option label="指定 C" value="C" />
@@ -72,6 +78,7 @@
           <el-tag v-if="row.effectiveTier" size="small" class="eff-tag" :type="tierTagType(row.effectiveTier)">
             当前 {{ row.effectiveTier }}
           </el-tag>
+          <el-button link type="primary" @click="openTierHistory(row)">变化</el-button>
         </template>
       </el-table-column>
       <el-table-column label="提交时间" min-width="160">
@@ -108,6 +115,22 @@
         <div v-for="(ans, i) in detail.att || []" :key="'a'+i" class="ans">{{ i + 1 }}. {{ ans || '（空）' }}</div>
       </div>
     </el-dialog>
+
+    <el-dialog v-model="historyVisible" :title="historyTitle" width="640px" append-to-body>
+      <p v-if="!historyRows.length" class="empty-hint">还没有随学习调整的记录。学生开始上课后，这里会记下每次升降。</p>
+      <el-table v-else :data="historyRows" size="small" max-height="420">
+        <el-table-column label="时间" width="170">
+          <template #default="{ row }">{{ formatTime(row.at) }}</template>
+        </el-table-column>
+        <el-table-column label="档位" width="90">
+          <template #default="{ row }">
+            <span v-if="row.fromTier && row.fromTier !== row.toTier">{{ row.fromTier }} → {{ row.toTier }}</span>
+            <span v-else>{{ row.toTier }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="reason" label="原因" min-width="240" />
+      </el-table>
+    </el-dialog>
   </div>
 </template>
 
@@ -115,7 +138,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getClasses, teacherGetPretestG6, teacherClearPretestG6, teacherGetTiers, teacherOverrideTier } from '../../api'
+import { getClasses, teacherGetPretestG6, teacherClearPretestG6, teacherGetTiers, teacherGetTierEvents, teacherOverrideTier } from '../../api'
 import { filterClassesByCohort } from '../../utils/classCohort'
 
 const FILL_HINT = ['顺序/步骤', '流程', '有限/有穷、确定、输出', '顺序', '分支/选择', '循环', 'COUNT/计数', '分解', '抽象', 'AVERAGE/平均']
@@ -130,6 +153,9 @@ const classTierCount = ref({ A: 0, B: 0, C: 0 })
 const detailVisible = ref(false)
 const detail = ref(null)
 const detailTitle = ref('')
+const historyVisible = ref(false)
+const historyTitle = ref('档位变化')
+const historyRows = ref([])
 
 const rows = computed(() => overview.value?.students || [])
 const submittedCount = computed(() => Number(overview.value?.submittedCount || 0))
@@ -199,11 +225,8 @@ const mergeTiers = (pretest, tiers) => {
   for (const row of students) {
     const t = byId[row.studentId]
     row.tierOverride = t?.tierOverride || null
-    if (row.tierOverride) {
-      row.effectiveTier = t.effectiveTier
-    } else {
-      row.effectiveTier = classifyLevel(row) || t?.effectiveTier || 'B'
-    }
+    row.startTier = t?.startTier || classifyLevel(row) || ''
+    row.effectiveTier = t?.effectiveTier || classifyLevel(row) || 'B'
     const lv = row.effectiveTier
     if (counts[lv] != null) counts[lv] += 1
   }
@@ -231,7 +254,7 @@ const changeTier = async (row, value) => {
   const next = value === 'FOLLOW' ? null : value
   try {
     await ElMessageBox.confirm(
-      '调整后学生将收到不同难度的任务，确定？',
+      '指定后，这个学生先固定在这一档，上课不再自动升降。选「跟随学习」会按学期初和上课情况自己调。确定？',
       '调整课堂档位',
       { type: 'warning', confirmButtonText: '确定', cancelButtonText: '取消' }
     )
@@ -244,6 +267,18 @@ const changeTier = async (row, value) => {
   })
   ElMessage.success('档位已更新')
   await loadData()
+}
+
+const openTierHistory = async (row) => {
+  historyTitle.value = `${row.realName || '学生'}的档位变化`
+  historyRows.value = []
+  historyVisible.value = true
+  try {
+    const res = await teacherGetTierEvents(row.studentId)
+    historyRows.value = res.data || []
+  } catch {
+    historyRows.value = []
+  }
 }
 
 const openPaper = () => {

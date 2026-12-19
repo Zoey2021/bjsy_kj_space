@@ -8,17 +8,16 @@
   --ls-primary: #4f46e5;
   --ls-primary-deep: #3730a3;
   --ls-accent: #6366f1;
-  --ls-surface: #eef1f8;
-  --ls-card-bg: #ffffff;
-  --ls-card-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
-  --ls-card-shadow-hover: 0 14px 40px rgba(79, 70, 229, 0.14);
-  --ls-radius-lg: 16px;
-  --ls-radius-md: 12px;
+  --ls-surface: #f2f2f7;
+  --ls-card-bg: rgba(255, 255, 255, 0.82);
+  --ls-card-shadow: 0 12px 40px rgba(15, 23, 42, 0.08);
+  --ls-card-shadow-hover: 0 16px 44px rgba(79, 70, 229, 0.14);
+  --ls-radius-lg: 18px;
+  --ls-radius-md: 14px;
 }
 body {
-  font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  background: var(--ls-surface);
-  color: #1e293b;
+  font-family: "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", system-ui, sans-serif;
+  color: #1d1d1f;
   -webkit-font-smoothing: antialiased;
 }
 </style>

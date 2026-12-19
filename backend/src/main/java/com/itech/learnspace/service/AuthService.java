@@ -9,6 +9,7 @@ import com.itech.learnspace.security.LoginThrottleService;
 import com.itech.learnspace.security.LoginUser;
 import com.itech.learnspace.security.PasswordPolicy;
 import com.itech.learnspace.util.JwtUtil;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -38,6 +39,8 @@ public class AuthService {
     private final AccountAccessService accountAccessService;
     private final PasswordPolicy passwordPolicy;
     private final LoginThrottleService loginThrottleService;
+    private final SseService sseService;
+    private final DashboardService dashboardService;
 
     public AuthService(SysUserRepository userRepository,
                        SysClassRepository classRepository,
@@ -46,7 +49,9 @@ public class AuthService {
                        SchoolManageService schoolManageService,
                        AccountAccessService accountAccessService,
                        PasswordPolicy passwordPolicy,
-                       LoginThrottleService loginThrottleService) {
+                       LoginThrottleService loginThrottleService,
+                       SseService sseService,
+                       @Lazy DashboardService dashboardService) {
         this.userRepository = userRepository;
         this.classRepository = classRepository;
         this.passwordEncoder = passwordEncoder;
@@ -55,6 +60,8 @@ public class AuthService {
         this.accountAccessService = accountAccessService;
         this.passwordPolicy = passwordPolicy;
         this.loginThrottleService = loginThrottleService;
+        this.sseService = sseService;
+        this.dashboardService = dashboardService;
     }
 
     /**
@@ -80,6 +87,7 @@ public class AuthService {
         }
 
         loginThrottleService.onSuccess(username);
+        markStudentLogin(user);
         Map<String, Object> result = buildLoginResult(user);
         if (needsPasswordChange(user)) {
             result.put("mustChangePassword", true);
@@ -309,7 +317,25 @@ public class AuthService {
             user.setClassId(cls.getId());
             userRepository.save(user);
         }
+        markStudentLogin(user);
         return buildLoginResult(user);
+    }
+
+    /** 学生登录成功后记下时间，并让教师座位图马上刷新。 */
+    private void markStudentLogin(SysUser user) {
+        if (user == null || !"STUDENT".equals(user.getRole())) {
+            return;
+        }
+        user.setClassLoginAt(LocalDateTime.now());
+        userRepository.save(user);
+        if (user.getClassId() == null) {
+            return;
+        }
+        dashboardService.invalidateClass(user.getClassId());
+        Map<String, Object> ping = new HashMap<String, Object>();
+        ping.put("refresh", Boolean.TRUE);
+        ping.put("classId", user.getClassId());
+        sseService.broadcast(user.getClassId(), ping);
     }
 
     /** 获取当前登录用户（从 Security 上下文中取） */

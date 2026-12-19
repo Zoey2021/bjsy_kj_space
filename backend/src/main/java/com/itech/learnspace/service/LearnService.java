@@ -9,6 +9,7 @@ import com.itech.learnspace.dto.VisitRequest;
 import com.itech.learnspace.entity.*;
 import com.itech.learnspace.exception.BusinessException;
 import com.itech.learnspace.repository.*;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -33,6 +34,8 @@ public class LearnService {
     private final SysConfigRepository configRepository;
     private final LearnSubmissionLogRepository submissionLogRepository;
     private final SseService sseService;
+    private final DashboardService dashboardService;
+    private final StudentTierService studentTierService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public LearnService(LearnSubmissionRepository submissionRepository,
@@ -44,7 +47,9 @@ public class LearnService {
                         SysUserRepository userRepository,
                         SysConfigRepository configRepository,
                         LearnSubmissionLogRepository submissionLogRepository,
-                        SseService sseService) {
+                        SseService sseService,
+                        @Lazy DashboardService dashboardService,
+                        @Lazy StudentTierService studentTierService) {
         this.submissionRepository = submissionRepository;
         this.progressRepository = progressRepository;
         this.visitLogRepository = visitLogRepository;
@@ -55,6 +60,8 @@ public class LearnService {
         this.configRepository = configRepository;
         this.submissionLogRepository = submissionLogRepository;
         this.sseService = sseService;
+        this.dashboardService = dashboardService;
+        this.studentTierService = studentTierService;
     }
 
     /**
@@ -105,6 +112,10 @@ public class LearnService {
                 submission.setStatus("SUBMITTED");
             }
             submissionRepository.save(submission);
+            observeTier(studentId, task, contentToStore);
+            if (progressSave) {
+                notifyClassRefresh(studentId, task.getLessonId());
+            }
             return submission;
         }
 
@@ -113,6 +124,7 @@ public class LearnService {
         submission.setScore(resolveSubmissionScore(task, contentToStore));
         submission.setStatus("SUBMITTED");
         submissionRepository.save(submission);
+        observeTier(studentId, task, contentToStore);
 
         appendSubmissionLog(studentId, task, contentToStore, submission.getScore(),
                 req.getStudySeconds() != null ? req.getStudySeconds() : 0);
@@ -139,6 +151,7 @@ public class LearnService {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
+                    dashboardService.invalidateClass(classId);
                     Map<String, Object> ping = new HashMap<String, Object>();
                     ping.put("refresh", Boolean.TRUE);
                     ping.put("classId", classId);
@@ -149,6 +162,38 @@ public class LearnService {
         }
 
         return submission;
+    }
+
+    /** 提交或点帮助之后，按这一课的情况升降档。失败不影响学生交作业。 */
+    private void observeTier(Long studentId, CourseTask task, String contentJson) {
+        if (studentId == null || task == null) {
+            return;
+        }
+        SysUser student = userRepository.findById(studentId).orElse(null);
+        if (student == null) {
+            return;
+        }
+        studentTierService.observeSubmission(student, task.getLessonId(), contentJson);
+    }
+
+    /** 进度保存（例如点了需要帮助）后，让教师座位图刷新。 */
+    private void notifyClassRefresh(Long studentId, Long lessonId) {
+        SysUser student = userRepository.findById(studentId).orElse(null);
+        if (student == null || student.getClassId() == null) {
+            return;
+        }
+        Long classId = student.getClassId();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                dashboardService.invalidateClass(classId);
+                Map<String, Object> ping = new HashMap<String, Object>();
+                ping.put("refresh", Boolean.TRUE);
+                ping.put("classId", classId);
+                ping.put("lessonId", lessonId);
+                sseService.broadcast(classId, ping);
+            }
+        });
     }
 
     /** 记录学生访问课时 */
@@ -245,6 +290,8 @@ public class LearnService {
             copyIfAbsent(base, oldObj, "dimensionScores");
             copyIfAbsent(base, oldObj, "evaluationAnswers");
             copyIfAbsent(base, oldObj, "activityDrafts");
+            copyIfAbsent(base, oldObj, "helpNeeded");
+            mergeJsonObject(base, oldObj, "findings");
             if (!base.path("quizSubmitted").asBoolean(false) && quizKept(oldObj)) {
                 base.put("quizSubmitted", true);
             }
@@ -281,6 +328,24 @@ public class LearnService {
                 base.set(field, oldObj.get(field));
             }
         }
+    }
+
+    /** 后一次保存只带本活动的「我的发现」时，不能把前面几关已经收上来的话盖掉。 */
+    private void mergeJsonObject(ObjectNode base, ObjectNode oldObj, String field) {
+        JsonNode oldVal = oldObj.get(field);
+        if (!(oldVal instanceof ObjectNode)) {
+            return;
+        }
+        ObjectNode merged = ((ObjectNode) oldVal).deepCopy();
+        JsonNode newVal = base.get(field);
+        if (newVal instanceof ObjectNode) {
+            java.util.Iterator<java.util.Map.Entry<String, JsonNode>> fields = newVal.fields();
+            while (fields.hasNext()) {
+                java.util.Map.Entry<String, JsonNode> entry = fields.next();
+                merged.set(entry.getKey(), entry.getValue());
+            }
+        }
+        base.set(field, merged);
     }
 
     private boolean quizKept(ObjectNode node) {

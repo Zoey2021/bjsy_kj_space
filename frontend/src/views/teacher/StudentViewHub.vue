@@ -14,17 +14,30 @@
           <b>Python 实验室</b>
           <span class="entry-desc">上面写程序，下面看结果，用单步看每一行怎么运行。</span>
         </button>
-        <button type="button" class="entry-card" @click="router.push('/teacher/tech-world/scratch')">
-          <span class="entry-icon">🧩</span>
-          <b>编程作品社区</b>
-          <span class="entry-desc">控制对学生开放、上传作品供试玩点赞，并审核学生投稿。</span>
-        </button>
+        <div class="entry-card switch-card">
+          <button type="button" class="entry-open" @click="router.push('/teacher/tech-world/scratch')">
+            <span class="entry-icon">🧩</span>
+            <b>编程作品社区</b>
+            <span class="entry-desc">开关打开后，完成本课学习的学生才能进入。点进来可上传作品、审核投稿。</span>
+          </button>
+          <div class="entry-switch">
+            <span>{{ scratchOpen ? '学生端开放中' : '学生端已关闭' }}</span>
+            <el-switch
+              v-model="scratchOpen"
+              inline-prompt
+              active-text="开"
+              inactive-text="关"
+              :loading="savingScratch"
+              @change="onScratchSwitch"
+            />
+          </div>
+        </div>
         <button type="button" class="entry-card" @click="router.push('/teacher/tech-world/mall')">
           <span class="entry-icon">🎁</span>
           <b>积分商城</b>
           <span class="entry-desc">星星、等级和奖品，按演示积分预览兑换流程。</span>
         </button>
-        <div class="entry-card typing-card">
+        <div class="entry-card switch-card">
           <button type="button" class="entry-open" @click="router.push('/teacher/tech-world/mystery')">
             <span class="entry-icon">⌨️</span>
             <b>文字大作战</b>
@@ -57,11 +70,31 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { getTypingBattleSettings, saveTeacherTypingBattleSettings } from '../../api'
+import {
+  getScratchSettings,
+  getTypingBattleSettings,
+  saveTeacherScratchSettings,
+  saveTeacherTypingBattleSettings
+} from '../../api'
 
 const router = useRouter()
 const typingOpen = ref(true)
 const savingTyping = ref(false)
+const scratchOpen = ref(true)
+const savingScratch = ref(false)
+
+const onScratchSwitch = async (val) => {
+  savingScratch.value = true
+  try {
+    const res = await saveTeacherScratchSettings({ enabled: !!val })
+    scratchOpen.value = res.data?.enabled !== false
+    ElMessage.success(val ? '已打开。完成本课学习的学生可以进入' : '已关闭，学生暂时无法进入')
+  } catch {
+    scratchOpen.value = !val
+  } finally {
+    savingScratch.value = false
+  }
+}
 
 const onTypingSwitch = async (val) => {
   savingTyping.value = true
@@ -78,10 +111,15 @@ const onTypingSwitch = async (val) => {
 
 onMounted(async () => {
   try {
-    const res = await getTypingBattleSettings()
-    typingOpen.value = res.data?.enabled !== false
+    const [typingRes, scratchRes] = await Promise.all([
+      getTypingBattleSettings(),
+      getScratchSettings()
+    ])
+    typingOpen.value = typingRes.data?.enabled !== false
+    scratchOpen.value = scratchRes.data?.enabled !== false
   } catch {
     typingOpen.value = true
+    scratchOpen.value = true
   }
 })
 </script>
@@ -152,13 +190,13 @@ onMounted(async () => {
   font-size: 13px;
   line-height: 1.6;
 }
-.typing-card {
+.switch-card {
   display: flex;
   flex-direction: column;
   padding: 0;
   cursor: default;
 }
-.typing-card:hover { transform: none; }
+.switch-card:hover { transform: none; }
 .entry-open {
   text-align: left;
   border: 0;

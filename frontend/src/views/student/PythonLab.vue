@@ -1,5 +1,5 @@
 <template>
-  <iframe class="lab" src="/python-lab/index.html?v=20261203c" title="Python 实验室"></iframe>
+  <iframe class="lab" src="/python-lab/index.html?v=20261219a" title="Python 实验室"></iframe>
 </template>
 
 <style scoped>

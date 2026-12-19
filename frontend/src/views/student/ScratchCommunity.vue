@@ -5,7 +5,7 @@
         <button type="button" class="back" @click="router.push('/student/tech-space')">← 科技空间</button>
         <h1>编程作品社区</h1>
         <p v-if="!closed">看看老师推荐和同学作品，点进去就能玩，给喜欢的作品点赞！</p>
-        <p v-else>老师暂未开放编程作品社区，开放后即可浏览、试玩与投稿。</p>
+        <p v-else>{{ closedReason }}</p>
       </div>
       <div v-if="!closed" class="head-actions">
         <div class="sort">
@@ -17,8 +17,8 @@
     </header>
 
     <div v-if="closed && !loading" class="closed">
-      <b>暂未开放</b>
-      <p>请等待老师在「科技世界 → 编程作品社区」中开启后再来。</p>
+      <b>暂时进不去</b>
+      <p>{{ closedReason }}</p>
       <el-button type="primary" @click="router.push('/student/tech-space')">返回科技空间</el-button>
     </div>
 
@@ -45,22 +45,12 @@
         role="listitem"
         @click="open(item.id)"
       >
-        <div class="cover-wrap">
-          <div class="cover-fallback">Scratch</div>
-          <img
-            v-if="item.coverUrl"
-            class="cover"
-            :src="item.coverUrl"
-            :alt="item.title"
-            loading="lazy"
-            @error="onCoverError"
-          />
+        <div class="poster">
+          <span v-if="item.featured" class="poster-feat">老师推荐</span>
+          <p class="poster-title">{{ posterTitle(item.title) }}</p>
+          <p class="poster-author">{{ posterAuthor(item) }}</p>
         </div>
         <div class="body">
-          <h2>
-            {{ item.title }}
-            <span v-if="item.featured" class="feat">老师推荐</span>
-          </h2>
           <div class="stats">
             <span title="浏览">浏览 {{ formatCount(item.viewCount) }}</span>
             <button
@@ -73,11 +63,6 @@
             >
               {{ item.liked ? '已赞' : '点赞' }} {{ formatCount(item.likeCount) }}
             </button>
-          </div>
-          <div class="author">
-            <span class="avatar">{{ (item.authorName || '?').slice(0, 1) }}</span>
-            <span class="name">{{ item.authorName || '同学' }}</span>
-            <span v-if="item.className" class="klass">{{ item.className }}</span>
           </div>
         </div>
       </button>
@@ -120,6 +105,7 @@ const loading = ref(false)
 const publishing = ref(false)
 const showPublish = ref(false)
 const closed = ref(false)
+const closedReason = ref('请先完成本课的学习后再进入编程作品社区')
 const likingId = ref(null)
 const sort = ref('hot')
 const list = ref([])
@@ -132,15 +118,25 @@ const formatCount = (n) => {
   return String(v)
 }
 
-const onCoverError = (e) => {
-  e.target.style.display = 'none'
+const posterTitle = (title) => {
+  const text = String(title || '未命名作品').trim()
+  if (text.startsWith('《') && text.endsWith('》')) return text
+  return `《${text}》`
+}
+
+const posterAuthor = (item) => {
+  const klass = String(item?.className || '').trim()
+  const name = String(item?.authorName || '同学').trim()
+  return `${klass}${name}`
 }
 
 const load = async () => {
   loading.value = true
   try {
-    const settings = await getScratchSettings().catch(() => ({ data: { enabled: true } }))
-    closed.value = settings.data?.enabled === false
+    const settings = await getScratchSettings().catch(() => ({ data: { enabled: true, canEnter: true } }))
+    const data = settings.data || {}
+    closed.value = data.canEnter === false || data.enabled === false
+    if (data.blockReason) closedReason.value = data.blockReason
     if (closed.value) {
       list.value = []
       mine.value = []
@@ -364,55 +360,53 @@ onMounted(load)
   transform: translateY(-2px);
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
 }
-.cover-wrap {
+.poster {
   position: relative;
-  aspect-ratio: 4 / 3;
-  background: #e2e8f0;
-}
-.cover-fallback {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #64748b;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-.cover {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.body { padding: 10px 12px 12px; }
-.body h2 {
-  margin: 0 0 8px;
-  font-size: 15px;
-  color: #0f172a;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  aspect-ratio: 16 / 9;
+  background: #4c9fe5;
+  color: #fff;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px 16px;
+  text-align: center;
 }
-.feat {
-  flex: 0 0 auto;
+.poster-title {
+  margin: 0;
+  max-width: 100%;
+  font-size: clamp(16px, 1.7vw, 22px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+}
+.poster-author {
+  margin: 0;
+  max-width: 100%;
+  font-size: clamp(14px, 1.4vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+.poster-feat {
+  position: absolute;
+  top: 10px;
+  right: 10px;
   font-size: 11px;
   font-weight: 700;
-  color: #b45309;
-  background: #ffedd5;
+  color: #4c9fe5;
+  background: #fff;
   border-radius: 999px;
-  padding: 2px 7px;
+  padding: 2px 8px;
 }
+.body { padding: 10px 12px 12px; }
 .stats {
   display: flex;
   gap: 10px;
   align-items: center;
   color: #94a3b8;
   font-size: 12px;
-  margin-bottom: 10px;
 }
 .like-chip {
   border: 1px solid #fdba74;
@@ -433,38 +427,6 @@ onMounted(load)
 .like-chip:disabled {
   opacity: 0.6;
   cursor: wait;
-}
-.author {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.avatar {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #c7d2fe;
-  color: #3730a3;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 800;
-  flex: none;
-}
-.name {
-  font-size: 12px;
-  color: #334155;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.klass {
-  margin-left: auto;
-  font-size: 11px;
-  color: #94a3b8;
-  flex: none;
 }
 .hint {
   margin: 8px 0 0;

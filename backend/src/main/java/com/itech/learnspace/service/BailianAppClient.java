@@ -50,21 +50,38 @@ public class BailianAppClient {
         if (!isConfigured()) {
             throw new BusinessException("未配置百炼工作流，请在服务器设置 AI_APP_ID 与 AI_API_KEY");
         }
-        String content = callOnce(prompt, bizParams);
+        String content;
+        try {
+            content = callOnce(prompt, bizParams, aiProperties.isPassBizParams());
+        } catch (BusinessException first) {
+            if (!(aiProperties.isPassBizParams() && isBizParamError(first))) {
+                throw first;
+            }
+            log.warn("Bailian rejected biz_params, retry prompt only: {}", first.getMessage());
+            content = callOnce(prompt, null, false);
+        }
         if (!StringUtils.hasText(content)) {
-            throw new BusinessException("百炼工作流没有返回内容，请检查结束节点是否输出文本或 JSON");
+            throw new BusinessException("百炼没有返回内容。请确认智能体已发布，并且结尾有一段 JSON");
         }
         return content;
     }
 
-    private String callOnce(String prompt, Map<String, Object> bizParams) {
+    private boolean isBizParamError(BusinessException error) {
+        String msg = error.getMessage() == null ? "" : error.getMessage();
+        return msg.contains("biz_params") || msg.contains("未知参数") || msg.contains("InvalidParameter");
+    }
+
+    private String callOnce(String prompt, Map<String, Object> bizParams, boolean withBiz) {
         String url = trimSlash(aiProperties.getAppBaseUrl()) + "/apps/"
                 + aiProperties.getAppId().trim() + "/completion";
 
         Map<String, Object> input = new LinkedHashMap<String, Object>();
         input.put("prompt", StringUtils.hasText(prompt) ? prompt : "请生成本环节三档脚手架");
-        if (aiProperties.isPassBizParams() && bizParams != null && !bizParams.isEmpty()) {
-            input.put("biz_params", bizParams);
+        // 新版智能体的自定义变量必须放在 biz_params.user_prompt_params，不能平铺。
+        if (withBiz && bizParams != null && !bizParams.isEmpty()) {
+            Map<String, Object> biz = new LinkedHashMap<String, Object>();
+            biz.put("user_prompt_params", bizParams);
+            input.put("biz_params", biz);
         }
 
         Map<String, Object> body = new LinkedHashMap<String, Object>();

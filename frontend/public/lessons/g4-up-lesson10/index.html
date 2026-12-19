@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从数据到编码 · 探究闯关</title>
+<style>
+:root{
+  --bg:#f3f6fb; --card:#fff; --ink:#1f2a44; --sub:#5b6785; --line:#e3e9f3;
+  --blue:#2f6fed; --blue-d:#1c4fc4; --orange:#f59e0b; --green:#10b981; --red:#ef4444;
+  --purple:#7c5cf0; --soft:#eef3fd; --shadow:0 6px 20px rgba(31,42,68,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;line-height:1.7}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3,p{margin:0}
+
+/* 顶部 */
+header{position:sticky;top:0;z-index:20;background:rgba(243,246,251,.94);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-bottom:18px}
+.hd{max-width:1040px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hd h1{font-size:19px;font-weight:700}
+.hd .tag{font-size:12px;color:var(--sub)}
+.steps{display:flex;gap:8px;margin-left:auto;align-items:center}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:#fff;
+  color:var(--sub);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:.2s;padding:0}
+.dot:hover{border-color:var(--blue);color:var(--blue)}
+.dot.cur{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.08)}
+.dot.ok{background:var(--green);border-color:var(--green);color:#fff}
+.dot.lock{opacity:.45;cursor:not-allowed}
+.btn{border:0;background:var(--blue);color:#fff;font-size:14px;font-weight:600;padding:9px 16px;
+  border-radius:10px;cursor:pointer;transition:.15s;font-family:inherit}
+.btn:hover{background:var(--blue-d)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--sub);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn.orange{background:var(--orange)}
+.btn.green{background:var(--green)}
+.btn.sm{font-size:13px;padding:6px 12px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* 关卡 */
+.lv{display:none;animation:fade .35s}
+.lv.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lvhead{background:linear-gradient(120deg,#e8f0ff,#f4f8ff);border:1px solid #d7e3fb;
+  border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.lvhead .no{display:inline-block;background:var(--blue);color:#fff;font-size:12px;font-weight:700;
+  padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.lvhead h2{font-size:22px;margin-bottom:6px}
+.lvhead p{color:var(--sub);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;
+  box-shadow:var(--shadow);margin-bottom:16px}
+.card h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h3 .n{background:var(--soft);color:var(--blue);font-size:12px;padding:2px 9px;border-radius:99px}
+.hint{background:#fff8eb;border:1px dashed #f2c97a;color:#8a5a00;font-size:13.5px;
+  padding:10px 14px;border-radius:12px;margin:10px 0}
+.hint b{color:#6b4200}
+.note{color:var(--sub);font-size:13.5px}
+
+/* 第1关 手机短信 + 快递柜 */
+.phonewrap{display:flex;justify-content:center;margin:8px 0 2px}
+.phone{width:300px;border-radius:30px;background:#1f2a44;padding:12px 12px 14px;
+  box-shadow:0 14px 34px rgba(31,42,68,.22);animation:phoneIn .7s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes phoneIn{from{transform:translateY(70px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.phone.buzz{animation:buzz .5s}
+@keyframes buzz{0%,100%{transform:rotate(0)}20%{transform:rotate(-2.4deg)}40%{transform:rotate(2.4deg)}
+  60%{transform:rotate(-1.6deg)}80%{transform:rotate(1.6deg)}}
+.phone .notch{width:88px;height:16px;border-radius:99px;background:#0f1729;margin:0 auto 9px}
+.phone .screen{background:#eef1f8;border-radius:20px;padding:10px 10px 12px;min-height:206px}
+.phone .status{display:flex;justify-content:space-between;font-size:11px;color:#7b869c;padding:0 4px 8px}
+.phone .appbar{background:#fff;border-radius:12px;padding:7px 10px;font-size:13px;font-weight:700;color:#1f2a44;
+  display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.phone .appbar .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.sms{background:#fff;border-radius:14px 14px 14px 4px;padding:9px 11px;font-size:13.5px;line-height:1.6;
+  color:#26324a;box-shadow:0 2px 6px rgba(31,42,68,.08);margin-bottom:8px;animation:bubble .4s ease both}
+.sms:nth-child(2){animation-delay:.12s}
+.sms .codeline{display:block;margin:6px 0 4px;white-space:nowrap;text-align:center}
+.sms b{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:20px;color:var(--blue-d);letter-spacing:1px;
+  white-space:nowrap}
+.sms .tail{display:block;white-space:nowrap;text-align:center}
+.sms.done{opacity:.55}
+.sms .got{display:inline-block;margin-top:2px;font-size:12px;color:var(--green);font-weight:700}
+@keyframes bubble{from{transform:translateY(14px) scale(.92);opacity:0}to{transform:none;opacity:1}}
+.phone .tip{text-align:center;font-size:11.5px;color:#9aa3b5;margin-top:4px}
+.cnt2{display:flex;justify-content:center;gap:6px;font-size:13.5px;color:var(--sub);margin:12px 0 2px}
+.cnt2 b{color:var(--blue-d);font-size:15px}
+.cabinets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cab{border:2px solid #d7e3fb;border-radius:14px;background:#f8faff;padding:10px}
+.cab .cap{text-align:center;font-weight:700;font-size:14px;color:var(--blue-d);margin-bottom:8px}
+.doors{display:flex;flex-direction:column-reverse;gap:6px}
+.door{height:52px;border-radius:10px;background:#fff;border:2px solid #cfdcf5;position:relative;
+  cursor:pointer;overflow:hidden;transition:border-color .2s}
+.door:hover{border-color:var(--blue)}
+.door .front{position:absolute;inset:0;z-index:2;border-radius:8px;background:linear-gradient(180deg,#fff,#f2f6ff);
+  display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);
+  font-weight:600;transition:transform .42s ease,opacity .3s ease;transform-origin:left center}
+.door .front::after{content:"";position:absolute;right:8px;top:50%;width:6px;height:16px;
+  margin-top:-8px;border-radius:3px;background:#cfdcf5}
+.door .in{position:absolute;inset:0;z-index:1;border-radius:8px;background:#1f2a44;color:#fff;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;padding:4px;
+  text-align:center;line-height:1.3}
+.door.open .front{transform:translateX(-92%) scaleX(.1);opacity:0}
+.door.hit{border-color:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+.door.miss{border-color:var(--red)}
+.door .in.empty{background:#eef2f8;color:#8b96ad}
+.door .in .no{font-family:"SF Mono",Menlo,monospace;font-size:10px;letter-spacing:.3px;color:#bcd2ff;font-weight:400}
+.say{margin-top:12px;min-height:44px;border-radius:12px;padding:10px 14px;font-size:14px;
+  background:#f7f9fc;border:1px solid var(--line)}
+.say.good{background:#eafaf3;border-color:#a7e3c8;color:#0b6b4a}
+.say.bad{background:#fdeeee;border-color:#f5bcbc;color:#a12323}
+.sent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14.5px;margin-top:10px}
+.sent input{border:1.5px solid #cfdcf5;border-radius:8px;padding:6px 10px;font-size:14px;
+  font-family:inherit;width:130px}
+.sent input:focus{outline:none;border-color:var(--blue)}
+
+/* 第2关 零件 */
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.part{border:2px solid #cfdcf5;background:#fff;border-radius:10px;padding:8px 14px;font-size:14px;
+  cursor:pointer;transition:.15s;font-family:inherit;color:var(--ink);font-weight:600}
+.part:hover{border-color:var(--blue);color:var(--blue)}
+.part.used{opacity:.35;cursor:default}
+.slots{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.slot{min-width:118px;height:46px;border:2px dashed #b9c8e6;border-radius:12px;background:#f8faff;
+  display:flex;align-items:center;justify-content:center;font-size:14px;color:#8b96ad;cursor:pointer;
+  padding:0 10px;font-weight:600}
+.slot.full{border-style:solid;border-color:var(--blue);background:var(--soft);color:var(--blue-d)}
+.slot .x{font-size:12px;color:#aab;margin-left:6px}
+.dash{font-size:20px;color:#b9c8e6;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:#f7f9fc;color:var(--sub);font-weight:600;font-size:13px}
+td.mono,.mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+.ok{color:var(--green);font-weight:700}
+.no{color:var(--red);font-weight:700}
+.dcode{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.dcode input{border:2px solid #cfdcf5;border-radius:10px;padding:8px 12px;font-size:18px;width:82px;
+  text-align:center;font-family:"SF Mono",Menlo,monospace;font-weight:700}
+.dcode input:focus{outline:none;border-color:var(--blue)}
+
+/* 第3关 角色 */
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.role{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff;transition:.2s}
+.role .face{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:700;color:#fff;margin-bottom:8px}
+.role .nm{font-weight:700;font-size:15px}
+.role .need{font-size:13.5px;color:var(--sub);margin:6px 0 10px;min-height:60px}
+.role .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;
+  border-radius:9px;padding:7px 10px;font-size:13px;margin-bottom:6px;cursor:pointer;font-family:inherit;
+  color:var(--ink)}
+.role .opt:hover{border-color:var(--blue);background:var(--soft)}
+.role .opt.pick{border-color:var(--blue);background:var(--soft);font-weight:600}
+.role.right{border-color:var(--green);background:#f4fdf9}
+.role.wrong{border-color:var(--red);background:#fef6f6}
+.role .fb{font-size:12.5px;margin-top:6px;min-height:36px}
+
+/* 第4关 实验 */
+.exp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pane{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.pane h4{margin:0 0 8px;font-size:15px}
+.bigcode{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:23px;font-weight:700;letter-spacing:3px;
+  background:#1f2a44;color:#fff;border-radius:12px;padding:14px 10px;text-align:center;min-height:58px;
+  word-break:break-all}
+.bar{height:8px;border-radius:99px;background:#eef2f8;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--orange);width:0;transition:width .1s linear}
+.timer{text-align:center;font-size:13px;color:var(--sub);margin-bottom:8px}
+.timer b{font-family:"SF Mono",Menlo,monospace;color:var(--orange);font-size:15px}
+.typein{width:100%;border:2px solid #cfdcf5;border-radius:10px;padding:9px 12px;font-size:17px;
+  font-family:"SF Mono",Menlo,monospace;letter-spacing:2px;text-align:center;font-weight:700}
+.typein:focus{outline:none;border-color:var(--blue)}
+.cmp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px;font-family:"SF Mono",Menlo,monospace}
+.cmp span{width:24px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;background:#eafaf3;color:#0b6b4a}
+.cmp span.e{background:#fdeeee;color:#a12323}
+.cmp span.g{background:#eef2f8;color:#c2cad8}
+.scanstage{position:relative;min-height:206px;display:flex;align-items:center;justify-content:center;
+  padding-right:84px}
+.qrbox{position:relative;width:150px;height:150px;border:2px solid var(--line);
+  border-radius:12px;padding:8px;background:#fff}
+.qrbox svg{width:100%;height:100%;display:block}
+.scanline{position:absolute;left:8px;right:8px;height:3px;background:var(--red);border-radius:2px;
+  top:8px;opacity:0;box-shadow:0 0 8px var(--red)}
+.scanstage.scanning .scanline{opacity:1;animation:scan .42s ease-in-out 2}
+@keyframes scan{0%{top:8px}50%{top:calc(100% - 11px)}100%{top:8px}}
+.gun{position:absolute;right:2px;bottom:6px;width:96px;height:82px;transition:transform .35s ease}
+.gun svg{width:100%;height:100%;display:block}
+.gun .beam{position:absolute;right:78px;top:8px;width:86px;height:44px;opacity:0;
+  background:linear-gradient(270deg,rgba(239,68,68,.55),rgba(239,68,68,.1));
+  clip-path:polygon(100% 34%,0 0,0 100%,100% 66%);transition:opacity .2s;pointer-events:none}
+.scanstage.scanning .gun{transform:translate(-16px,-4px)}
+.scanstage.scanning .gun .beam{opacity:.9}
+.outcode{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:22px;font-weight:700;letter-spacing:3px;
+  background:#eafaf3;color:#0b6b4a;border:2px solid #a7e3c8;border-radius:12px;padding:12px 10px;
+  text-align:center;min-height:56px;margin-top:10px;word-break:break-all}
+.outcode:empty{display:none}
+.sent .auto{display:inline-block;min-width:44px;text-align:center;border-bottom:2px solid var(--blue);
+  color:var(--blue-d);font-family:"SF Mono",Menlo,monospace;font-weight:700;padding:0 4px}
+.vs{margin-top:14px}
+.vsrow{display:flex;align-items:center;gap:10px;font-size:13.5px;margin-bottom:6px}
+.vsrow .lb{width:86px;color:var(--sub)}
+.vsrow .track{flex:1;height:20px;background:#eef2f8;border-radius:99px;overflow:hidden}
+.vsrow .track i{display:block;height:100%;border-radius:99px;width:0;transition:width .6s}
+.vsrow .val{width:66px;text-align:right;font-weight:700;font-family:"SF Mono",Menlo,monospace}
+
+/* 第5关 设计 */
+.books{font-size:13px}
+.books td{padding:5px 8px}
+.builder{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tray{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid #cfdcf5;background:#fff;border-radius:10px;padding:7px 12px;font-size:13.5px;
+  cursor:pointer;font-family:inherit;color:var(--ink);font-weight:600}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.mycode{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:28px;font-weight:700;color:var(--blue-d);
+  background:var(--soft);border:2px dashed var(--blue);border-radius:14px;padding:12px;text-align:center;
+  min-height:64px;letter-spacing:2px}
+.mycode .ph{color:#b9c8e6;font-size:15px;font-family:inherit;letter-spacing:0}
+.robot{display:flex;gap:14px;align-items:flex-start;background:#f6f3ff;border:2px solid #ddd4fb;
+  border-radius:14px;padding:14px;margin-top:14px}
+.robot .head{flex:0 0 54px;height:54px;border-radius:14px;background:var(--purple);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;text-align:center;line-height:1.2}
+.robot .talk{flex:1;font-size:14px}
+.robot .talk b{color:var(--purple)}
+.robot .talk .q{background:#fff;border:1px solid #ddd4fb;border-radius:10px;padding:10px 12px;margin-top:8px}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.check{border:1.5px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13.5px;cursor:pointer;
+  background:#fff;font-family:inherit;color:var(--ink)}
+.check.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+textarea{width:100%;border:1.5px solid #cfdcf5;border-radius:10px;padding:9px 12px;font-size:14px;
+  font-family:inherit;resize:vertical;min-height:58px}
+textarea:focus{outline:none;border-color:var(--blue)}
+.stuck{margin-top:6px}
+.stuck label{font-size:13px;color:var(--sub)}
+
+/* 通关 */
+.end{display:none;text-align:center;padding:34px 20px}
+.end.on{display:block;animation:fade .4s}
+.end .big{font-size:34px;font-weight:800;color:var(--blue-d);margin-bottom:8px}
+.nextbar{display:none;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  background:#eafaf3;border:1px solid #a7e3c8;border-radius:14px;padding:14px 18px;margin-bottom:16px;
+  font-size:15px;font-weight:600;color:#0b6b4a}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.cf{position:absolute;width:10px;height:14px;border-radius:2px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+.findcard{text-align:left;background:#fff;border:2px solid #cfe0ff;border-radius:16px;padding:18px 20px;
+  margin-top:16px}
+.findcard dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 14px;font-size:14px}
+.findcard dt{color:var(--sub);font-weight:600}
+.findcard dd{margin:0}
+
+@media(max-width:760px){
+  .cabinets,.roles,.exp,.builder{grid-template-columns:1fr}
+  .hd h1{font-size:17px}
+}
+@media print{
+  header,.btn,.stuck,.no-print{display:none!important}
+  body{background:#fff}
+  .lv{display:none!important}
+  .end{display:block!important}
+  .wrap{max-width:none;padding:0}
+  .findcard{border-color:#999}
+}
+
+.act{display:none}
+.act.on{display:block}
+.act.on .lv{display:block;animation:none}
+body.embedded #switch{display:none}
+body.embedded header{display:none}
+body.embedded header{display:none}
+body.embedded .lvhead{display:none}
+body.embedded .wrap{padding-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div>
+      <h1>第10课 从数据到编码</h1>
+      <div class="tag" id="actTag">学习活动</div>
+    </div>
+    <div class="steps" id="switch"></div>
+  </div>
+</header>
+
+<div class="wrap">
+<section class="act" id="act1" data-source="g4-up-lesson10">
+<!-- ============ 第 1 关 ============ -->
+<section class="lv on" id="lv1">
+  <div class="lvhead">
+    <span class="no">学习活动一</span>
+    <h2>快递柜大侦探</h2>
+    <p>驿站到了 4 个包裹。取件人手机上收到一条短信，只凭里面那串码就能找到自己的包裹——这串码藏着什么秘密？先别急着看答案，点开柜门自己找。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">任务</span>取件人的手机响了</h3>
+    <p class="note">取件人只看手机上的这条短信，就能找到自己的包裹。短信里那串码到底在说什么？<b>柜子上可没有这串码</b>，得靠你自己对上。</p>
+    <div class="phonewrap">
+      <div class="phone" id="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>信号 · 电量</span></div>
+          <div class="appbar"><span class="dot"></span>短信 · 驿站通知</div>
+          <div id="smsbox"></div>
+          <div class="tip">↑ 取件码只在手机里出现</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">快递柜</span>三个货架，15 个柜门</h3>
+    <div class="cabinets" id="cab"></div>
+    <div class="cnt2">已找到 <b id="m1got">0</b> / 3　·　试错 <b id="m1try">0</b> 次</div>
+    <div class="say" id="m1say">点一点柜门，看看里面有什么。点错了也没关系，空柜门会告诉你。</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">发现</span>三个包裹都找到了，你发现规律了吗？</h3>
+    <p class="note">把<b>手机短信里的取件码</b>，和<b>柜门上的编号</b>、<b>柜门里包裹的单号</b>放在一起比一比：</p>
+    <div class="sent">
+      取件码的第一段是 <input id="g1a" placeholder="？"> ，第二段是 <input id="g1b" placeholder="？"> ，第三段是 <input id="g1c" placeholder="？"> 。
+    </div>
+    <div class="hint">想不出来？回到上面的手机短信，把那串码和<b>柜门编号</b>、<b>包裹单号</b>一个一个对一对。</div>
+  </div>
+</section>
+
+
+  <div class="card">
+    <h3><span class="n">完成</span>写清规律，再交给老师</h3>
+    <p class="note">三个包裹都找到，并且上面三段都写好了，再点按钮。</p>
+    <button class="btn green" id="btnDone1" type="button">完成本活动</button>
+    <div class="say" id="done1say">先找到 3 个包裹，再写清取件码的三段分别是什么。</div>
+  </div>
+</section>
+<section class="act" id="act2">
+<!-- ============ 第 2 关 ============ -->
+<section class="lv" id="lv2">
+  <div class="lvhead">
+    <span class="no">学习活动二 · 上</span>
+    <h2>我来当编码员</h2>
+    <p>你已经猜到取件码的规则了。现在把它变成一条<b>任何包裹都适用的规则</b>——从零件箱里挑 3 个零件，按顺序放进三个槽，然后让 3 个包裹来检验你的规则。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">第 1 步</span>挑零件、排顺序</h3>
+    <p class="note">零件箱里有些零件是干扰项，用不上也没关系。点零件放进空槽，点槽可以取回。</p>
+    <div class="parts" id="parts"></div>
+    <div class="slots" id="slots"></div>
+    <button class="btn" id="btnVerify">用 3 个包裹检验我的规则</button>
+    <div id="vout"></div>
+  </div>
+
+  <div class="card" id="dcard" style="opacity:.5">
+    <h3><span class="n">第 2 步</span>新包裹来了，请你编码</h3>
+    <p class="note">规则检验通过后解锁。还记得 3 号货架第 5 层那个包裹吗？按你的规则给它编一个取件码，去柜子上取件试试。</p>
+    <table>
+      <tr><th>货架号</th><th>层号</th><th>快递单号</th></tr>
+      <tr><td class="mono">3</td><td class="mono">5</td><td class="mono">SF1234567890123</td></tr>
+    </table>
+    <div class="dcode">
+      <input id="d1" maxlength="3" placeholder="第1段">
+      <span class="dash">-</span>
+      <input id="d2" maxlength="3" placeholder="第2段">
+      <span class="dash">-</span>
+      <input id="d3" maxlength="6" placeholder="第3段">
+      <button class="btn orange" id="btnD" disabled>去取件</button>
+    </div>
+    <div class="say" id="dsay">规则检验通过后，这里会出现取件结果。</div>
+  </div>
+</section>
+
+<!-- ============ 第 3 关 ============ -->
+<section class="lv" id="lv3">
+  <div class="lvhead">
+    <span class="no">学习活动二 · 下</span>
+    <h2>三个码，该给谁？</h2>
+    <p>同一个包裹，身上有好几串不同的码。如果给错了人，会闹出笑话。看看三个人各自要做什么，把最合适的那串码交给他。</p>
+  </div>
+  <div class="card">
+    <div class="roles" id="roles"></div>
+    <div class="say" id="r3say">点下面的按钮，把码交给最需要它的人。选错了可以再选。</div>
+  </div>
+  <div class="card">
+    <h3><span class="n">发现</span>同样是数字，为什么要用不同的码？</h3>
+    <div class="sent">
+      因为不同的人要解决的问题 <input id="g3a" placeholder="？"> ，所以编码的规则就 <input id="g3b" placeholder="？"> 。
+    </div>
+  </div>
+</section>
+
+
+  <div class="card">
+    <h3><span class="n">完成</span>规则通过，三个人也拿到了合适的码</h3>
+    <p class="note">新包裹取件成功，三个人都选对，下面那句话也写好了，再点按钮。</p>
+    <button class="btn green" id="btnDone2" type="button">完成本活动</button>
+    <div class="say" id="done2say">先检验规则并取件，再把码交给三个人，最后把发现写完整。</div>
+  </div>
+</section>
+<section class="act" id="act3">
+<!-- ============ 第 4 关 ============ -->
+<section class="lv" id="lv4">
+  <div class="lvhead">
+    <span class="no">学习活动三 · 实验</span>
+    <h2>手抄 vs 扫码枪</h2>
+    <p>13 位数字，抄一遍要多久？驿站的扫码枪扫一下图形码要多久？这一关你自己做一次实验，用你自己的数据说话。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">实验 A</span>照着抄一遍这 13 位数字</h3>
+    <div class="exp">
+      <div class="pane">
+        <h4>① 数字就在这儿</h4>
+        <p class="note">数字<b>一直显示</b>，不用记。点「开始抄」，把它一个不落地抄到右边。</p>
+        <div class="bigcode" id="hcShow">点下面按钮开始</div>
+        <div class="bar"><i id="hcBar"></i></div>
+        <div class="timer">已用 <b id="hcTimer">0.0</b> 秒</div>
+        <button class="btn" id="btnShow">开始抄</button>
+      </div>
+      <div class="pane">
+        <h4>② 抄完点「核对」</h4>
+        <p class="note">抄错也没关系，核对会告诉你错了几位。</p>
+        <input class="typein" id="hcType" placeholder="在这里抄 13 位数字" disabled>
+        <button class="btn green sm" id="btnCheck" disabled style="margin-top:8px">核对</button>
+        <div class="cmp" id="hcCmp"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">实验 B</span>用扫码枪扫一下图形码</h3>
+    <p class="note">驿站用的是<b>扫码枪</b>，不是手机。枪口对着图形码一扫，数字就自己跳出来了——<b>不用你一个一个抄</b>。</p>
+    <div class="exp">
+      <div class="pane">
+        <h4>① 同一个包裹的图形码</h4>
+        <div class="scanstage" id="scanstage">
+          <div class="qrbox" id="qr"><div class="scanline"></div></div>
+          <div class="gun" id="gun">
+            <div class="beam"></div>
+            <svg viewBox="0 0 130 110" aria-label="扫码枪">
+              <path d="M12 26h80a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H66l14 38a9 9 0 0 1-8 12H56a9 9 0 0 1-9-6L35 60H12a10 10 0 0 1-10-10V36a10 10 0 0 1 10-10z" fill="#41527a"/>
+              <rect x="4" y="30" width="13" height="26" rx="4" fill="#1f2a44"/>
+              <rect x="2" y="34" width="5" height="18" rx="2" fill="#ef4444"/>
+              <path d="M50 60q7 10-2 19" stroke="#f59e0b" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <circle cx="88" cy="43" r="4" fill="#10b981"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="pane">
+        <h4>② 按一下扳机</h4>
+        <p class="note">点一下按钮，看扫码枪读这串数字要多久。</p>
+        <button class="btn orange" id="btnScan" disabled>用扫码枪扫一下</button>
+        <div class="outcode" id="outcode"></div>
+        <div class="say" id="scanSay" style="margin-top:10px">先完成实验 A，再来扫。</div>
+      </div>
+    </div>
+    <div class="vs" id="vs"></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">发现</span>你的实验说明了什么？</h3>
+    <div class="sent">
+      手抄用了 <b class="auto" id="g4a">—</b> 秒，错了 <b class="auto" id="g4b">—</b> 位；扫码枪只用了 <b class="auto" id="g4c">—</b> 秒，错了 <b class="auto">0</b> 位。
+    </div>
+    <p class="note" style="margin-top:12px">所以图形码的好处是（可以多选）：</p>
+    <div class="tray" id="g4chips" style="margin-top:6px"></div>
+    <div class="stuck">
+      <label>这一关哪里不太顺？点一下就行，不用打字（可以多选）</label>
+      <div class="tray" id="st4chips" style="margin-top:6px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 第 5 关 ============ -->
+<section class="lv" id="lv5">
+  <div class="lvhead">
+    <span class="no">学习活动三 · 设计</span>
+    <h2>给"小码"设计编码</h2>
+    <p>图书角的书越来越多了。机器人同桌"小码"只能看懂你给的编码——你给的信息够不够，它能不能准确找到那本书？设计一下，交给它试试。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">第 1 步</span>看看图书角里有哪些书</h3>
+    <table class="books" id="books"></table>
+    <p class="note">注意：<b>不同的书，有些信息是一样的</b>。这会直接影响你的编码能不能找到唯一的一本。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">第 2 步</span>用零件拼出你的编码</h3>
+    <div class="builder">
+      <div>
+        <p class="note"><b>零件箱</b>（点一下加入编码，再点一次取下）</p>
+        <div class="tray" id="tray"></div>
+        <p class="note" style="margin-top:12px"><b>每个零件填什么值</b></p>
+        <div class="tray" id="vals"></div>
+      </div>
+      <div>
+        <p class="note"><b>你设计的编码</b>（可以点"↑"调顺序）</p>
+        <div class="mycode" id="mycode"></div>
+        <div id="ord" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <button class="btn orange" id="btnRobot" style="margin-top:14px">交给小码，看看它能不能找到</button>
+    <div class="robot">
+      <div class="head">小码</div>
+      <div class="talk" id="talk">你好！把编码给我，我就能帮你找书。不过我只会照着编码里的信息找，<b>你写什么我就只能看什么</b>。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">第 3 步</span>你的编码用了哪些呈现方式？</h3>
+    <p class="note">取件码用的是数字，扫码枪读的是图形。你的图书编码里如果还有字母，也可以点上「字母」。</p>
+    <div class="checks" id="forms"></div>
+    <div class="sent" style="margin-top:14px">
+      我的编码规则是：<input id="g5a" placeholder="从左到右每一段代表什么" style="width:340px">
+    </div>
+  </div>
+</section>
+
+
+  <div class="card">
+    <h3><span class="n">完成</span>实验做完，小码也找到了唯一的一本</h3>
+    <p class="note">扫码枪扫过，好处点过，小码找到唯一一本书，呈现方式和编码规则也写好了，再点按钮。</p>
+    <button class="btn green" id="btnDone3" type="button">完成本活动</button>
+    <div class="say" id="done3say">先做手抄和扫码，再设计一条能找到唯一一本书的编码。</div>
+  </div>
+</section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var LS="g4l10_act_v1";
+var PKG=[
+ {id:"A",shelf:5,layer:2,no:"YT8998652156334",code:"5-2-6334",date:"8月31日",comp:"圆通"},
+ {id:"B",shelf:4,layer:3,no:"777241938272831",code:"4-3-2831",date:"9月1日",comp:"申通"},
+ {id:"C",shelf:4,layer:1,no:"YT8998714929689",code:"4-1-9689",date:"9月1日",comp:"圆通"},
+ {id:"D",shelf:3,layer:5,no:"SF1234567890123",code:"3-5-0123",date:"9月2日",comp:"顺丰"}
+];
+var PARTS=[
+ {k:"shelf",label:"货架号",f:function(p){return String(p.shelf);}},
+ {k:"layer",label:"层号",f:function(p){return String(p.layer);}},
+ {k:"tail",label:"单号末 4 位",f:function(p){return p.no.slice(-4);}},
+ {k:"head",label:"单号前 4 位",f:function(p){return p.no.slice(0,4);}},
+ {k:"date",label:"日期",f:function(p){return p.date;}},
+ {k:"comp",label:"快递公司名",f:function(p){return p.comp;}}
+];
+var BOOKS=[
+ {s:2,l:3,c:"K",n:"07",t:"恐龙百科"},
+ {s:2,l:3,c:"K",n:"12",t:"太空探秘"},
+ {s:2,l:3,c:"K",n:"23",t:"海洋世界"},
+ {s:2,l:4,c:"L",n:"05",t:"朝代故事"},
+ {s:2,l:4,c:"L",n:"18",t:"成语故事"},
+ {s:4,l:1,c:"K",n:"07",t:"动物世界"},
+ {s:4,l:2,c:"S",n:"02",t:"夏洛的网"},
+ {s:4,l:2,c:"S",n:"09",t:"草房子"},
+ {s:5,l:1,c:"A",n:"01",t:"名画欣赏"},
+ {s:5,l:3,c:"K",n:"07",t:"昆虫记"}
+];
+var PKEYS=[
+ {k:"s",label:"书架号",opts:["2","4","5"]},
+ {k:"l",label:"层号",opts:["3","4","1","2"]},
+ {k:"c",label:"类别字母",opts:["K","L","S","A"]},
+ {k:"n",label:"序号",opts:["07","12","23","05","18","02","09","01"]}
+];
+var CATNAME={K:"科普",L:"历史",S:"故事",A:"艺术"};
+
+var DEF={lv:1,done:{},g1:{cur:0,try:0,found:{}},g2:{slots:[null,null,null],ok:false,d:""},
+ g3:{pick:{}},g4:{code:"",t:null,err:null,ts:null,typed:"",chips:[],stuck:[]},g5:{parts:[],val:{s:"2",l:"3",c:"K",n:"07"},forms:[]},
+ st:{},f:{}};
+var S=load();
+function load(){try{var r=localStorage.getItem(LS);if(r){return merge(JSON.parse(JSON.stringify(DEF)),JSON.parse(r));}}catch(e){}return JSON.parse(JSON.stringify(DEF));}
+function merge(a,b){for(var k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k]))a[k]=merge(a[k]||{},b[k]);else a[k]=b[k];}return a;}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e;}
+
+/* ---------- 三个学习活动 ---------- */
+if(/embedded=1/.test(location.search)) document.body.classList.add("embedded");
+function pageStep(){
+  try{
+    var params=new URLSearchParams(location.search);
+    var n=parseInt(params.get("step")||params.get("activityIndex")||"1",10);
+    if(n<1||n>3) return 1;
+    return n;
+  }catch(e){ return 1; }
+}
+var TITLES=["","学习活动一：快递柜里的数据","学习活动二：按规则编码","学习活动三：图形码和我的编码"];
+var notified={};
+function notifyStep(step){
+  if(!window.parent||window.parent===window) return;
+  var again=!!notified[step];
+  notified[step]=true;
+  var payload={
+    activityIndex: step,
+    step: step,
+    stepCompleted: true,
+    deferNext: true,
+    source: "g4-up-lesson10"
+  };
+  if(again) payload.flowchartRevision=true;
+  window.parent.postMessage({ type: "LEARN_SPACE_SUBMIT", payload: payload }, "*");
+}
+function showAct(n){
+  for(var i=1;i<=3;i++){
+    var a=$("act"+i);
+    if(a) a.classList.toggle("on", i===n);
+  }
+  var tag=$("actTag");
+  if(tag) tag.textContent=TITLES[n]||"";
+  var sw=$("switch");
+  if(sw){
+    var bs=sw.querySelectorAll("button");
+    for(var j=0;j<bs.length;j++) bs[j].classList.toggle("cur", Number(bs[j].dataset.n)===n);
+  }
+  try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){}
+}
+function finish(n){
+  if(S.done[n]) return;
+  S.done[n]=true; save();
+}
+function norm(s){ return (s||"").replace(/\s/g,""); }
+function sayDone(id, html, cls){
+  var e=$(id); if(!e) return;
+  e.className="say"+(cls?" "+cls:"");
+  e.innerHTML=html;
+}
+
+/* ---------- 第 1 关 ---------- */
+function renderCab(){
+  var box=$("cab");box.innerHTML="";
+  [5,4,3].forEach(function(sn){
+    var c=el("div","cab");
+    c.appendChild(el("div","cap","货架 "+sn));
+    var ds=el("div","doors");
+    for(var ln=1;ln<=5;ln++){
+      (function(sn,ln){
+        var d=el("div","door");
+        d.dataset.s=sn;d.dataset.l=ln;
+        d.appendChild(el("div","front",sn+"-"+ln));
+        d.appendChild(el("div","in"));
+        d.onclick=function(){openDoor(sn,ln,d);};
+        ds.appendChild(d);
+      })(sn,ln);
+    }
+    c.appendChild(ds);box.appendChild(c);
+  });
+}
+function pkgAt(s,l){for(var i=0;i<PKG.length;i++)if(PKG[i].shelf===s&&PKG[i].layer===l)return PKG[i];return null;}
+function say(id,html,cls){var e=$(id);e.className="say"+(cls?" "+cls:"");e.innerHTML=html;}
+function typeCode(node,str){
+  node.textContent="";
+  var i=0;
+  clearInterval(window.__smsiv);
+  window.__smsiv=setInterval(function(){
+    node.textContent=str.slice(0,++i);
+    if(i>=str.length)clearInterval(window.__smsiv);
+  },80);
+}
+function renderSMS(){
+  var box=$("smsbox");box.innerHTML="";
+  var cur=Math.min(S.g1.cur,2);
+  for(var k=0;k<=cur;k++){
+    var p=PKG[k],done=!!S.g1.found[p.id];
+    var d=el("div","sms"+(done?" done":""));
+    d.innerHTML='【驿站】包裹 '+p.id+' 已到'+
+      '<span class="codeline">取件码 <b data-code="'+p.code+'">'+p.code+'</b></span>'+
+      '<span class="tail">请到快递柜取件。</span>'+
+      (done?'<span class="got">✓ 已取走</span>':"");
+    box.appendChild(d);
+  }
+}
+function openDoor(s,l,d){
+  if(d.classList.contains("open"))return;
+  d.classList.add("open");
+  var p=pkgAt(s,l),inb=d.querySelector(".in");
+  var target=PKG[Math.min(S.g1.cur,2)];
+  S.g1.try++;$("m1try").textContent=S.g1.try;
+  if(!p){
+    inb.className="in empty";inb.textContent="空的";
+    d.classList.add("miss");
+    say("m1say","这是空柜门，里面什么都没有。换个柜门再试试。","bad");
+  }else{
+    inb.innerHTML='包裹 '+p.id+'<br><span class="no">'+p.no+'</span>';
+    if(p.id===target.id){
+      d.classList.add("hit");
+      S.g1.found[p.id]=1;
+      $("m1got").textContent=Object.keys(S.g1.found).length;
+      say("m1say","找到了！柜门编号是 <b>"+s+"-"+l+"</b>，里面的包裹单号是 <b>"+p.no+"</b>。把它们和手机短信里的取件码对一对——三段分别对上了什么？","good");
+      if(S.g1.cur<2){S.g1.cur++;setTimeout(function(){setMission(true);},1500);}
+      else{setTimeout(function(){setMission();finish(1);},900);}
+    }else{
+      d.classList.add("miss");
+      say("m1say","这个柜门里有包裹（单号 <b>"+p.no+"</b>），但它不是手机短信里<b>现在这一条</b>要找的那个。再找找。","bad");
+    }
+  }
+  save();
+}
+function setMission(animate){
+  var got=Object.keys(S.g1.found).length;
+  renderSMS();
+  if(got>=3)return;
+  if(animate){
+    var ph=$("phone");ph.classList.remove("buzz");void ph.offsetWidth;ph.classList.add("buzz");
+    var bs=document.querySelectorAll("#smsbox .sms b");
+    var last=bs[bs.length-1];
+    if(last)typeCode(last,last.dataset.code);
+  }
+}
+renderCab();setMission(true);
+$("m1got").textContent=Object.keys(S.g1.found).length;
+$("m1try").textContent=S.g1.try;
+function bindIn(id,key,obj){
+  if(obj[key])$(id).value=obj[key];
+  $(id).oninput=function(){obj[key]=this.value;save();};
+}
+bindIn("g1a","g1a",S.f);bindIn("g1b","g1b",S.f);bindIn("g1c","g1c",S.f);
+bindIn("g3a","g3a",S.f);bindIn("g3b","g3b",S.f);
+bindIn("g5a","g5a",S.f);
+
+/* ---------- 第 2 关 ---------- */
+function labelOf(k){for(var i=0;i<PARTS.length;i++)if(PARTS[i].k===k)return PARTS[i].label;return "？";}
+function renderParts(){
+  var box=$("parts");box.innerHTML="";
+  PARTS.forEach(function(p){
+    var used=S.g2.slots.indexOf(p.k)>=0;
+    var b=el("button","part"+(used?" used":""),p.label);
+    b.onclick=function(){
+      if(used)return;
+      var i=S.g2.slots.indexOf(null);
+      if(i<0){alert("三个槽都放满了。点一下槽，可以把零件取回。");return;}
+      S.g2.slots[i]=p.k;save();renderParts();renderSlots();
+    };
+    box.appendChild(b);
+  });
+}
+function renderSlots(){
+  var box=$("slots");box.innerHTML="";
+  for(var i=0;i<3;i++){
+    var k=S.g2.slots[i];
+    var s=el("div","slot"+(k?" full":""),k?labelOf(k)+'<span class="x">✕</span>':"第 "+(i+1)+" 段");
+    (function(i){s.onclick=function(){if(S.g2.slots[i]){S.g2.slots[i]=null;save();renderParts();renderSlots();}};})(i);
+    box.appendChild(s);
+    if(i<2)box.appendChild(el("span","dash","-"));
+  }
+}
+function computeRule(){
+  var keys=S.g2.slots;
+  if(keys.indexOf(null)>=0)return null;
+  return PKG.slice(0,3).map(function(p){
+    return keys.map(function(k){
+      for(var i=0;i<PARTS.length;i++)if(PARTS[i].k===k)return PARTS[i].f(p);
+      return "?";
+    }).join("-");
+  });
+}
+$("btnVerify").onclick=function(){
+  var out=$("vout"),mine=computeRule();
+  if(!mine){out.innerHTML='<div class="say bad">三个槽都要放零件，才能检验你的规则。</div>';return;}
+  var all=true,rows="";
+  for(var i=0;i<3;i++){
+    var good=mine[i]===PKG[i].code;
+    if(!good)all=false;
+    rows+='<tr><td>包裹 '+PKG[i].id+'</td><td class="mono">'+PKG[i].code+'</td><td class="mono">'+mine[i]+
+      '</td><td class="'+(good?"ok":"no")+'">'+(good?"✓ 对上了":"✗ 不对")+'</td></tr>';
+  }
+  out.innerHTML='<table><tr><th>包裹</th><th>实际取件码</th><th>按我的规则算出</th><th>结果</th></tr>'+rows+'</table>';
+  if(all){
+    out.innerHTML+='<div class="say good" style="margin-top:10px">三个包裹全部对上！你的规则成立：<b>'+
+      S.g2.slots.map(labelOf).join(" - ")+'</b>。下面去给新包裹编码吧。</div>';
+    S.g2.ok=true;save();unlockD();
+  }else{
+    out.innerHTML+='<div class="say bad" style="margin-top:10px">有包裹对不上。看看是哪一段不一样，回去调整零件或顺序。</div>';
+    S.g2.ok=false;save();
+  }
+};
+function unlockD(){
+  $("dcard").style.opacity="1";$("btnD").disabled=false;
+  if($("dsay").textContent.indexOf("规则检验通过后")===0)
+    say("dsay","规则通过了！按你的规则给这个包裹编一个取件码，填进上面三个框，点「去取件」。","");
+}
+["d1","d2","d3"].forEach(function(id,i){
+  if(S.g2.d){var seg=S.g2.d.split("-");$(id).value=seg[i]||"";}
+  $(id).oninput=function(){S.g2.d=[$("d1").value,$("d2").value,$("d3").value].join("-");save();};
+});
+$("btnD").onclick=function(){
+  var a=$("d1").value.trim(),b=$("d2").value.trim(),c=$("d3").value.trim();
+  S.g2.d=[a,b,c].join("-");save();
+  if(!a||!b||!c){say("dsay","三段都要填。","bad");return;}
+  if(a!=="3"||b!=="5"){
+    say("dsay","柜门 <b>"+a+"-"+b+"</b> 打开了，但里面是空的。这不是那个包裹所在的货架和层——回去看表格里的货架号和层号。","bad");return;
+  }
+  if(c==="0123"){
+    say("dsay","取件成功！柜门 <b>3-5</b> 打开，包裹单号末 4 位正是 <b>0123</b>。注意到了吗：前面的 0 <b>不能省</b>，省了扫码枪就认不出。","good");
+    finish(2);
+  }else if(c==="123"){
+    say("dsay","柜门 <b>3-5</b> 打开了，可包裹单号末 4 位是 <b>0123</b>，你写的是 <b>123</b> —— 前面那个 0 被漏掉了。","bad");
+  }else{
+    say("dsay","柜门 <b>3-5</b> 打开了，但包裹单号末 4 位是 <b>0123</b>，你写的是 <b>"+c+"</b>。再对一对单号最后 4 位。","bad");
+  }
+};
+renderParts();renderSlots();
+if(S.g2.ok)unlockD();
+
+/* ---------- 第 3 关 ---------- */
+var ROLES=[
+ {id:"courier",nm:"快递员王师傅",col:"#2f6fed",ini:"王",
+  need:"我车上拉着 200 多个包裹，要把这一个准确地送到驿站，路上还要随时查它到哪儿了。",
+  right:"no",
+  fb:{no:"对！单号是每个包裹唯一的“身份证”，全国就这一串，系统里一查就到。",
+      code:"取件码只在驿站货架前有用。我在车上可不知道驿站里哪个货架哪一层，没法用它找包裹。",
+      phone:"手机尾号是收件人的，不是包裹的。200 多个包裹里好几个人尾号一样，会送错。"}},
+ {id:"user",nm:"取件的陈阿姨",col:"#f59e0b",ini:"陈",
+  need:"我站在驿站的货架前，想快点找到自己的包裹，不想一个一个柜门去翻。",
+  right:"code",
+  fb:{code:"对！取件码直接告诉她：哪个货架、哪一层、末 4 位核对。走到柜子前就能取。",
+      no:"单号太长太难记，站在货架前还得一个个柜门去对，太慢了。",
+      phone:"尾号只能证明“我是陈阿姨”，可它不能告诉她包裹放在哪个货架哪一层。"}},
+ {id:"staff",nm:"驿站小李",col:"#10b981",ini:"李",
+  need:"有人来拿包裹，我要确认他真的是收件人本人，不能被别人冒领。",
+  right:"phone",
+  fb:{phone:"对！核对手机尾号，就能确认来的人是不是收件人本人。",
+      code:"取件码谁拿到都能取，挡不住冒领。",
+      no:"单号只能证明“这是哪个包裹”，不能证明“来的人是谁”。"}}
+];
+var CODES=[
+ {k:"no",t:"YT8998652156334（快递单号）"},
+ {k:"code",t:"5-2-6334（取件码）"},
+ {k:"phone",t:"5678（手机号尾号）"}
+];
+function renderRoles(){
+  var box=$("roles");box.innerHTML="";
+  ROLES.forEach(function(r){
+    var pick=S.g3.pick[r.id];
+    var d=el("div","role"+(pick?(pick===r.right?" right":" wrong"):""));
+    var face=el("div","face",r.ini);face.style.background=r.col;d.appendChild(face);
+    d.appendChild(el("div","nm",r.nm));
+    d.appendChild(el("div","need",r.need));
+    CODES.forEach(function(c){
+      var b=el("button","opt"+(pick===c.k?" pick":""),c.t);
+      b.onclick=function(){S.g3.pick[r.id]=c.k;save();renderRoles();checkR3();};
+      d.appendChild(b);
+    });
+    var fb=el("div","fb");
+    if(pick)fb.innerHTML='<span class="'+(pick===r.right?"ok":"no")+'">'+(pick===r.right?"✓ ":"✗ ")+r.fb[pick]+'</span>';
+    d.appendChild(fb);
+    box.appendChild(d);
+  });
+}
+function checkR3(silent){
+  var all=true,right=0,picked=0;
+  ROLES.forEach(function(r){
+    var p=S.g3.pick[r.id];
+    if(p){picked++;if(p===r.right)right++;else all=false;}
+  });
+  if(picked<ROLES.length)all=false;
+  if(silent)return;
+  if(all){say("r3say","三个人都拿到了最合适的码！<b>同一件事，不同的人要解决的问题不一样，所以要用不同的编码。</b>","good");finish(3);}
+  else if(right>0)say("r3say","已经对了 "+right+" 个。还有人选得不太合适，看看他说的反馈。","");
+}
+renderRoles();checkR3(true);
+
+/* ---------- 第 4 关 ---------- */
+function newCode(){var s="";for(var i=0;i<13;i++)s+=Math.floor(Math.random()*10);return s;}
+function renderQR(){
+  var n=21,cell=6;
+  var svg='<svg viewBox="0 0 '+(n*cell)+' '+(n*cell)+'" xmlns="http://www.w3.org/2000/svg">';
+  svg+='<rect width="100%" height="100%" fill="#fff"/>';
+  function finder(x,y){for(var i=0;i<7;i++)for(var j=0;j<7;j++){
+    var edge=(i===0||i===6||j===0||j===6),mid=(i>=2&&i<=4&&j>=2&&j<=4);
+    if(edge||mid)svg+='<rect x="'+((x+j)*cell)+'" y="'+((y+i)*cell)+'" width="'+cell+'" height="'+cell+'" fill="#1f2a44"/>';}}
+  finder(0,0);finder(n-7,0);finder(0,n-7);
+  var c=S.g4.code||"1234567890123",seed=0;
+  for(var i=0;i<c.length;i++)seed=(seed*31+c.charCodeAt(i))%99991;
+  function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+  for(var r=0;r<n;r++)for(var q=0;q<n;q++){
+    var inF=(r<8&&q<8)||(r<8&&q>=n-8)||(r>=n-8&&q<8);
+    if(inF)continue;
+    if(rnd()>0.52)svg+='<rect x="'+(q*cell)+'" y="'+(r*cell)+'" width="'+cell+'" height="'+cell+'" fill="#1f2a44"/>';
+  }
+  return svg+'</svg>';
+}
+function drawQR(){
+  var q=$("qr");q.innerHTML='<div class="scanline"></div>';
+  q.insertAdjacentHTML("afterbegin",renderQR());
+}
+function renderCmp(){
+  var box=$("hcCmp");
+  if(S.g4.t===null){box.innerHTML="";return;}
+  var typed=S.g4.typed||"",h="";
+  for(var i=0;i<13;i++){
+    var ch=typed[i];
+    if(ch===undefined){h+='<span class="g">·</span>';continue;}
+    h+='<span class="'+(ch===S.g4.code[i]?"":"e")+'">'+ch+'</span>';
+  }
+  box.innerHTML=h+'<div style="width:100%;text-align:center;font-size:13px;margin-top:6px" class="'+
+    (S.g4.err===0?"ok":"no")+'">用时 '+S.g4.t+' 秒，'+(S.g4.err===0?"13 位全对":("错了 "+S.g4.err+" 位"))+'</div>';
+}
+function renderVS(){
+  var box=$("vs");
+  if(S.g4.t===null&&S.g4.ts===null){box.innerHTML="";return;}
+  var max=Math.max(S.g4.t||0,S.g4.ts||0,1);
+  box.innerHTML='<h3 style="margin-top:16px">我的实验数据</h3>'+
+   '<div class="vsrow"><span class="lb">手抄数字</span><span class="track"><i style="width:'+((S.g4.t||0)/max*100)+'%;background:#f59e0b"></i></span><span class="val">'+(S.g4.t===null?"—":S.g4.t+" 秒")+'</span></div>'+
+   '<div class="vsrow"><span class="lb">扫码枪</span><span class="track"><i style="width:'+((S.g4.ts||0)/max*100)+'%;background:#10b981"></i></span><span class="val">'+(S.g4.ts===null?"—":S.g4.ts+" 秒")+'</span></div>'+
+   (S.g4.err!==null?'<p class="note">手抄错了 <b>'+S.g4.err+'</b> 位；扫码枪错 <b>0</b> 位。</p>':"");
+}
+function renderG4Auto(){
+  $("g4a").textContent=S.g4.t===null?"—":S.g4.t;
+  $("g4b").textContent=S.g4.err===null?"—":S.g4.err;
+  $("g4c").textContent=S.g4.ts===null?"—":S.g4.ts;
+}
+var G4CHIPS=["不用一个个抄","机器一照就出来","又快又不容易抄错","一眼看不出内容是什么"];
+var ST4CHIPS=["抄着抄着就漏位","抄错了几个数字","数字太长看着眼晕","图形码不知道怎么看"];
+function renderChips(boxId,list,get,set){
+  var box=$(boxId);box.innerHTML="";
+  var arr=get();
+  list.forEach(function(t){
+    var b=el("button","chip"+(arr.indexOf(t)>=0?" on":""),t);
+    b.onclick=function(){
+      var a=get(),i=a.indexOf(t);
+      if(i>=0)a.splice(i,1);else a.push(t);
+      if(set)set(a);
+      save();renderChips(boxId,list,get,set);
+    };
+    box.appendChild(b);
+  });
+}
+function initG4(){
+  if(!S.g4.code)S.g4.code=newCode();
+  if(!S.g4.chips)S.g4.chips=[];
+  if(!S.g4.stuck)S.g4.stuck=[];
+  drawQR();
+  if(S.g4.t!==null){
+    $("hcShow").textContent=S.g4.code;
+    $("hcType").value=S.g4.typed||"";$("hcType").disabled=false;$("btnCheck").disabled=false;
+    $("btnShow").textContent="换一串数字重来";
+    $("hcTimer").textContent=S.g4.t;$("hcBar").style.width="100%";
+  }
+  if(S.g4.ts!==null){
+    $("btnScan").disabled=false;
+    $("outcode").textContent=S.g4.code;
+    say("scanSay","扫码枪扫出来了：<b>"+S.g4.code+"</b>，用时 <b>0.8 秒</b>，一位都没错。","good");
+  }
+  renderCmp();renderVS();renderG4Auto();
+  renderChips("g4chips",G4CHIPS,function(){return S.g4.chips;});
+  renderChips("st4chips",ST4CHIPS,function(){return S.g4.stuck;},
+    function(a){S.st["4"]=a.join("、");});
+}
+$("btnShow").onclick=function(){
+  clearInterval(window.__g4iv);
+  S.g4.code=newCode();S.g4.t=null;S.g4.err=null;S.g4.typed="";S.g4.ts=null;save();
+  drawQR();$("hcCmp").innerHTML="";$("vs").innerHTML="";$("outcode").textContent="";
+  say("scanSay","先完成实验 A，再来扫。","");
+  $("btnScan").disabled=true;
+  $("hcShow").textContent=S.g4.code;
+  $("hcType").value="";$("hcType").disabled=false;$("btnCheck").disabled=false;$("hcType").focus();
+  $("btnShow").textContent="换一串数字重来";
+  var bar=$("hcBar"),tm=$("hcTimer");bar.style.width="0%";tm.textContent="0.0";
+  S.g4._t0=Date.now();
+  window.__g4iv=setInterval(function(){
+    var e=(Date.now()-S.g4._t0)/1000;
+    bar.style.width=Math.min(100,e/20*100)+"%";
+    tm.textContent=e.toFixed(1);
+  },100);
+};
+$("btnCheck").onclick=function(){
+  var typed=$("hcType").value.trim();
+  if(!typed){alert("先把数字抄到框里，再点核对。");return;}
+  clearInterval(window.__g4iv);
+  S.g4.typed=typed;S.g4.t=Math.round((Date.now()-(S.g4._t0||Date.now()))/100)/10;
+  var err=0;for(var i=0;i<13;i++)if(typed[i]!==S.g4.code[i])err++;
+  S.g4.err=err;save();renderCmp();renderG4Auto();
+  $("hcTimer").textContent=S.g4.t;$("hcBar").style.width="100%";
+  $("btnScan").disabled=false;
+  say("scanSay","实验 A 完成。现在点「用扫码枪扫一下」，看机器读同一个包裹要多久。","");
+  renderVS();
+};
+$("btnScan").onclick=function(){
+  var st=$("scanstage");st.classList.add("scanning");
+  $("btnScan").disabled=true;
+  $("outcode").textContent="";
+  say("scanSay","扫码枪正在读图形码……","");
+  setTimeout(function(){
+    st.classList.remove("scanning");
+    S.g4.ts=0.8;save();
+    var node=$("outcode"),code=S.g4.code,i=0;
+    node.textContent="";
+    clearInterval(window.__outiv);
+    window.__outiv=setInterval(function(){
+      node.textContent=code.slice(0,++i);
+      if(i>=code.length){
+        clearInterval(window.__outiv);
+        say("scanSay","扫码枪扫出来了：<b>"+code+"</b>，用时 <b>0.8 秒</b>，一位都没错。","good");
+        renderVS();renderG4Auto();finish(4);
+      }
+    },55);
+  },900);
+};
+initG4();
+
+/* ---------- 第 5 关 ---------- */
+function renderBooks(){
+  var t='<tr><th>书架号</th><th>层号</th><th>类别</th><th>序号</th><th>书名</th></tr>';
+  BOOKS.forEach(function(b){
+    t+='<tr><td class="mono">'+b.s+'</td><td class="mono">'+b.l+'</td><td>'+b.c+'（'+CATNAME[b.c]+'）</td><td class="mono">'+b.n+'</td><td>'+b.t+'</td></tr>';
+  });
+  $("books").innerHTML=t;
+}
+function renderTray(){
+  var box=$("tray");box.innerHTML="";
+  PKEYS.forEach(function(p){
+    var on=S.g5.parts.indexOf(p.k)>=0;
+    var b=el("button","chip"+(on?" on":""),p.label);
+    b.onclick=function(){
+      var i=S.g5.parts.indexOf(p.k);
+      if(i>=0)S.g5.parts.splice(i,1);else S.g5.parts.push(p.k);
+      save();renderTray();renderMycode();
+    };
+    box.appendChild(b);
+  });
+  var vb=$("vals");vb.innerHTML="";
+  PKEYS.forEach(function(p){
+    if(S.g5.parts.indexOf(p.k)<0)return;
+    p.opts.forEach(function(o){
+      var on=S.g5.val[p.k]===o;
+      var b=el("button","chip"+(on?" on":""),p.label+" "+o);
+      b.onclick=function(){S.g5.val[p.k]=o;save();renderTray();renderMycode();};
+      vb.appendChild(b);
+    });
+  });
+}
+function codeStr(){return S.g5.parts.map(function(k){return S.g5.val[k];}).join("-");}
+function renderMycode(){
+  var box=$("mycode");
+  if(!S.g5.parts.length)box.innerHTML='<span class="ph">点左边的零件，拼出你的编码</span>';
+  else box.textContent=codeStr();
+  var ord=$("ord");ord.innerHTML="";
+  S.g5.parts.forEach(function(k,i){
+    var p=null;PKEYS.forEach(function(x){if(x.k===k)p=x;});
+    var row=el("div");
+    row.style.cssText="display:flex;align-items:center;gap:6px;margin-bottom:4px";
+    row.innerHTML='<span style="font-size:13px;color:#5b6785">第 '+(i+1)+' 段：'+p.label+' '+S.g5.val[k]+'</span>';
+    if(i>0){
+      var up=el("button","btn ghost sm","↑");
+      up.onclick=function(){var t=S.g5.parts[i-1];S.g5.parts[i-1]=S.g5.parts[i];S.g5.parts[i]=t;save();renderTray();renderMycode();};
+      row.appendChild(up);
+    }
+    ord.appendChild(row);
+  });
+}
+function matchBooks(){
+  return BOOKS.filter(function(b){
+    for(var i=0;i<S.g5.parts.length;i++){
+      var k=S.g5.parts[i];
+      if(String(b[k])!==String(S.g5.val[k]))return false;
+    }
+    return true;
+  });
+}
+function describe(){
+  var out=[];
+  S.g5.parts.forEach(function(k){
+    if(k==="s")out.push("书架 "+S.g5.val.s);
+    if(k==="l")out.push("第 "+S.g5.val.l+" 层");
+    if(k==="c")out.push(CATNAME[S.g5.val.c]+"类");
+    if(k==="n")out.push("序号 "+S.g5.val.n);
+  });
+  return out.join("、");
+}
+$("btnRobot").onclick=function(){
+  var talk=$("talk");
+  if(!S.g5.parts.length){
+    talk.innerHTML='你还没给我编码呢。<b>先点零件箱里的零件，拼一条编码给我。</b>';return;
+  }
+  var m=matchBooks();
+  var head='我收到的编码是 <b>'+codeStr()+'</b>。我照着它理解：'+describe()+'。';
+  if(m.length===0){
+    talk.innerHTML=head+'<div class="q"><span class="no">图书角里没有符合这个编码的书。</span><br>回去对一对书架号、层号、类别、序号是不是填错了。</div>';
+  }else if(m.length===1){
+    var tip=(S.g5.parts[0]==="n"||S.g5.parts[0]==="c")?
+      '<br><span class="note">小建议：把“位置”（书架号、层号）放在前面，找书会更快。</span>':"";
+    talk.innerHTML=head+'<div class="q"><span class="ok">找到了！就是《'+m[0].t+'》。</span><br>'+
+      '你的编码能<b>准确指向唯一的一本</b>——信息给得刚刚好。'+tip+'</div>';
+    finish(5);
+  }else{
+    var names=m.slice(0,3).map(function(b){return "《"+b.t+"》";}).join("、");
+    talk.innerHTML=head+'<div class="q"><span class="no">有 '+m.length+' 本书都符合，我不确定你要哪一本：'+names+(m.length>3?" 等":"")+'。</span><br>'+
+      '<b>你给的零件还不够。</b>看看这几本书有什么不一样，再补一个能区分它们的零件，重新交给我。</div>';
+  }
+};
+var FORMS=["数字","字母","文字","符号","颜色","图形"];
+function renderForms(){
+  var box=$("forms");box.innerHTML="";
+  FORMS.forEach(function(f){
+    var on=(S.g5.forms||[]).indexOf(f)>=0;
+    var b=el("button","check"+(on?" on":""),f);
+    b.onclick=function(){
+      S.g5.forms=S.g5.forms||[];
+      var i=S.g5.forms.indexOf(f);
+      if(i>=0)S.g5.forms.splice(i,1);else S.g5.forms.push(f);
+      save();renderForms();
+    };
+    box.appendChild(b);
+  });
+}
+renderBooks();renderTray();renderMycode();renderForms();
+
+(function buildSwitch(){
+  var sw=$("switch");
+  if(!sw || document.body.classList.contains("embedded")) return;
+  ["一","二","三"].forEach(function(t,i){
+    var b=el("button","dot",t);
+    b.type="button";
+    b.dataset.n=String(i+1);
+    b.title="学习活动"+t;
+    b.onclick=function(){ showAct(i+1); };
+    sw.appendChild(b);
+  });
+})();
+function wireDone(){
+  $("btnDone1").onclick=function(){
+    if(Object.keys(S.g1.found).length<3){
+      sayDone("done1say","先在快递柜里找到手机短信里的 3 个包裹。","bad"); return;
+    }
+    var a=norm($("g1a").value), b=norm($("g1b").value), c=norm($("g1c").value);
+    if(a.indexOf("架")<0){ sayDone("done1say","第一段再看一看：它和柜门编号最前面那个数是一回事，写「货架号」。","bad"); return; }
+    if(b.indexOf("层")<0){ sayDone("done1say","第二段再看一看：它和柜门编号后面那位是一回事，写「层号」。","bad"); return; }
+    if(c.indexOf("单")<0 && c.indexOf("末")<0 && c.indexOf("后四")<0 && c.indexOf("后4")<0 && c.indexOf("四位")<0 && c.indexOf("4位")<0){
+      sayDone("done1say","第三段再对一对包裹单号的最后 4 位。","bad"); return;
+    }
+    finish(1);
+    sayDone("done1say","这一活动完成。取件码是把货架号、层号、单号末 4 位按规则写成的编码。","good");
+    notifyStep(1);
+  };
+  $("btnDone2").onclick=function(){
+    if(!S.done[2]){ sayDone("done2say","先让规则检验通过，再给新包裹编出能打开 3 号货架第 5 层的取件码。末 4 位前面的 0 不能省。","bad"); return; }
+    var rolesOk=true;
+    [{id:"courier",right:"no"},{id:"user",right:"code"},{id:"staff",right:"phone"}].forEach(function(r){
+      if(S.g3.pick[r.id]!==r.right) rolesOk=false;
+    });
+    if(!rolesOk){ sayDone("done2say","三个人还没有都拿到最合适的码。看一看每个人要解决的问题。","bad"); return; }
+    if(norm($("g3a").value).length<2 || norm($("g3b").value).length<2){
+      sayDone("done2say","把发现那一句补完整。","bad"); return;
+    }
+    finish(3);
+    sayDone("done2say","这一活动完成。同一份数据，要解决的问题不同，就用不同的编码。","good");
+    notifyStep(2);
+  };
+  $("btnDone3").onclick=function(){
+    if(S.g4.ts===null){ sayDone("done3say","先抄一遍数字，再用扫码枪扫一次。","bad"); return; }
+    var good=["不用一个个抄","机器一照就出来","又快又不容易抄错"];
+    var hit=0;
+    (S.g4.chips||[]).forEach(function(t){ if(good.indexOf(t)>=0) hit++; });
+    if(!hit){ sayDone("done3say","根据实验，点选图形码的好处：更快、不用一个个抄、不容易抄错。","bad"); return; }
+    if(!S.done[5]){ sayDone("done3say","把编码交给小码，直到它能找到唯一的一本书。","bad"); return; }
+    var forms=S.g5.forms||[];
+    if(forms.indexOf("数字")<0 || forms.indexOf("图形")<0){
+      sayDone("done3say","呈现方式里请点上「数字」和「图形」。","bad"); return;
+    }
+    if(norm($("g5a").value).length<4){
+      sayDone("done3say","用一句话写下你的编码规则：从左到右每一段代表什么。","bad"); return;
+    }
+    sayDone("done3say","这一活动完成。图形码让机器读得又快又不容易错；编码要能找到唯一的一本书。","good");
+    notifyStep(3);
+  };
+}
+wireDone();
+showAct(pageStep());
+})();
+</script>
+</body>
+</html>

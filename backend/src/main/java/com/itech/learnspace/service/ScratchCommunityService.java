@@ -3,8 +3,11 @@ package com.itech.learnspace.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itech.learnspace.config.ActivityProperties;
+import com.itech.learnspace.entity.CourseLesson;
+import com.itech.learnspace.entity.SysClass;
 import com.itech.learnspace.entity.SysUser;
 import com.itech.learnspace.exception.BusinessException;
+import com.itech.learnspace.repository.CourseLessonRepository;
 import com.itech.learnspace.repository.SysClassRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,14 +53,20 @@ public class ScratchCommunityService {
 
     private final JdbcTemplate jdbcTemplate;
     private final SysClassRepository classRepository;
+    private final CourseLessonRepository lessonRepository;
+    private final ParkService parkService;
     private final ActivityProperties activityProperties;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public ScratchCommunityService(JdbcTemplate jdbcTemplate,
                                    SysClassRepository classRepository,
+                                   CourseLessonRepository lessonRepository,
+                                   ParkService parkService,
                                    ActivityProperties activityProperties) {
         this.jdbcTemplate = jdbcTemplate;
         this.classRepository = classRepository;
+        this.lessonRepository = lessonRepository;
+        this.parkService = parkService;
         this.activityProperties = activityProperties;
     }
 
@@ -201,14 +210,64 @@ public class ScratchCommunityService {
         return !Boolean.FALSE.equals(getSettings().get("enabled"));
     }
 
-    /** 学生侧接口：关闭时拒绝访问；教师/管理员不受影响 */
+    /** 学生端是否可进入：全校开关打开，且已完成本班当前课时。教师不受限。 */
+    public Map<String, Object> settingsFor(SysUser user) {
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.putAll(getSettings());
+        boolean enabled = !Boolean.FALSE.equals(out.get("enabled"));
+        if (isStaff(user)) {
+            out.put("canEnter", Boolean.TRUE);
+            out.put("lessonReady", Boolean.TRUE);
+            out.put("blockReason", "");
+            return out;
+        }
+        String lessonBlock = unfinishedLesson(user);
+        boolean ready = lessonBlock == null;
+        out.put("lessonReady", ready);
+        if (!enabled) {
+            out.put("canEnter", Boolean.FALSE);
+            out.put("blockReason", "老师暂未开放编程作品社区");
+            return out;
+        }
+        out.put("canEnter", ready);
+        out.put("blockReason", ready ? "" : lessonBlock);
+        return out;
+    }
+
+    /** 学生侧接口：未开放或未完成本课则拒绝；教师/管理员不受影响 */
     public void requireOpenForStudent(SysUser user) {
-        if (user != null && ("TEACHER".equals(user.getRole()) || "ADMIN".equals(user.getRole()))) {
+        if (isStaff(user)) {
             return;
         }
         if (!isCommunityOpen()) {
             throw new BusinessException(403, "编程作品社区暂未开放，请等待老师开启");
         }
+        String lessonBlock = unfinishedLesson(user);
+        if (lessonBlock != null) {
+            throw new BusinessException(403, lessonBlock);
+        }
+    }
+
+    private boolean isStaff(SysUser user) {
+        return user != null && ("TEACHER".equals(user.getRole()) || "ADMIN".equals(user.getRole()));
+    }
+
+    /** 未完成本班当前课时时返回提示；已完成返回 null。 */
+    private String unfinishedLesson(SysUser student) {
+        if (student == null || student.getClassId() == null) {
+            return "请先完成本课的学习后再进入编程作品社区";
+        }
+        SysClass clazz = classRepository.findById(student.getClassId()).orElse(null);
+        Long lessonId = clazz == null ? null : clazz.getCurrentLessonId();
+        if (lessonId == null) {
+            return "请先完成本课的学习后再进入编程作品社区";
+        }
+        if (parkService.isLessonCompleted(student.getId(), lessonId)) {
+            return null;
+        }
+        String title = lessonRepository.findById(lessonId).map(CourseLesson::getTitle).orElse("");
+        String name = StringUtils.hasText(title) ? "「" + title + "」" : "本课";
+        return "请先完成" + name + "的学习后再进入编程作品社区";
     }
 
     private Map<String, Object> readSettingsRaw() {

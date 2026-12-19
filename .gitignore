@@ -61,6 +61,7 @@ export/*学情*/
 export/六年级上册第一单元ABC分档/
 export/六年级上册第一单元小测/
 tmp-case-*/
+frontend/.local/
 
 # 带默认口令的本机导出脚本
 database/export_g6_up_unit1_quiz.py

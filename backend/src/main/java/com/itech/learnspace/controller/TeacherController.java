@@ -196,6 +196,13 @@ public class TeacherController {
         return ApiResponse.ok(scaffoldService.classTiers(teacher.getId(), teacher.getRole(), classId));
     }
 
+    @GetMapping("/tiers/events")
+    public ApiResponse<List<Map<String, Object>>> tierEvents(@RequestParam Long studentId) {
+        SysUser teacher = checkTeacher();
+        SysUser student = scaffoldService.requireStudentForTeacher(teacher, studentId);
+        return ApiResponse.ok(scaffoldService.tierHistory(student));
+    }
+
     @PostMapping("/tiers/override")
     public ApiResponse<Map<String, Object>> overrideTier(@RequestBody TierOverrideRequest request) {
         SysUser teacher = checkTeacher();
