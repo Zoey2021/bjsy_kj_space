@@ -593,8 +593,12 @@ const appendActivityParams = (path, act) => {
         ? '&v=20261213h'
       : path.includes('/lessons/g6-up-lesson11/')
         ? '&v=20261219b'
+      : path.includes('/lessons/g6-up-lesson12/')
+        ? '&v=20261225a'
       : path.includes('/lessons/g4-up-lesson10/')
         ? '&v=20261211c'
+      : path.includes('/lessons/g4-up-lesson12/')
+        ? '&v=20261224a'
       : path.includes('/lessons/g4-up-lesson7/')
         ? '&v=20261105a'
       : path.includes('/lessons/g4-up-lesson8/')
@@ -654,7 +658,7 @@ const hideInlineScaffold = computed(() =>
 
 const showActivityHeadTitle = computed(() => {
   const p = String(currentActivity.value?.path || '')
-  return !p.includes('/lessons/g6-up-lesson1/') && !p.includes('/lessons/g4-up-lesson10/')
+  return !p.includes('/lessons/g6-up-lesson1/') && !p.includes('/lessons/g4-up-lesson10/') && !p.includes('/lessons/g4-up-lesson12/')
 })
 
 const iframeActivities = computed(() =>

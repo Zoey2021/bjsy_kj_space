@@ -29,7 +29,7 @@
                 <div class="book-thumb">
                   <img
                     v-if="slot.book.coverUrl"
-                    :src="slot.book.coverUrl"
+                    :src="courseCoverSrc(slot.book.coverUrl)"
                     :alt="slot.book.name"
                     width="160"
                     height="220"
@@ -71,7 +71,7 @@
                 <div class="book-thumb school-thumb">
                   <img
                     v-if="book.coverUrl"
-                    :src="book.coverUrl"
+                    :src="courseCoverSrc(book.coverUrl)"
                     :alt="book.name"
                     width="160"
                     height="220"
@@ -99,7 +99,7 @@
               >
                 <div class="book-thumb school-thumb">
                   <img
-                    :src="slot.coverUrl"
+                    :src="courseCoverSrc(slot.coverUrl)"
                     :alt="slot.label"
                     width="160"
                     height="220"
@@ -129,6 +129,7 @@ import { ElMessage } from 'element-plus'
 import { teacherGetTextbooks } from '../../api'
 import { groupSchoolTextbooks, provincialCourseUrl, openProvincialCourse } from '../../utils/schoolTextbooks'
 import { INTEGRATED_INQUIRY_COURSE } from '../../constants/pblModule'
+import { courseCoverSrc } from '../../utils/courseCover'
 import { isKechuangBook, accountScope, SCOPE_ALL, SCOPE_KECHUANG } from '../../utils/schoolCourseAccess'
 
 const router = useRouter()

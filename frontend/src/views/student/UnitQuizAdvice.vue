@@ -92,7 +92,7 @@
 
       <div class="footer-actions">
         <el-button @click="goQuiz">返回小测页</el-button>
-        <el-button type="primary" @click="goPark">申请游学乐园</el-button>
+        <el-button v-if="!limited2023" type="primary" @click="goPark">申请游学乐园</el-button>
       </div>
     </template>
   </div>
@@ -104,6 +104,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getUnitQuizAdvice } from '../../api'
 import { studentUnitQuizPath } from '../../utils/unitQuiz'
+import { isLimited2023Student } from '../../utils/studentModuleAccess'
 
 const route = useRoute()
 const router = useRouter()
@@ -111,6 +112,7 @@ const lessonId = computed(() => Number(route.params.lessonId))
 const loading = ref(false)
 const data = ref(null)
 const title = ref('第一单元小测')
+const limited2023 = isLimited2023Student()
 
 const goBack = () => {
   if (window.history.length > 1) router.back()

@@ -1,13 +1,5 @@
 <template>
   <div class="sheet">
-    <div class="sheet-head">
-      <h3>本课分档</h3>
-      <div class="tier-pills">
-        <span class="tier-a">A {{ counts.A }}</span>
-        <span class="tier-b">B {{ counts.B }}</span>
-        <span class="tier-c">C {{ counts.C }}</span>
-      </div>
-    </div>
     <div class="legend">
       <span><i class="status-dot login" />已登录</span>
       <span><i class="status-dot help" />需要帮助</span>
@@ -38,7 +30,6 @@
         <template v-if="cell.student">
           <span class="no">
             <span v-if="cell.student.studentNo">{{ cell.student.studentNo }}</span>
-            <b :class="'tier-' + tierOf(cell.student)">{{ tierOf(cell.student) }}</b>
           </span>
           <span class="name">{{ cell.student.realName }}</span>
           <i v-if="cell.student.loggedIn" class="status-dot login" title="已登录" />
@@ -58,16 +49,6 @@ import { CLASS_SEAT_MAPS, SEAT_COLS, SEAT_GRID_COLUMNS, SEAT_ROWS, seatByStudent
 const props = defineProps({
   className: { type: String, default: '' },
   students: { type: Array, default: () => [] }
-})
-
-const tierOf = (student) => (student?.tier === 'A' || student?.tier === 'C' ? student.tier : 'B')
-
-const counts = computed(() => {
-  const tally = { A: 0, B: 0, C: 0 }
-  for (const student of props.students || []) {
-    tally[tierOf(student)] += 1
-  }
-  return tally
 })
 
 const layout = computed(() => {
@@ -119,31 +100,6 @@ const unseated = computed(() => layout.value.unseated)
 
 <style scoped>
 .sheet { color: #1a1a1a; }
-.sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-.sheet-head h3 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: #1a1a1a;
-}
-.tier-pills { display: flex; gap: 6px; }
-.tier-pills span {
-  font-size: 12px;
-  font-weight: 700;
-  border: 1.5px solid #1a1a1a;
-  border-radius: 6px;
-  padding: 2px 8px;
-  background: #fff;
-}
-.tier-a { color: #1d4ed8; }
-.tier-b { color: #334155; }
-.tier-c { color: #c2410c; }
 .legend {
   display: flex;
   gap: 14px;
@@ -199,10 +155,6 @@ const unseated = computed(() => layout.value.unseated)
   gap: 4px;
   align-items: center;
 }
-.no b { font-size: 11px; }
-.tier-A { color: #1d4ed8; }
-.tier-B { color: #334155; }
-.tier-C { color: #c2410c; }
 .name {
   font-size: 13px;
   font-weight: 600;

@@ -12,14 +12,14 @@
       <p class="hint">具体分数仅教师可见。如有疑问，请找张老师聊聊。</p>
       <div class="wait-actions">
         <el-button type="primary" @click="goAdvice">学习建议</el-button>
-        <el-button @click="goPark">申请游学乐园</el-button>
+        <el-button v-if="!limited2023" @click="goPark">申请游学乐园</el-button>
       </div>
     </section>
 
     <section v-else-if="mine?.submitted && !editing" class="wait-card">
       <h2>已提交</h2>
       <p>提交时间：{{ formatTime(mine.submittedAt) }}</p>
-      <p class="hint">系统正在出等级，请点刷新；完成后可申请游学乐园。</p>
+      <p class="hint">{{ limited2023 ? '系统正在出等级，请点刷新。' : '系统正在出等级，请点刷新；完成后可申请游学乐园。' }}</p>
       <div class="wait-actions">
         <el-button @click="load" :loading="loading">刷新状态</el-button>
       </div>
@@ -92,10 +92,12 @@ import { getUnitQuiz, submitUnitQuiz } from '../../api'
 import { hasCarelessAnswers } from '../../utils/carelessFill'
 import { showThinkCarefully } from '../../utils/studentNotice'
 import { studentUnitQuizAdvicePath } from '../../utils/unitQuiz'
+import { isLimited2023Student } from '../../utils/studentModuleAccess'
 
 const route = useRoute()
 const router = useRouter()
 const lessonId = computed(() => Number(route.params.lessonId || route.params.id))
+const limited2023 = isLimited2023Student()
 
 const loading = ref(false)
 const submitting = ref(false)

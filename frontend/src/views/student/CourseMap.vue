@@ -51,7 +51,7 @@
                 @click="openBook(g.key, slot.book)"
               >
                 <div class="book-thumb">
-                  <img v-if="slot.book.coverUrl" :src="slot.book.coverUrl" :alt="slot.book.name" loading="lazy" decoding="async" />
+                  <img v-if="slot.book.coverUrl" :src="courseCoverSrc(slot.book.coverUrl)" :alt="slot.book.name" loading="lazy" decoding="async" />
                   <div v-else class="thumb-placeholder">封面</div>
                   <div v-if="!canOpenVolume(g.key, slot.volume)" class="slot-mask">
                     {{ volumeLockText(g.key, slot.volume) }}
@@ -85,7 +85,7 @@
                 @click="openSchoolBook(book)"
               >
                 <div class="book-thumb school-thumb">
-                  <img v-if="book.coverUrl" :src="book.coverUrl" :alt="book.name" loading="lazy" decoding="async" />
+                  <img v-if="book.coverUrl" :src="courseCoverSrc(book.coverUrl)" :alt="book.name" loading="lazy" decoding="async" />
                   <div v-else class="thumb-placeholder school-ph">本</div>
                   <div v-if="!schoolBookOpen(book)" class="slot-mask">{{ schoolLockText(book) }}</div>
                 </div>
@@ -106,7 +106,7 @@
                 @click="openInquirySlot(slot)"
               >
                 <div class="book-thumb school-thumb">
-                  <img :src="slot.coverUrl" :alt="slot.label" loading="lazy" decoding="async" />
+                  <img :src="courseCoverSrc(slot.coverUrl)" :alt="slot.label" loading="lazy" decoding="async" />
                   <div v-if="!slot.ready" class="slot-mask">资源正在建设中</div>
                 </div>
                 <div class="book-label">{{ slot.label }}</div>
@@ -142,6 +142,7 @@ import { getTextbooks, getMe } from '../../api'
 import { groupSchoolTextbooks, provincialCourseUrl, openProvincialCourse } from '../../utils/schoolTextbooks'
 import { resolveTextbookPdfUrl } from '../../utils/textbookPdf'
 import { INTEGRATED_INQUIRY_COURSE } from '../../constants/pblModule'
+import { courseCoverSrc } from '../../utils/courseCover'
 import {
   detectEnrollmentYear,
   getGradeAccess,

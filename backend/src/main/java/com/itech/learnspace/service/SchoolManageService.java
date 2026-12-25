@@ -456,18 +456,42 @@ public class SchoolManageService {
         if (StringUtils.hasText(req.getRealName())) {
             user.setRealName(req.getRealName().trim());
         }
-        if (StringUtils.hasText(req.getUsername())) {
-            String username = req.getUsername().trim();
-            userRepository.findByUsername(username).ifPresent(other -> {
+        Long targetClassId = req.getClassId() != null ? req.getClassId() : user.getClassId();
+        SysClass targetClass = targetClassId == null ? null : classRepository.findById(targetClassId)
+                .orElseThrow(() -> new BusinessException("班级不存在"));
+        String oldUsername = user.getUsername();
+        String requestedUsername = StringUtils.hasText(req.getUsername()) ? req.getUsername().trim() : oldUsername;
+        boolean usernameEdited = StringUtils.hasText(req.getUsername()) && !requestedUsername.equals(oldUsername);
+        Integer newNo = parseOptionalStudentNo(req.getStudentNo());
+        String oldNo = PretestG4Service.parseStudentNo(oldUsername);
+        boolean noChanged = newNo != null && !String.valueOf(newNo).equals(oldNo);
+        if (noChanged) {
+            if (targetClass == null) {
+                throw new BusinessException("请先选择班级，再改学号");
+            }
+            String want = String.valueOf(newNo);
+            for (SysUser other : loadStudentsOfClass(targetClassId)) {
+                if (!other.getId().equals(id) && want.equals(PretestG4Service.parseStudentNo(other.getUsername()))) {
+                    throw new BusinessException("该班已有学号 " + want);
+                }
+            }
+            String next = rebuildStudentUsername(usernameEdited ? requestedUsername : oldUsername,
+                    targetClass.getName(), newNo);
+            userRepository.findByUsername(next).ifPresent(other -> {
                 if (!other.getId().equals(id)) {
                     throw new BusinessException("账号已存在");
                 }
             });
-            user.setUsername(username);
+            user.setUsername(next);
+        } else if (usernameEdited) {
+            userRepository.findByUsername(requestedUsername).ifPresent(other -> {
+                if (!other.getId().equals(id)) {
+                    throw new BusinessException("账号已存在");
+                }
+            });
+            user.setUsername(requestedUsername);
         }
         if (req.getClassId() != null) {
-            classRepository.findById(req.getClassId())
-                    .orElseThrow(() -> new BusinessException("班级不存在"));
             if (!req.getClassId().equals(user.getClassId())) {
                 ensureClassCapacity(req.getClassId(), 1);
             }

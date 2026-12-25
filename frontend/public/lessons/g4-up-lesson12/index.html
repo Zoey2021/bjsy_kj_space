@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第12课 编码长度与信息量</title>
+<style>
+:root{
+  --bg:#f3f6fb; --card:#fff; --ink:#1f2a44; --sub:#5b6785; --line:#e3e9f3;
+  --blue:#2f6fed; --blue-d:#1c4fc4; --orange:#f59e0b; --green:#10b981; --red:#ef4444;
+  --purple:#7c5cf0; --soft:#eef3fd; --shadow:0 6px 20px rgba(31,42,68,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;line-height:1.7}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3,h4,p{margin:0}
+header{position:sticky;top:0;z-index:20;background:rgba(243,246,251,.94);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-bottom:18px}
+.hd{max-width:1040px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hd h1{font-size:19px;font-weight:700}
+.hd .tag{font-size:13px;color:var(--sub)}
+.steps{display:flex;gap:8px;margin-left:auto;align-items:center}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:#fff;
+  color:var(--sub);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:.2s;padding:0;font-family:inherit}
+.dot:hover{border-color:var(--blue);color:var(--blue)}
+.dot.cur{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.08)}
+.dot.ok{background:var(--green);border-color:var(--green);color:#fff}
+.dot.lock{opacity:.45;cursor:not-allowed}
+.btn{border:0;background:var(--blue);color:#fff;font-size:15px;font-weight:600;padding:9px 16px;
+  border-radius:10px;cursor:pointer;transition:.15s;font-family:inherit}
+.btn:hover{background:var(--blue-d)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--sub);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn.sm{font-size:14px;padding:6px 12px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.lv{display:none;animation:fade .35s}
+.lv.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lvhead{background:linear-gradient(120deg,#e8f0ff,#f4f8ff);border:1px solid #d7e3fb;
+  border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.lvhead .no{display:inline-block;background:var(--blue);color:#fff;font-size:13px;font-weight:700;
+  padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.lvhead h2{font-size:22px;margin-bottom:6px}
+.lvhead p{color:var(--sub);font-size:15.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;
+  box-shadow:var(--shadow);margin-bottom:16px}
+.card h3{font-size:17px;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .n{background:var(--soft);color:var(--blue);font-size:13px;padding:2px 9px;border-radius:99px}
+.hint{background:#fff8eb;border:1px dashed #f2c97a;color:#8a5a00;font-size:15.5px;
+  padding:10px 14px;border-radius:12px;margin:10px 0}
+.hint b{color:#6b4200}
+.note{color:var(--sub);font-size:15.5px}
+.q{font-size:16.5px;font-weight:600;margin-top:16px;color:var(--ink)}
+.cnt{margin-top:12px;font-size:16px;font-weight:600;color:var(--sub)}
+.cnt b{font-family:"SF Mono",Menlo,monospace;color:var(--orange);font-size:19px;margin:0 3px}
+.say{margin-top:12px;min-height:46px;border-radius:12px;padding:11px 14px;font-size:15px;
+  background:#f7f9fc;border:1px solid var(--line)}
+.say:empty{display:none}
+.say.good{background:#eafaf3;border-color:#a7e3c8;color:#0b6b4a}
+.say.bad{background:#fdeeee;border-color:#f5bcbc;color:#a12323}
+.ok{color:var(--green);font-weight:700}
+.no{color:var(--red);font-weight:700}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:2px solid #cfdcf5;background:#fff;border-radius:10px;padding:9px 14px;font-size:15px;
+  cursor:pointer;font-family:inherit;color:var(--ink);font-weight:600}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.sent{font-size:16px;margin-top:10px}
+.slotword{display:inline-block;min-width:96px;text-align:center;border-bottom:2px solid var(--blue);
+  color:var(--blue-d);font-weight:700;padding:0 6px;margin:0 4px}
+.slotword:empty::before{content:"？";color:#b9c8e6}
+
+/* ===== 第 1 关 车票 ===== */
+.ticket{position:relative;max-width:620px;margin:14px auto 0;background:linear-gradient(180deg,#e9f6f4,#dff1ef);
+  border:2px solid #c7e4e0;border-radius:14px;padding:16px 18px 12px;font-size:14px;color:#22313f;
+  box-shadow:0 8px 22px rgba(31,42,68,.1)}
+.tk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tk-main{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.tk-st{font-size:22px;font-weight:800;letter-spacing:1px;min-width:0}
+.tk-st small{display:block;font-size:12.5px;font-weight:400;color:#5b6785;letter-spacing:0}
+.tk-arrow{flex:1;text-align:center;font-size:14px;color:#5b6785;min-width:0}
+.tk-row{display:flex;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+.tk-mid{display:flex;gap:12px;margin-top:10px;align-items:flex-start}
+.tk-left{flex:1;min-width:0}
+.tk-id{font-size:17px;font-weight:700;letter-spacing:1px;margin-top:8px}
+.tk-dash{border:1.5px dashed #6b8a86;border-radius:6px;padding:6px 8px;margin-top:10px;font-size:13.5px;text-align:center;color:#3c5a56}
+.tk-qr{width:96px;height:96px;flex:0 0 96px;background:#fff;border-radius:6px;padding:5px}
+.tk-qr svg{width:100%;height:100%;display:block}
+.tk-bottom{margin-top:10px;background:#8fd3cb;border-radius:6px;padding:6px 10px;font-size:13.5px;
+  font-weight:700;letter-spacing:1px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hot{border:2px solid transparent;border-radius:8px;padding:2px 5px;margin:-2px -5px;cursor:pointer;
+  transition:.18s;display:inline-block}
+.hot:hover{background:rgba(47,111,237,.1);border-color:#b9cdf5}
+.hot.picked{background:rgba(239,68,68,.12);border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.12)}
+.hot.right{background:rgba(16,185,129,.14);border-color:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.14)}
+.hot.wrong{background:rgba(245,158,11,.16);border-color:var(--orange)}
+.codelist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.codebox{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer;transition:.18s}
+.codebox:hover{border-color:var(--blue)}
+.codebox.sel{border-color:var(--blue);background:var(--soft)}
+.codebox .cd{font-family:"SF Mono",Menlo,Consolas,monospace;font-weight:700;font-size:15px;color:var(--blue-d);
+  word-break:break-all}
+.codebox .lb{font-size:13.5px;color:var(--sub);margin-top:2px}
+.codebox .got{margin-top:6px;font-size:14.5px;min-height:20px;color:var(--sub)}
+.codebox.done{border-color:var(--green);background:#f4fdf9}
+.codebox.done .got{color:#0b6b4a;font-weight:600}
+.infos{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.info{border:2px solid #cfdcf5;background:#fff;border-radius:10px;padding:9px 14px;font-size:15px;
+  cursor:pointer;font-weight:600;font-family:inherit;color:var(--ink);text-align:left}
+.info:hover{border-color:var(--blue);color:var(--blue)}
+.info.used{opacity:.35;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--sub);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+
+/* ===== 第 2 关 门牌 / 身份证 / 公交 ===== */
+.plates2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.plate2{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff;text-align:center}
+.plate2 .who{font-size:15.5px;color:var(--sub);margin-bottom:8px}
+.wood{display:inline-block;background:linear-gradient(180deg,#f6dfb6,#e7c48c);border:3px solid #b9834a;
+  border-radius:12px;padding:10px 26px;font-family:"SF Mono",Menlo,monospace;font-size:30px;font-weight:800;
+  color:#1aa39a;letter-spacing:3px;box-shadow:0 4px 0 #9a6a38}
+.plate2 .read{margin-top:10px;font-size:15px;min-height:22px;color:var(--sub)}
+.lenlab{display:inline-block;background:var(--soft);color:var(--blue-d);font-size:14px;font-weight:700;
+  border-radius:99px;padding:2px 10px;margin-top:6px}
+.floorbox{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff;margin-top:12px}
+.seg{display:inline-flex;border:2px solid #cfdcf5;border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:8px 15px;font-size:15px;font-weight:700;cursor:pointer;
+  font-family:inherit;color:var(--sub);border-right:1px solid #e3e9f3}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--blue);color:#fff}
+.capbar{margin-top:12px;font-size:15.5px}
+.capbar .rng{font-family:"SF Mono",Menlo,monospace;font-weight:700;color:var(--blue-d);font-size:16px}
+.bldg{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.bldg i{width:34px;height:30px;border-radius:6px;border:2px solid #cfdcf5;background:#fff;display:flex;
+  align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:700;color:var(--sub)}
+.bldg i.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.bldg i.cant{border-color:var(--red);color:var(--red);background:#fef6f6}
+.slider{width:100%;margin-top:12px;accent-color:var(--blue)}
+.bigcode{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:22px;font-weight:800;letter-spacing:3px;
+  background:#1f2a44;color:#fff;border-radius:12px;padding:10px;text-align:center;min-height:50px;margin-top:10px}
+.bigcode.err{background:#a12323}
+.idcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.idc{border:2px solid #cfdcf5;border-radius:12px;padding:12px;background:#fff;transition:.18s}
+.idc:hover{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,111,237,.12)}
+.idc .yr{font-size:15px;color:var(--sub)}
+.idc .out{font-family:"SF Mono",Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:2px;
+  color:var(--blue-d);margin-top:6px}
+.idc .out.wait{font-family:inherit;font-size:15.5px;font-weight:600;color:var(--blue);letter-spacing:0}
+.idc.clash{border-color:var(--red);background:#fef6f6}
+.idc.clash .out{color:var(--red)}
+.idc .tip{font-size:14.5px;margin-top:4px;min-height:18px}
+.buses{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.bus{border:2px solid var(--line);border-radius:14px;padding:12px;background:#fff;text-align:center}
+.bus svg{width:100%;height:92px;display:block}
+.bus .no2{font-family:"SF Mono",Menlo,monospace;font-size:19px;font-weight:800;color:var(--red);
+  background:#fff;border:2px solid var(--line);border-radius:8px;display:inline-block;padding:2px 10px;margin-top:6px}
+.bus .cap{font-size:15px;color:var(--sub);margin-top:6px}
+
+/* ===== 第 3 关 剧院 ===== */
+.halls{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.hall{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.hall h4{font-size:16.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hall h4 .cap{font-size:15px;color:var(--sub);font-weight:400}
+.alloc{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}
+.alloc .fld{display:flex;align-items:center;gap:8px}
+.alloc .fld span{font-size:15.5px;color:var(--sub)}
+.verdict{margin-top:10px;font-size:15.5px;border-radius:10px;padding:8px 12px;background:#f7f9fc;border:1px solid var(--line)}
+.verdict.good{background:#eafaf3;border-color:#a7e3c8;color:#0b6b4a}
+.verdict.bad{background:#fdeeee;border-color:#f5bcbc;color:#a12323}
+.verdict.warn{background:#fff8eb;border-color:#f2c97a;color:#8a5a00}
+.hall.good{border-color:var(--green);background:#f6fdfa}
+.hall.bad{border-color:var(--red)}
+.total{font-size:15.5px;color:var(--sub);margin-top:8px}
+.total b{color:var(--blue-d);font-size:16px;font-family:"SF Mono",Menlo,monospace}
+.seatwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.seatpane{border:2px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.seatpane .ttl{font-size:15.5px;font-weight:700;margin-bottom:6px}
+.seatpane .code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:18px;font-weight:800;letter-spacing:2px;
+  background:#1f2a44;color:#fff;border-radius:10px;padding:8px;text-align:center;word-break:break-all}
+.seatpane.long .code{font-size:15px;letter-spacing:1px}
+.seatpane .rule{font-size:14.5px;color:var(--sub);margin-top:6px}
+.seatgrid{display:grid;gap:4px;margin-top:10px}
+.seatgrid .r{display:flex;gap:4px;align-items:center}
+.seatgrid .r span{width:22px;font-size:13px;color:var(--sub);text-align:right;flex:0 0 22px}
+.seatgrid .r i{flex:1;height:18px;border-radius:4px;background:#d94a4a;cursor:pointer;display:block;
+  border:1px solid #b93636;transition:.12s}
+.seatgrid .r i:hover{transform:scale(1.25);background:#ff7a7a}
+.seatgrid .r i.hit{background:var(--green);border-color:#0a8f68}
+.seatgrid .r i.miss{background:#8b96ad;border-color:#6d7890}
+.seatpane .tm{font-size:15.5px;color:var(--sub);margin-top:8px}
+.seatpane .tm b{font-family:"SF Mono",Menlo,monospace;color:var(--orange);font-size:15px}
+.vs{margin-top:12px}
+.vsrow{display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:6px}
+.vsrow .lb{width:96px;color:var(--sub)}
+.vsrow .track{flex:1;height:20px;background:#eef2f8;border-radius:99px;overflow:hidden}
+.vsrow .track i{display:block;height:100%;border-radius:99px;width:0;transition:width .6s}
+.vsrow .val{width:84px;text-align:right;font-weight:700;font-family:"SF Mono",Menlo,monospace}
+
+/* ===== 第 4 关 作业命名 ===== */
+.files{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+.file{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;
+  background:#fff;font-size:15px;cursor:pointer;transition:.15s}
+.file:hover{border-color:var(--blue);background:var(--soft)}
+.file .ic{width:20px;height:16px;border-radius:3px;background:#1e8f5a;flex:0 0 20px;position:relative}
+.file .ic::after{content:"X";position:absolute;inset:0;color:#fff;font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+.file.done{opacity:.4;cursor:default}
+.file.hit{border-color:var(--green);background:#f4fdf9}
+.file.miss{border-color:var(--red);background:#fef6f6}
+.file .nm{word-break:break-all}
+.parts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.parts .seg2{border-radius:8px;padding:5px 10px;font-family:"SF Mono",Menlo,monospace;font-weight:800;
+  font-size:15px;color:#fff}
+.fname{margin-top:12px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:16px;font-weight:700;
+  background:#1f2a44;color:#fff;border-radius:12px;padding:10px 12px;word-break:break-all;text-align:center}
+
+.end{display:none;text-align:center;padding:34px 20px}
+.end.on{display:block;animation:fade .4s}
+.end .big{font-size:32px;font-weight:800;color:var(--blue-d);margin-bottom:8px}
+.nextbar{display:none;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  background:#eafaf3;border:1px solid #a7e3c8;border-radius:14px;padding:14px 18px;margin-bottom:16px;
+  font-size:15px;font-weight:600;color:#0b6b4a}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.cf{position:absolute;width:10px;height:14px;border-radius:2px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+.findcard{text-align:left;background:#fff;border:2px solid #cfe0ff;border-radius:16px;padding:18px 20px;margin-top:16px}
+.findcard dl{margin:0;display:grid;grid-template-columns:96px 1fr;gap:10px 16px;font-size:15.5px}
+.findcard dt{color:var(--sub);font-weight:600}
+.findcard dd{margin:0}
+@media(max-width:760px){
+  .codelist,.plates2,.idcards,.buses,.seatwrap{grid-template-columns:1fr}
+  .hd h1{font-size:17px}
+  .tk-st{font-size:18px}
+}
+@media(max-width:560px){
+  .ticket{padding:12px 10px;font-size:13px}
+  .tk-st{font-size:16px;letter-spacing:0}
+  .tk-st small{font-size:11px}
+  .tk-arrow{font-size:13px}
+  .tk-id{font-size:14px;letter-spacing:0}
+  .tk-qr{width:72px;height:72px;flex:0 0 72px}
+  .tk-bottom{font-size:12.5px;letter-spacing:0}
+  .seatgrid .r span{width:18px;flex:0 0 18px;font-size:11.5px}
+  .seatgrid .r i{height:16px}
+}
+body.embedded header{display:none}
+body.embedded .lvhead{display:none}
+body.embedded .wrap{padding-top:4px}
+body.embedded .nextbar{display:none!important}
+@media print{
+  header,.btn,.no-print{display:none!important}
+  body{background:#fff}
+  .lv{display:none!important}
+  .end{display:block!important}
+  .wrap{max-width:none;padding:0}
+  .findcard{border-color:#999}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div>
+      <h1>编码长度与信息量 · 探究闯关</h1>
+      <div class="tag">四年级信息科技 · 第 12 课 · 边试边发现</div>
+    </div>
+    <div class="steps" id="dots"></div>
+    <button class="btn ghost sm" id="btnPrint">打印我的记录</button>
+    <button class="btn ghost sm" id="btnReset">重新开始</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 第 1 关 活动一 观察能手 ============ -->
+<section class="lv on" id="lv1">
+  <div class="lvhead">
+    <span class="no">探究一</span>
+    <h2>车票上的密码</h2>
+    <p>圈出票面上的编码，再说说每个编码表示什么。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">第 1 步</span>圈出凭证上的编码</h3>
+    <p class="note">点击票面上你觉得是编码的部分。圈错了可以再点一下取消。</p>
+    <div class="ticket" id="ticket">
+      <div class="tk-top">
+        <span class="hot mono" data-k="pn" style="color:#e0352b;font-weight:800;font-size:17px">6750974V5</span>
+        <span class="note" style="font-size:13.5px">报销凭证</span>
+      </div>
+      <div class="tk-main">
+        <div class="tk-st hot" data-k="from">长兴南<small>Changxingnan</small></div>
+        <div class="tk-arrow"><span class="hot mono" data-k="train" style="font-size:19px;font-weight:800;color:#22313f">Z176</span></div>
+        <div class="tk-st hot" data-k="to" style="text-align:right">哈尔滨西<small>Ha'erbinxi</small></div>
+      </div>
+      <div class="tk-row">
+        <span class="hot" data-k="date">2023年02月15日 08:59开</span>
+        <span class="hot mono" data-k="seat" style="font-weight:700">17车003号</span>
+      </div>
+      <div class="tk-row">
+        <span class="hot" data-k="price">¥ 374.0元</span>
+        <span class="hot" data-k="cls">新空调直达硬座</span>
+      </div>
+      <div class="tk-row"><span class="hot" data-k="rule">限乘当日当次车</span></div>
+      <div class="tk-mid">
+        <div class="tk-left">
+          <div class="tk-id"><span class="hot mono" data-k="idno">330522 ********</span>
+            <span class="hot" data-k="name">4538 小明</span></div>
+          <div class="tk-dash"><span class="hot" data-k="tel">买票请到12306 发货请到95306</span><br>中国铁路祝您旅途愉快</div>
+        </div>
+        <div class="tk-qr hot" data-k="qr" id="qrBox"></div>
+      </div>
+      <div class="tk-bottom"><span class="hot mono" data-k="long">7405317767438250974V5</span><span>长兴南售</span></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:rgba(239,68,68,.25);border:2px solid var(--red)"></i>你圈的</span>
+      <span><i style="background:rgba(16,185,129,.25);border:2px solid var(--green)"></i>确实是编码</span>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn" id="btnCheck1">我圈好了，看对不对</button>
+      <button class="btn ghost sm" id="btnClear1">全部取消重圈</button>
+    </div>
+    <div class="say" id="a1say">先在票面上点一点。</div>
+  </div>
+
+  <div class="card" id="card1b" style="opacity:.45">
+    <h3><span class="n">第 2 步</span>每个编码里藏着什么信息</h3>
+    <p class="note">先点上面一个编码，再点下面一条信息，把它们配起来。</p>
+    <div class="codelist" id="codelist"></div>
+    <div class="infos" id="infos"></div>
+    <div class="say" id="a1say2">圈对全部编码后，这里才能用。</div>
+  </div>
+
+  <div class="card" id="card1c" style="opacity:.45">
+    <h3><span class="n">发现</span>你的发现</h3>
+    <div class="sent">
+      编码中是蕴含着信息的，编码的 <span class="slotword" id="f1a"></span> 不同，所包含的信息也 <span class="slotword" id="f1b"></span> 。
+    </div>
+    <div class="chips" id="f1chipsA"></div>
+    <div class="chips" id="f1chipsB"></div>
+    <div class="say" id="a1say3"></div>
+  </div>
+</section>
+
+<!-- ============ 第 2 关 比一比 / 看一看 ============ -->
+<section class="lv" id="lv2">
+  <div class="lvhead">
+    <span class="no">探究二</span>
+    <h2>901 和 0901</h2>
+    <p>两个门牌都表示 9 楼 1 室，看看它们哪里不一样。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">第 1 步</span>读门牌</h3>
+    <div class="plates2">
+      <div class="plate2">
+        <div class="who">张同学家的门牌号</div>
+        <div class="wood">901</div>
+        <div class="lenlab" id="len1">位数：？</div>
+        <div class="read" id="read1">这个门牌编码里有什么信息？</div>
+      </div>
+      <div class="plate2">
+        <div class="who">阿姨家的门牌号</div>
+        <div class="wood">0901</div>
+        <div class="lenlab" id="len2">位数：？</div>
+        <div class="read" id="read2">同样是 9 楼 1 室。</div>
+      </div>
+    </div>
+    <p class="q">901 里能读出什么信息？</p>
+    <div class="chips" id="c2read"></div>
+    <p class="q">两个门牌号哪里不一样？</p>
+    <div class="chips" id="c2diff"></div>
+    <div class="say" id="a2say">先在上面选一选。</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">第 2 步</span>楼层编码用几位</h3>
+    <p class="note">门牌号前面几位表示楼层。切换位数，看最多能表示几层。</p>
+    <div class="floorbox">
+      <div class="seg" id="segFloor">
+        <button data-n="1">1 位</button><button data-n="2">2 位</button><button data-n="3">3 位</button>
+      </div>
+      <div class="capbar">能表示的楼层：<span class="rng" id="floorRange">0 ~ 9</span>（共 <b id="floorCnt">10</b> 层）</div>
+      <div class="bldg" id="bldg"></div>
+      <input type="range" class="slider" id="floorSlider" min="1" max="30" value="9">
+      <div class="note">第 <b id="floorNow">9</b> 层的门牌：</div>
+      <div class="bigcode" id="floorCode">901</div>
+      <div class="say" id="a2say2">拖一拖滑块，再切换位数试试。</div>
+    </div>
+    <div class="hint"><b>小挑战：</b>这栋楼最高有 25 层，要给每一层都编上门牌号，楼层至少要用几位？</div>
+    <div class="chips" id="c2need"></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">第 3 步</span>身份证为什么从 15 位变成 18 位</h3>
+    <p class="note">身份证从 15 位变成 18 位。切换年份位数，看两个年份会不会撞号。</p>
+    <div class="seg" id="segYear">
+      <button data-n="2">2 位</button><button data-n="4">4 位</button>
+    </div>
+    <div class="idcards" id="idcards"></div>
+    <div class="say" id="a2say3">先分别点一点两个年份。</div>
+    <p class="q">322 路和 K322 路起点终点都一样，多出的 K 表示什么？</p>
+    <div class="buses" id="buses"></div>
+    <div class="chips" id="c2bus"></div>
+    <div class="say" id="a2say4"></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">发现</span>你的发现</h3>
+    <div class="sent">
+      通常在编码符号相同的情况下，编码长度增加，信息量 <span class="slotword" id="f2a"></span> 。
+    </div>
+    <div class="chips" id="f2chipsA"></div>
+    <p class="q">信息量不够用时，编码长度怎么办？</p>
+    <div class="sent">
+      信息量不足时，可以 <span class="slotword" id="f2b"></span> 编码长度。
+    </div>
+    <div class="chips" id="f2chipsB"></div>
+    <div class="say" id="a2say5">两个空都选一选。</div>
+    <div class="say" id="a2say5x"></div>
+  </div>
+</section>
+
+<!-- ============ 第 3 关 活动二 剧院座位编码 ============ -->
+<section class="lv" id="lv3">
+  <div class="lvhead">
+    <span class="no">探究三</span>
+    <h2>剧院座位编码</h2>
+    <p>给三个演出厅定座位编码的长度。位数要够用，也不要太长。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">第 1 步</span>给三个演出厅定编码长度</h3>
+    <p class="note">给「排数」「座位数」各选几位。位数不够表示不下，位数多了又太长。</p>
+    <div class="halls" id="halls"></div>
+    <div class="say" id="a3say">三个演出厅都调到「刚刚好」，才算完成。</div>
+  </div>
+
+  <div class="card" id="card3b" style="opacity:.45">
+    <h3><span class="n">第 2 步</span>如果统统都给 10 位呢</h3>
+    <p class="note">有人说统统给 10 位，信息量肯定够。真的吗？点「开始找」，在两张图上分别找到编码对应的座位。</p>
+    <div style="margin-top:10px">
+      <button class="btn" id="btnGoSeat">开始找</button>
+      <button class="btn ghost sm" id="btnSeatReset">重新来一次</button>
+    </div>
+    <div class="seatwrap">
+      <div class="seatpane" id="paneShort">
+        <div class="ttl">演出厅 A · 3 位编码</div>
+        <div class="code" id="codeShort">314</div>
+        <div class="rule" id="ruleShort">第 1 位表示排，后 2 位表示座位</div>
+        <div class="seatgrid" id="gridShort"></div>
+        <div class="tm">用时 <b id="tmShort">—</b></div>
+      </div>
+      <div class="seatpane long" id="paneLong">
+        <div class="ttl">演出厅 A · 10 位编码</div>
+        <div class="code" id="codeLong">0000300014</div>
+        <div class="rule" id="ruleLong">前 5 位表示排，后 5 位表示座位</div>
+        <div class="seatgrid" id="gridLong"></div>
+        <div class="tm">用时 <b id="tmLong">—</b></div>
+      </div>
+    </div>
+    <div class="vs" id="vsBox" style="display:none">
+      <div class="vsrow"><span class="lb">3 位编码</span><span class="track"><i id="barS" style="background:var(--green)"></i></span><span class="val" id="valS">—</span></div>
+      <div class="vsrow"><span class="lb">10 位编码</span><span class="track"><i id="barL" style="background:var(--orange)"></i></span><span class="val" id="valL">—</span></div>
+    </div>
+    <div class="say" id="a3say2">先点「开始找」。</div>
+  </div>
+
+  <div class="card" id="card3c" style="opacity:.45">
+    <h3><span class="n">发现</span>你的发现</h3>
+    <div class="sent">
+      编码长度过长，实际使用起来会很 <span class="slotword" id="f3a"></span> 。
+    </div>
+    <div class="chips" id="f3chipsA"></div>
+    <div class="sent" style="margin-top:14px">
+      编码长度 <span class="slotword" id="f3b"></span> 越长越好。在生活中，要根据实际需要的信息量确定合适的编码长度。
+    </div>
+    <div class="chips" id="f3chipsB"></div>
+    <div class="say" id="a3say3"></div>
+  </div>
+</section>
+
+<!-- ============ 第 4 关 活动三 作业命名编码 ============ -->
+<section class="lv" id="lv4">
+  <div class="lvhead">
+    <span class="no">探究四</span>
+    <h2>给作业起个好名字</h2>
+    <p>先从乱名字里找一份作业，再定一套统一的命名规则。</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">第 1 步</span>从乱名字里找作业</h3>
+    <p class="note">找出「<b>四年级（3）班 21 号同学第 8 课的作业</b>」，只能一个一个点开看。</p>
+    <div class="files" id="filesMessy"></div>
+    <div class="cnt">翻了 <b id="flipN">0</b> 个文件</div>
+    <div class="say" id="a4say">点开文件找一找。</div>
+  </div>
+
+  <div class="card" id="card4b" style="opacity:.45">
+    <h3><span class="n">第 2 步</span>定一套命名规则</h3>
+    <p class="note">给「班级」「学号」「节次」各选一个合适的位数。</p>
+    <div class="halls" id="fields"></div>
+    <div class="note">这份作业的文件名：</div>
+    <div class="fname" id="fname">—</div>
+    <div class="say" id="a4say2">三项都调到「刚刚好」。</div>
+  </div>
+
+  <div class="card" id="card4c" style="opacity:.45">
+    <h3><span class="n">第 3 步</span>再找一次</h3>
+    <p class="note">大家都按你的规则命名了。再找出那份作业。</p>
+    <div class="files" id="filesTidy"></div>
+    <div class="cnt">翻了 <b id="flipN2">0</b> 个文件</div>
+    <div class="say" id="a4say3">找一找。</div>
+  </div>
+
+  <div class="card" id="card4d" style="opacity:.45">
+    <h3><span class="n">发现</span>你的发现</h3>
+    <div class="sent">
+      给作业定一套统一规则的编码，作业文件就变得 <span class="slotword" id="f4a"></span> ，找起来也 <span class="slotword" id="f4b"></span> 。
+    </div>
+    <div class="chips" id="f4chipsA"></div>
+    <div class="chips" id="f4chipsB"></div>
+    <div class="say" id="a4say4"></div>
+  </div>
+</section>
+
+<!-- ============ 通关 ============ -->
+<section class="end" id="end">
+  <div class="big">四个活动全部完成！</div>
+  <p class="note">四个探究都做完了。下面可以看看自己的记录。</p>
+  <div class="findcard">
+    <h3 style="margin-bottom:12px">我的探究记录</h3>
+    <dl id="rec"></dl>
+  </div>
+</section>
+
+<div id="selftest-result" style="display:none"></div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+var LS="l12_v1";
+
+/* ================= 数据 ================= */
+/* 第 1 关：票面上的可点区域。code=true 的是编码 */
+var HOT={
+  pn:{code:true,show:"6750974V5",label:"票号",info:"it"},
+  train:{code:true,show:"Z176",label:"列车车次编号",info:"it"},
+  seat:{code:true,show:"17车003号",label:"座位号",info:"it"},
+  idno:{code:true,show:"330522 ********",label:"身份证号码",info:"it"},
+  qr:{code:true,show:"二维码",label:"二维码",info:"it"},
+  long:{code:true,show:"7405317767438250974V5",label:"票面底部的一长串",info:"it"},
+  from:{code:false,why:"「长兴南」是站名，是用文字写出来的，不是编码。"},
+  to:{code:false,why:"「哈尔滨西」也是站名。"},
+  date:{code:false,why:"这是乘车日期和时间，写出来是给人看的，不是编码。"},
+  price:{code:false,why:"这是票价。"},
+  cls:{code:false,why:"「新空调直达硬座」是席别，用文字写的。"},
+  rule:{code:false,why:"这是乘车规定，是一句话。"},
+  name:{code:false,why:"「小明」是姓名，会重名，不能当编码。"},
+  tel:{code:false,why:"12306、95306 是服务电话，不是这张票的编码。"}
+};
+var CODES=["pn","train","seat","idno","qr","long"];
+var INFOS=[
+ {id:"who",t:"这张票是谁的"},
+ {id:"which",t:"坐的是哪一趟车"},
+ {id:"where",t:"坐在哪节车厢、哪个座位"},
+ {id:"no",t:"这张票的编号"},
+ {id:"all",t:"机器一扫，票上的信息全能读出来"},
+ {id:"more",t:"把票号、车次、日期等合在一起的一长串"}
+];
+var INFO_OF={pn:"no",train:"which",seat:"where",idno:"who",qr:"all",long:"more"};
+
+/* 第 2 关 */
+var C2READ=[["9楼1室",true],["9号楼1单元",false],["第901号房间",false],["9路1号车",false]];
+var C2DIFF=[["位数不一样",true],["数字大小不一样",false],["表示的意思不一样",false],["颜色不一样",false]];
+var C2NEED=[["1 位",false],["2 位",true],["3 位",false]];
+var C2BUS=[["这辆车有空调",true],["这辆车跑得更快",false],["这辆车更大",false],["这辆车是新的",false]];
+var F2A=["扩增","减少","不变"],F2A_RIGHT="扩增";
+var F2B=["增加","减少","保持"],F2B_RIGHT="增加";
+var F1A=["内容","长短","颜色"],F1A_RIGHT="内容";
+var F1B=["不同","相同","无关"],F1B_RIGHT="不同";
+var YEARS=[{y:1929,note:"一位老爷爷"},{y:2029,note:"一位小朋友"}];
+
+/* 第 3 关 */
+var HALLS=[
+ {id:"A",nm:"演出厅 A",cap:"7 排 × 14 座",rows:7,cols:14,layers:0,
+  need:{row:1,col:2,lay:0}},
+ {id:"B",nm:"演出厅 B",cap:"30 排 × 45 座",rows:30,cols:45,layers:0,
+  need:{row:2,col:2,lay:0}},
+ {id:"C",nm:"演出大厅",cap:"2 层 × 40 排 × 最多 60 座",
+  rows:40,cols:60,layers:2,need:{row:2,col:2,lay:1}}
+];
+var SEAT_R=3,SEAT_C=14;
+var F3A=["繁琐","方便","准确"],F3A_RIGHT="繁琐";
+var F3B=["不是","就是"],F3B_RIGHT="不是";
+
+/* 第 4 关 */
+var MESSY=[
+ {t:"21号45班",hit:false},
+ {t:"小周四（8）班",hit:false},
+ {t:"四年级1班32号",hit:false},
+ {t:"新建 Microsoft Excel 工作表",hit:false},
+ {t:"学生数字设备使用情况 - 副本 (4)",hit:false},
+ {t:"2844",hit:false},
+ {t:"四（1）班小陈第8课作业",hit:false},
+ {t:"四年级2班小吴《图表呈现》",hit:false},
+ {t:"432508",hit:false},
+ {t:"四年级（3）班21号第8课",hit:true}
+];
+var FIELDS=[
+ {id:"cls",nm:"班级",cap:"6 个年级 × 最多 9 个班",need:2},
+ {id:"no",nm:"学号",cap:"每班最多 50 人",need:2},
+ {id:"sec",nm:"节次",cap:"一学期最多 20 节",need:2}
+];
+var TIDY=[
+ {cls:"43",no:"21",sec:"08",work:"图表呈现",hit:true},
+ {cls:"43",no:"08",sec:"08",work:"图表呈现",hit:false},
+ {cls:"41",no:"21",sec:"08",work:"图表呈现",hit:false},
+ {cls:"43",no:"21",sec:"03",work:"图表呈现",hit:false},
+ {cls:"52",no:"36",sec:"12",work:"数据整理",hit:false},
+ {cls:"43",no:"21",sec:"08",work:"数据整理",hit:false},
+ {cls:"61",no:"05",sec:"01",work:"认识编码",hit:false},
+ {cls:"32",no:"17",sec:"15",work:"图表呈现",hit:false}
+];
+var F4A=["有序","更长","更乱"],F4A_RIGHT="有序";
+var F4B=["方便","麻烦","一样"],F4B_RIGHT="方便";
+
+var DEF={lv:1,done:{},
+ a1:{picked:{},checked:false,sel:null,pair:{},f1a:"",f1b:""},
+ a2:{read:"",diff:"",need:"",floorBits:1,floor:9,tried:{},over:false,yearBits:2,ytried:{},clash:false,
+     bus:"",f2a:"",f2b:""},
+ a3:{hall:{A:{row:0,col:0,lay:0},B:{row:0,col:0,lay:0},C:{row:0,col:0,lay:0}},ok:{},
+     seatGo:false,tmS:null,tmL:null,doneS:false,doneL:false,f3a:"",f3b:""},
+ a4:{flips:0,found:false,fields:{cls:0,no:0,sec:0},ok:{},flips2:0,found2:false,f4a:"",f4b:""}};
+
+var S=load();
+function load(){try{var r=localStorage.getItem(LS);if(r)return merge(JSON.parse(JSON.stringify(DEF)),JSON.parse(r));}catch(e){}return JSON.parse(JSON.stringify(DEF));}
+function merge(a,b){for(var k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k]))a[k]=merge(a[k]||{},b[k]);else a[k]=b[k];}return a;}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e;}
+function say(id,html,cls){var e=$(id);if(!e)return;e.className="say"+(cls?" "+cls:"");e.innerHTML=html;}
+function pad(n,w){var s=String(n);while(s.length<w)s="0"+s;return s;}
+function renderChips(boxId,list,cur,set){
+  var box=$(boxId);box.innerHTML="";
+  list.forEach(function(it){
+    var t=Array.isArray(it)?it[0]:it;
+    var b=el("button","chip"+(cur===t?" on":""),t);
+    b.onclick=function(){set(t);};
+    box.appendChild(b);
+  });
+}
+
+/* ================= 导航 ================= */
+var NL=4;
+function maxLv(){var m=1;for(var i=1;i<=NL;i++)if(S.done[i])m=Math.max(m,i+1);return Math.min(m,NL);}
+function renderDots(){
+  var box=$("dots");box.innerHTML="";
+  for(var i=1;i<=NL;i++){
+    var d=el("button","dot"+(S.lv===i?" cur":"")+(S.done[i]?" ok":"")+(i>maxLv()?" lock":""),String(i));
+    d.title="第 "+i+" 关";
+    d.onclick=(function(n){return function(){go(n);};})(i);
+    box.appendChild(d);
+  }
+}
+function go(n){
+  if(n>maxLv()){alert("先把前面的活动完成，才能解锁这一关哦。");return;}
+  S.lv=n;save();
+  for(var i=1;i<=NL;i++)$("lv"+i).classList.toggle("on",i===n);
+  $("end").classList.remove("on");
+  renderDots();window.scrollTo({top:0,behavior:"smooth"});
+}
+var notified={};
+function notifyStep(step){
+  if(!window.parent||window.parent===window) return;
+  var again=!!notified[step];
+  notified[step]=true;
+  var payload={activityIndex:step,step:step,stepCompleted:true,deferNext:true,source:"g4-up-lesson12"};
+  if(again) payload.flowchartRevision=true;
+  window.parent.postMessage({type:"LEARN_SPACE_SUBMIT",payload:payload},"*");
+}
+function finish(n){
+  if(S.done[n]){notifyStep(n);return;}
+  S.done[n]=true;save();renderDots();renderNext();notifyStep(n);
+}
+if(/embedded=1/.test(location.search)) document.body.classList.add("embedded");
+function pageStep(){
+  try{
+    var n=parseInt(new URLSearchParams(location.search).get("step")||new URLSearchParams(location.search).get("activityIndex")||"0",10);
+    if(n>=1&&n<=4) return n;
+  }catch(e){}
+  return 0;
+}
+function renderNext(){
+  for(var n=1;n<=NL;n++){
+    var sec=$("lv"+n),bar=$("nx"+n);
+    if(!bar){bar=el("div","nextbar");bar.id="nx"+n;sec.appendChild(bar);}
+    if(S.done[n]&&n<NL){
+      bar.style.display="flex";bar.innerHTML='<span>第 '+n+' 关完成！</span>';
+      var b=el("button","btn","进入第 "+(n+1)+" 关 →");
+      b.onclick=(function(k){return function(){go(k);};})(n+1);
+      bar.appendChild(b);
+    }else if(S.done[NL]&&n===NL){
+      bar.style.display="flex";bar.innerHTML='<span>四个活动全部完成！</span>';
+      var b2=el("button","btn","看看我的探究记录");
+      b2.onclick=showEnd;bar.appendChild(b2);
+    }else{bar.style.display="none";bar.innerHTML="";}
+  }
+}
+$("btnReset").onclick=function(){
+  if(!confirm("会清空你做的所有内容，确定重新开始吗？"))return;
+  try{localStorage.removeItem(LS);}catch(e){}
+  location.reload();
+};
+$("btnPrint").onclick=function(){showEnd();setTimeout(function(){window.print();},300);};
+
+/* ================= 第 1 关 ================= */
+function drawQR(){
+  var n=11,cell=10,sz=n*cell;
+  var seed=[3,1,4,1,5,9,2,6,5,3,5,8,9,7,9,3,2,3,8,4,6,2,6,4,3,3,8,3,2,7,9,5,0,2,8,8,4,1,9,7,1,6,9,3,9,9,3,7,5,1,0,5,8,2,0,9,7,4,9,4,4,5,9,2,3,0,7,8,1,6,4,0,6,2,8,6,2,0,8,9,9,8,6,2,8,0,3,4,8,2,5,3,4,2,1,1,7,0,6,7,9,8,2,1,4,8,0,8,6,5,1,3,2,8,2,3,0,6,6,4,7,0,9,3,8,4,4,6,0,9,5,5,0,5,8,2,2,3,1,7,2,5,3,5,9,4,0,8,1,2,8,4,8,1,1,1,7,4,5,0,2,8,4,1,0,2,7,0,1,9,3,8,5,2,1,1,0,5,5,5,9,6,4,4,6,2,2,9,4,8,9,5,4,9,3,0,3,8,1,9,6,4,4,2,8,8,1,0,9,7,5,6,6,5,9,3,3,4,4,6,1,2,8,4,7,5,6,4,8,2,3,3,7,8,6,7,8,3,1,6,5,2,7,1,2,0,1,9,0,9,1,4,5,6,4,8,5,6,6,9,2,3,4,6,0,3,4,8,6,1,0,4,5,4,3,2,6,6,4,8,2,1,3,3,9,3,6,0,7,2,6,0,2,5,9,9,4,9,1,4,4,5,9,2,3,7,3,1,6,0,3,9,8,1,3,5,6,2,5,7,1,0,2,7,8,9,3,1,6,4,2,5,3,6,4,2,1,6,6,0,0,6,6,0,2,6,0,4,3,4,2,5,0,0,0,0,0,0];
+  var s='<svg viewBox="0 0 '+sz+' '+sz+'"><rect width="'+sz+'" height="'+sz+'" fill="#fff"/>';
+  function fin(x,y){return (x<3&&y<3)||(x>=n-3&&y<3)||(x<3&&y>=n-3);}
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+    var v=seed[(y*n+x)%seed.length]%3!==0;
+    if(fin(x,y)){
+      var ex=x<3?0:(x>=n-3?n-3:0),ey=y<3?0:(y>=n-3?n-3:0);
+      var rx=x-ex,ry=y-ey,edge=(rx===0||rx===2||ry===0||ry===2),mid=(rx===1&&ry===1);
+      v=edge||mid;
+    }
+    if(v)s+='<rect x="'+(x*cell)+'" y="'+(y*cell)+'" width="'+cell+'" height="'+cell+'" fill="#16202c"/>';
+  }
+  s+='</svg>';
+  $("qrBox").innerHTML=s;
+}
+function renderHot(){
+  var all=$("ticket").querySelectorAll(".hot");
+  for(var i=0;i<all.length;i++){
+    var k=all[i].getAttribute("data-k");
+    all[i].classList.remove("picked","right","wrong");
+    if(S.a1.checked){
+      if(S.a1.picked[k])all[i].classList.add(HOT[k].code?"right":"wrong");
+    }else if(S.a1.picked[k])all[i].classList.add("picked");
+  }
+}
+function pickedRight(){
+  var n=0;CODES.forEach(function(k){if(S.a1.picked[k])n++;});return n;
+}
+function pickedWrong(){
+  var n=0;for(var k in S.a1.picked)if(S.a1.picked[k]&&!HOT[k].code)n++;return n;
+}
+function bindHot(){
+  var all=$("ticket").querySelectorAll(".hot");
+  for(var i=0;i<all.length;i++){
+    (function(node){
+      var k=node.getAttribute("data-k");
+      node.onclick=function(){
+        if(S.a1.checked){
+          if(S.a1.picked[k])say("a1say","这一处已经圈过了。再看看它是不是按规则写成的符号。");
+          return;
+        }
+        S.a1.picked[k]=!S.a1.picked[k];save();renderHot();
+        say("a1say","已经圈了 <b>"+Object.keys(S.a1.picked).filter(function(x){return S.a1.picked[x];}).length+"</b> 处。圈完后点「我圈好了」。");
+      };
+    })(all[i]);
+  }
+}
+$("btnCheck1").onclick=function(){
+  var r=pickedRight(),w=pickedWrong();
+  if(r===0&&w===0){say("a1say","先在票面上点一点你认为的编码，再点这里。","bad");return;}
+  if(w>0){
+    var first=null;for(var k in S.a1.picked)if(S.a1.picked[k]&&!HOT[k].code&&!first)first=k;
+    say("a1say","有的地方不是编码。站名、日期、票价、姓名这些是直接写给人看的。把不是编码的取消掉再试。","bad");
+    return;
+  }
+  if(r<CODES.length){
+    say("a1say","还有编码没圈出来。再看看票面上哪些是按规则写成的符号。","bad");
+    return;
+  }
+  S.a1.checked=true;save();renderHot();
+  say("a1say","圈好了。下面把每个编码和它表示的信息配起来。","good");
+  renderCodeList();renderInfos();unlock1b();
+};
+$("btnClear1").onclick=function(){
+  S.a1.picked={};S.a1.checked=false;S.a1.sel=null;S.a1.pair={};save();
+  renderHot();renderCodeList();renderInfos();
+  say("a1say","已经全部取消，重新圈一遍。");
+};
+function unlock1b(){
+  $("card1b").style.opacity=S.a1.checked?"1":".45";
+  $("card1c").style.opacity=(S.a1.checked&&pairCount()===6)?"1":".45";
+  say("a1say2",S.a1.checked?"先点一个编码，再点下面的一条信息。":"圈对全部编码后，这里才能用。",
+      S.a1.checked?"":"");
+}
+function renderCodeList(){
+  var box=$("codelist");box.innerHTML="";
+  CODES.forEach(function(k){
+    var got=S.a1.pair[k];
+    var d=el("div","codebox"+(S.a1.sel===k?" sel":"")+(got?" done":""));
+    d.appendChild(el("div","cd",HOT[k].show));
+    d.appendChild(el("div","lb", got ? HOT[k].label : "点这里，再选下面的信息"));
+    var gt="（还没配）";
+    if(got)for(var i=0;i<INFOS.length;i++)if(INFOS[i].id===got)gt="✓ "+INFOS[i].t;
+    d.appendChild(el("div","got",gt));
+    d.onclick=function(){
+      if(!S.a1.checked){say("a1say2","先把上面的编码全部圈对。","bad");return;}
+      S.a1.sel=(S.a1.sel===k?null:k);save();renderCodeList();renderInfos();
+    };
+    box.appendChild(d);
+  });
+}
+function renderInfos(){
+  var box=$("infos");box.innerHTML="";
+  INFOS.forEach(function(it){
+    var used=false;for(var k in S.a1.pair)if(S.a1.pair[k]===it.id)used=true;
+    var b=el("button","info"+(used?" used":""),it.t);
+    b.onclick=function(){
+      if(!S.a1.checked){say("a1say2","先把上面的编码全部圈对。","bad");return;}
+      if(used)return;
+      if(!S.a1.sel){say("a1say2","先在上面点一个编码，再来点这条信息。","bad");return;}
+      var k=S.a1.sel;
+      if(INFO_OF[k]===it.id){
+        S.a1.pair[k]=it.id;S.a1.sel=null;save();
+        say("a1say2","这一对配上了。继续配下一个。","good");
+      }else{
+        S.a1.sel=null;save();
+        say("a1say2","这条信息和 <b>"+HOT[k].show+"</b> 对不上。想想这个编码是用来表示什么的。","bad");
+      }
+      renderCodeList();renderInfos();unlock1b();checkA1();
+    };
+    box.appendChild(b);
+  });
+}
+function pairCount(){var n=0;CODES.forEach(function(k){if(S.a1.pair[k])n++;});return n;}
+function renderF1(){
+  renderChips("f1chipsA",F1A,S.a1.f1a,function(t){S.a1.f1a=t;save();renderF1();checkA1();});
+  renderChips("f1chipsB",F1B,S.a1.f1b,function(t){S.a1.f1b=t;save();renderF1();checkA1();});
+  $("f1a").textContent=S.a1.f1a;$("f1b").textContent=S.a1.f1b;
+}
+function checkA1(){
+  if(S.a1.checked&&pairCount()===6&&S.a1.f1a===F1A_RIGHT&&S.a1.f1b===F1B_RIGHT)finish(1);
+}
+
+/* ================= 第 2 关 ================= */
+function renderLen(){
+  $("len1").textContent="位数："+(S.a2.diff?"3":"？");
+  $("len2").textContent="位数："+(S.a2.diff?"4":"？");
+  $("read1").innerHTML=S.a2.read==="9楼1室"?"读出来：<b>9 楼 1 室</b>":"这个门牌编码里有什么信息？";
+}
+function renderC2(){
+  renderChips("c2read",C2READ,S.a2.read,function(t){S.a2.read=t;save();renderC2();renderLen();chk2a();});
+  renderChips("c2diff",C2DIFF,S.a2.diff,function(t){S.a2.diff=t;save();renderC2();renderLen();chk2a();});
+  renderChips("c2need",C2NEED,S.a2.need,function(t){S.a2.need=t;save();renderC2();chk2b();});
+  renderChips("c2bus",C2BUS,S.a2.bus,function(t){S.a2.bus=t;save();renderC2();chk2c();});
+  chk2b();
+}
+function chk2a(){
+  var r=S.a2.read==="9楼1室",d=S.a2.diff===C2DIFF[0][0];
+  if(r&&d)say("a2say","两处都选好了。位数就是编码长度。","good");
+  else if(r)say("a2say","这一项选好了。再看看两个门牌号哪里不一样。");
+  else if(d)say("a2say","这一项选好了。再读一读 901。");
+  else say("a2say","再看看门牌上的数字分别表示什么。");
+}
+function cap(n){return Math.pow(10,n)-1;}
+function renderFloor(){
+  var b=S.a2.floorBits,c=cap(b),f=S.a2.floor;
+  var btns=$("segFloor").querySelectorAll("button");
+  for(var i=0;i<btns.length;i++)btns[i].classList.toggle("on",+btns[i].getAttribute("data-n")===b);
+  $("floorRange").textContent="0 ~ "+c;
+  $("floorCnt").textContent=c+1;
+  var box=$("bldg");box.innerHTML="";
+  var show=Math.min(30,Math.max(c,12));
+  for(var n=1;n<=show;n++){
+    var ok=n<=c;
+    var it=el("i",(n===f?"on":"")+(ok?"":" cant"),ok?String(n):"×");
+    it.title=ok?("第 "+n+" 层"):"这位数表示不到这一层";
+    box.appendChild(it);
+  }
+  $("floorSlider").value=f;
+  $("floorNow").textContent=f;
+  var over=f>c;
+  $("floorCode").textContent=over?("第 "+f+" 层编不出来"):(pad(f,b)+"01");
+  $("floorCode").className="bigcode"+(over?" err":"");
+  if(over){
+    say("a2say2","<b>"+b+" 位</b>只能表示 0~"+c+" 层，第 "+f+" 层编不出来。换一种位数试试。","bad");
+  }else if(b===1&&f<=9){
+    say("a2say2","先看看现在这个位数，最多能表示到第几层。");
+  }else{
+    say("a2say2","<b>"+b+" 位</b>能表示 0~"+c+" 层，一共 "+(c+1)+" 层。再换一种位数比一比。","good");
+  }
+}
+function bindFloor(){
+  var btns=$("segFloor").querySelectorAll("button");
+  for(var i=0;i<btns.length;i++){
+    (function(bn){
+      bn.onclick=function(){
+        S.a2.floorBits=+bn.getAttribute("data-n");
+        S.a2.tried[S.a2.floorBits]=true;save();renderFloor();chk2b();
+      };
+    })(btns[i]);
+  }
+  $("floorSlider").oninput=function(){
+    S.a2.floor=+this.value;
+    if(S.a2.floor>cap(S.a2.floorBits))S.a2.over=true;
+    save();renderFloor();
+  };
+  $("floorSlider").onchange=function(){chk2b();};
+}
+function chk2b(){
+  if(!S.a2.need)return;
+  if(S.a2.need==="2 位"){
+    say("a2say2","这个位数能表示下这栋楼的每一层。","good");
+  }else{
+    say("a2say2","再看看你选的位数，最多能表示到第几层。","bad");
+  }
+}
+function renderYear(){
+  var b=S.a2.yearBits;
+  var btns=$("segYear").querySelectorAll("button");
+  for(var i=0;i<btns.length;i++)btns[i].classList.toggle("on",+btns[i].getAttribute("data-n")===b);
+  var box=$("idcards");box.innerHTML="";
+  var outs={};
+  YEARS.forEach(function(Y){
+    var tried=!!S.a2.ytried[Y.y];
+    var code=b===2?pad(Y.y%100,2):String(Y.y);
+    outs[Y.y]=tried?code:null;
+    var d=el("div","idc");
+    d.appendChild(el("div","yr",Y.note+"，出生年份 "+Y.y));
+    d.appendChild(el("div","out"+(tried?"":" wait"),tried?code:"点一下，看它的编码"));
+    d.appendChild(el("div","tip",tried?"":""));
+    d.style.cursor="pointer";
+    d.onclick=function(){
+      S.a2.ytried[Y.y]=true;save();renderYear();chk2c();
+    };
+    box.appendChild(d);
+  });
+  var clash=b===2&&outs[1929]&&outs[2029]&&outs[1929]===outs[2029];
+  var nodes=box.querySelectorAll(".idc");
+  if(clash){
+    nodes[0].classList.add("clash");nodes[1].classList.add("clash");
+    nodes[0].querySelector(".tip").innerHTML='<span class="no">撞号了！</span>';
+    nodes[1].querySelector(".tip").innerHTML='<span class="no">撞号了！</span>';
+    S.a2.clash=true;save();
+  }else if(b===4&&outs[1929]&&outs[2029]){
+    nodes[0].querySelector(".tip").innerHTML='<span class="ok">分得开了</span>';
+    nodes[1].querySelector(".tip").innerHTML='<span class="ok">分得开了</span>';
+  }
+}
+function bindYear(){
+  var btns=$("segYear").querySelectorAll("button");
+  for(var i=0;i<btns.length;i++){
+    (function(bn){
+      bn.onclick=function(){S.a2.yearBits=+bn.getAttribute("data-n");save();renderYear();chk2c();};
+    })(btns[i]);
+  }
+}
+function busSVG(no,col){
+  return '<svg viewBox="0 0 150 92"><ellipse cx="75" cy="52" rx="68" ry="34" fill="#eafaf3"/>'+
+   '<rect x="22" y="26" width="106" height="40" rx="9" fill="'+col+'"/>'+
+   '<rect x="30" y="32" width="22" height="14" rx="3" fill="#fff"/>'+
+   '<rect x="56" y="32" width="22" height="14" rx="3" fill="#fff"/>'+
+   '<rect x="82" y="32" width="22" height="14" rx="3" fill="#fff"/>'+
+   '<rect x="108" y="32" width="14" height="20" rx="3" fill="#fff"/>'+
+   '<rect x="46" y="20" width="58" height="12" rx="4" fill="#16202c"/>'+
+   '<text x="75" y="30" font-size="11" font-weight="800" fill="#ff5a5a" text-anchor="middle" font-family="monospace">'+no+'</text>'+
+   '<circle cx="44" cy="68" r="9" fill="#16202c"/><circle cx="106" cy="68" r="9" fill="#16202c"/>'+
+   '<circle cx="44" cy="68" r="4" fill="#8b96ad"/><circle cx="106" cy="68" r="4" fill="#8b96ad"/></svg>';
+}
+function renderBuses(){
+  var box=$("buses");box.innerHTML="";
+  [["322","#22c55e","322 路"],["K322","#16a34a","K322 路"]].forEach(function(b){
+    var d=el("div","bus",busSVG(b[0],b[1]));
+    d.appendChild(el("div","cap",b[2]));
+    box.appendChild(d);
+  });
+}
+function chk2c(){
+  if(S.a2.clash&&S.a2.yearBits===4){
+    say("a2say3","两个年份现在分得开了。","good");
+  }else if(S.a2.clash){
+    say("a2say3","两个年份编成了同一个号。换一种位数再看看。","bad");
+  }else if(!S.a2.ytried[1929]||!S.a2.ytried[2029]){
+    say("a2say3","把上面<b>两个年份的卡片都点一下</b>，看看它们各自的编码。");
+  }else{
+    say("a2say3","这两个年份现在分得开。再换一种位数看看。");
+  }
+  if(S.a2.bus===C2BUS[0][0])say("a2say4","选好了。多出来的这一位，就是多出来的信息。","good");
+  else if(S.a2.bus)say("a2say4","两辆车走的是同一条线路。再看看多出来的 K 是在区分什么。","bad");
+}
+function renderF2(){
+  renderChips("f2chipsA",F2A,S.a2.f2a,function(t){
+    S.a2.f2a=t;save();renderF2();chk2d();checkA2();
+  });
+  renderChips("f2chipsB",F2B,S.a2.f2b,function(t){
+    S.a2.f2b=t;save();renderF2();chk2d();checkA2();
+  });
+  $("f2a").textContent=S.a2.f2a;$("f2b").textContent=S.a2.f2b;
+  chk2d();
+}
+function chk2d(){
+  var a=S.a2.f2a,b=S.a2.f2b;
+  if(!a&&!b){say("a2say5","两个空都要选。","");return;}
+  if(a&&a!==F2A_RIGHT){
+    say("a2say5","回想刚才换位数的结果，再选一次。","bad");return;
+  }
+  if(b&&b!==F2B_RIGHT){
+    say("a2say5","回想身份证年份撞号以后，你是怎么改的。","bad");return;
+  }
+  if(a===F2A_RIGHT&&b===F2B_RIGHT){
+    say("a2say5","两个发现都选好了。","good");
+  }else{
+    say("a2say5","还差一个空没选。","");
+  }
+}
+function checkA2(){
+  if(S.a2.read==="9楼1室"&&S.a2.diff===C2DIFF[0][0]&&S.a2.need==="2 位"&&
+     S.a2.clash&&S.a2.yearBits===4&&S.a2.bus===C2BUS[0][0]&&
+     S.a2.f2a===F2A_RIGHT&&S.a2.f2b===F2B_RIGHT)finish(2);
+}
+
+/* ================= 第 3 关 ================= */
+function hallState(h){
+  var a=S.a3.hall[h.id];
+  var ok=true,waste=false,good=[],bad=[];
+  function chk(nm,bits,need){
+    if(bits===0){bad.push(nm+"没选");ok=false;return;}
+    var c=cap(bits);
+    if(c<need){bad.push(nm+" "+bits+" 位表示不下 "+need);ok=false;}
+    else if(bits>need2bits(need)){bad.push(nm+"位数还可以再短一些");waste=true;}
+    else good.push(nm+" "+bits+" 位");
+  }
+  if(h.layers){
+    var lb=a.lay;
+    if(lb===0){bad.push("层数没选");ok=false;}
+    else if(cap(lb)<h.layers){bad.push("层数 "+lb+" 位表示不下 "+h.layers+" 层");ok=false;}
+    else if(lb>1){bad.push("层数位数还可以再短一些");waste=true;}
+    else good.push("层数 1 位");
+  }
+  chk("排数",a.row,h.rows);
+  chk("座位数",a.col,h.cols);
+  var total=a.row+a.col+(h.layers?a.lay:0);
+  var st=ok&&!waste?"good":(ok?"warn":"bad");
+  var html=good.join("、");
+  if(bad.length)html+=(html?"，":"")+'<span class="no">'+bad.join("、")+"</span>";
+  if(ok&&!waste)html+=' —— <b>刚刚好</b>';
+  return {st:st,html:html,total:total,perfect:ok&&!waste};
+}
+function need2bits(n){var b=1;while(cap(b)<n)b++;return b;}
+function renderHalls(){
+  var box=$("halls");box.innerHTML="";
+  HALLS.forEach(function(h){
+    var a=S.a3.hall[h.id],v=hallState(h);
+    S.a3.ok[h.id]=v.perfect;
+    var d=el("div","hall"+(v.perfect?" good":(v.st==="bad"?" bad":"")));
+    d.appendChild(el("h4",null,h.nm+' <span class="cap">'+h.cap+'</span>'));
+    var al=el("div","alloc");
+    function fld(label,key,max){
+      var f=el("div","fld");f.appendChild(el("span",null,label));
+      var sg=el("div","seg");
+      for(var n=1;n<=max;n++){
+        (function(nn){
+          var b=el("button",a[key]===nn?"on":"",nn+" 位");
+          b.onclick=function(){S.a3.hall[h.id][key]=nn;save();renderHalls();chk3a();};
+          sg.appendChild(b);
+        })(n);
+      }
+      f.appendChild(sg);al.appendChild(f);
+    }
+    if(h.layers)fld("层数","lay",2);
+    fld("排数","row",3);
+    fld("座位数","col",3);
+    d.appendChild(al);
+    d.appendChild(el("div","verdict "+v.st,v.html));
+    d.appendChild(el("div","total","编码长度合计：<b>"+(v.total||"—")+"</b> 位"));
+    box.appendChild(d);
+  });
+  save();
+}
+function chk3a(){
+  var n=0;HALLS.forEach(function(h){if(S.a3.ok[h.id])n++;});
+  if(n===3){
+    say("a3say","三个演出厅都定好了。下面比一比长短两种编码。","good");
+    $("card3b").style.opacity="1";
+  }else{
+    say("a3say","已经定好 <b>"+n+"/3</b> 个演出厅。");
+    $("card3b").style.opacity=".45";
+  }
+}
+function seatCode(r,c){return pad(r,S.a3.hall.A.row||1)+pad(c,S.a3.hall.A.col||2);}
+function seatCodeLong(r,c){return pad(r,5)+pad(c,5);}
+function renderSeats(){
+  var rs=$("gridShort"),rl=$("gridLong");
+  rs.innerHTML="";rl.innerHTML="";
+  for(var r=1;r<=7;r++){
+    var row1=el("div","r"),row2=el("div","r");
+    row1.appendChild(el("span",null,r));row2.appendChild(el("span",null,r));
+    for(var c=1;c<=14;c++){
+      (function(rr,cc){
+        var i1=el("i");i1.title=r+"排"+c+"座";
+        i1.onclick=function(){hitSeat("S",rr,cc);};
+        var i2=el("i");i2.title=r+"排"+c+"座";
+        i2.onclick=function(){hitSeat("L",rr,cc);};
+        row1.appendChild(i1);row2.appendChild(i2);
+      })(r,c);
+    }
+    rs.appendChild(row1);rl.appendChild(row2);
+  }
+  $("codeShort").textContent=seatCode(SEAT_R,SEAT_C);
+  $("codeLong").textContent=seatCodeLong(SEAT_R,SEAT_C);
+  $("ruleShort").textContent="第 1 位表示排，后 2 位表示座位";
+  $("ruleLong").textContent="前 5 位表示排，后 5 位表示座位";
+  $("tmShort").textContent=S.a3.tmS==null?"—":(S.a3.tmS/1000).toFixed(1)+" 秒";
+  $("tmLong").textContent=S.a3.tmL==null?"—":(S.a3.tmL/1000).toFixed(1)+" 秒";
+}
+var tS=null,tL=null;
+function hitSeat(which,r,c){
+  if(!S.a3.seatGo){say("a3say2","先点「开始找」。","bad");return;}
+  var right=(r===SEAT_R&&c===SEAT_C);
+  var grid=which==="S"?$("gridShort"):$("gridLong");
+  var row=grid.querySelectorAll(".r")[r-1];
+  var node=row.querySelectorAll("i")[c-1];
+  if(right){
+    node.classList.add("hit");
+    if(which==="S"){
+      if(tS){S.a3.tmS=Date.now()-tS;tS=null;S.a3.doneS=true;}
+    }else{
+      if(tL){S.a3.tmL=Date.now()-tL;tL=null;S.a3.doneL=true;}
+    }
+    save();renderSeats();afterSeat();
+  }else{
+    node.classList.add("miss");
+    var side=which==="S"?("第 "+r+" 排第 "+c+" 座"):("第 "+r+" 排第 "+c+" 座");
+    say("a3say2","你点的是 "+side+"，不是这个编码对应的座位。再对照编码数一数。","bad");
+  }
+}
+function afterSeat(){
+  if(S.a3.doneS&&S.a3.doneL){
+    var a=S.a3.tmS||1,b=S.a3.tmL||1,m=Math.max(a,b);
+    $("vsBox").style.display="block";
+    $("barS").style.width=(a/m*100)+"%";$("barL").style.width=(b/m*100)+"%";
+    $("valS").textContent=(a/1000).toFixed(1)+" 秒";$("valL").textContent=(b/1000).toFixed(1)+" 秒";
+    say("a3say2","两边都找到了。看看哪一种用时更短。","good");
+    $("card3c").style.opacity="1";
+  }else if(S.a3.doneS){
+    say("a3say2","3 位编码找到了。再在右边那张图上找 10 位编码对应的座位。");
+  }else{
+    say("a3say2","10 位编码找到了。再在左边那张图上找 3 位编码对应的座位。");
+  }
+  chk3b();
+}
+$("btnGoSeat").onclick=function(){
+  if(!(S.a3.ok.A&&S.a3.ok.B&&S.a3.ok.C)){say("a3say2","先把上面三个演出厅的编码长度都定好。","bad");return;}
+  S.a3.seatGo=true;S.a3.tmS=null;S.a3.tmL=null;S.a3.doneS=false;S.a3.doneL=false;
+  tS=Date.now();tL=Date.now();
+  $("vsBox").style.display="none";
+  save();renderSeats();
+  say("a3say2","计时开始！在左右两张图上分别点出编码对应的座位。");
+};
+$("btnSeatReset").onclick=function(){
+  tS=null;tL=null;S.a3.seatGo=false;S.a3.tmS=null;S.a3.tmL=null;S.a3.doneS=false;S.a3.doneL=false;
+  $("vsBox").style.display="none";save();renderSeats();
+  say("a3say2","已经重置，点「开始找」重新计时。");
+};
+function renderF3(){
+  renderChips("f3chipsA",F3A,S.a3.f3a,function(t){S.a3.f3a=t;save();renderF3();chk3b();});
+  renderChips("f3chipsB",F3B,S.a3.f3b,function(t){S.a3.f3b=t;save();renderF3();chk3b();});
+  $("f3a").textContent=S.a3.f3a;$("f3b").textContent=S.a3.f3b;
+}
+function chk3b(){
+  if(S.a3.ok.A&&S.a3.ok.B&&S.a3.ok.C&&S.a3.doneS&&S.a3.doneL&&
+     S.a3.f3a===F3A_RIGHT&&S.a3.f3b===F3B_RIGHT)finish(3);
+}
+
+/* ================= 第 4 关 ================= */
+function renderMessy(){
+  var box=$("filesMessy");box.innerHTML="";
+  MESSY.forEach(function(f,i){
+    var st=S.a4.flipState&&S.a4.flipState[i];
+    var d=el("div","file"+(st==="hit"?" hit":(st==="miss"?" done":"")));
+    d.appendChild(el("span","ic"));
+    d.appendChild(el("span","nm",f.t));
+    d.onclick=function(){
+      if(S.a4.found)return;
+      S.a4.flipState=S.a4.flipState||{};
+      if(S.a4.flipState[i])return;
+      S.a4.flips++;S.a4.flipState[i]=f.hit?"hit":"miss";
+      if(f.hit){
+        S.a4.found=true;
+        say("a4say","找到了！不过你翻了 <b>"+S.a4.flips+"</b> 个文件才找到，而且全靠一个一个点开看。","good");
+        $("card4b").style.opacity="1";
+      }else{
+        say("a4say","这个文件名里看不出是哪个班、哪个同学、哪一课。继续找。");
+      }
+      save();renderMessy();$("flipN").textContent=S.a4.flips;
+    };
+    box.appendChild(d);
+  });
+  $("flipN").textContent=S.a4.flips;
+}
+function fieldState(f){
+  var b=S.a4.fields[f.id];
+  if(b===0)return {st:"bad",html:"还没选位数"};
+  var c=cap(b),needN=f.id==="cls"?54:(f.id==="no"?50:20);
+  if(c<needN)return {st:"bad",html:b+" 位只能表示 0~"+c+"，表示不下 "+needN};
+  if(b>2)return {st:"warn",html:"位数还可以再短一些"};
+  return {st:"good",html:"这个位数够用"};
+}
+function renderFields(){
+  var box=$("fields");box.innerHTML="";
+  FIELDS.forEach(function(f){
+    var b=S.a4.fields[f.id],v=fieldState(f);
+    S.a4.ok[f.id]=(v.st==="good");
+    var d=el("div","hall"+(v.st==="good"?" good":(v.st==="bad"?" bad":"")));
+    d.appendChild(el("h4",null,f.nm+' <span class="cap">'+f.cap+'</span>'));
+    var al=el("div","alloc");
+    var fl=el("div","fld");fl.appendChild(el("span",null,"位数"));
+    var sg=el("div","seg");
+    [1,2,3].forEach(function(n){
+      var bt=el("button",b===n?"on":"",n+" 位");
+      bt.onclick=function(){S.a4.fields[f.id]=n;save();renderFields();renderFname();chk4a();};
+      sg.appendChild(bt);
+    });
+    fl.appendChild(sg);al.appendChild(fl);d.appendChild(al);
+    d.appendChild(el("div","verdict "+v.st,v.html));
+    box.appendChild(d);
+  });
+  save();
+}
+function clsCode(){
+  var b=S.a4.fields.cls||2;
+  return pad(43,b);
+}
+function renderFname(){
+  var b=S.a4.fields;
+  if(!b.cls||!b.no||!b.sec){$("fname").textContent="—";return;}
+  $("fname").innerHTML=pad(43,b.cls)+pad(21,b.no)+pad(8,b.sec)+"-图表呈现.xlsx";
+}
+function chk4a(){
+  var n=0;FIELDS.forEach(function(f){if(S.a4.ok[f.id])n++;});
+  if(n===3){
+    say("a4say2","三项都定好了。下面按这个规则再找一次。","good");
+    $("card4c").style.opacity="1";
+  }else{
+    say("a4say2","已经定好 <b>"+n+"/3</b> 项。");
+    $("card4c").style.opacity=".45";
+  }
+}
+function renderTidy(){
+  var box=$("filesTidy");box.innerHTML="";
+  var b=S.a4.fields;
+  var ready=b.cls&&b.no&&b.sec;
+  TIDY.forEach(function(f,i){
+    var st=S.a4.flipState2&&S.a4.flipState2[i];
+    var nm=ready?(pad(+f.cls,b.cls)+pad(+f.no,b.no)+pad(+f.sec,b.sec)+"-"+f.work+".xlsx"):"（先在上面把三项位数定好）";
+    var d=el("div","file"+(st==="hit"?" hit":(st==="miss"?" done":"")));
+    d.appendChild(el("span","ic"));
+    d.appendChild(el("span","nm",nm));
+    d.onclick=function(){
+      if(S.a4.found2)return;
+      S.a4.flipState2=S.a4.flipState2||{};
+      if(S.a4.flipState2[i])return;
+      S.a4.flips2++;S.a4.flipState2[i]=f.hit?"hit":"miss";
+      if(f.hit){
+        S.a4.found2=true;
+        say("a4say3","<b>找到了！</b> 这次只翻了 <b>"+S.a4.flips2+"</b> 个文件，而且是看一眼名字就找到了。","good");
+        $("card4d").style.opacity="1";
+      }else{
+        say("a4say3","这个不是要找的那份作业。再对照文件名看看。");
+      }
+      save();renderTidy();$("flipN2").textContent=S.a4.flips2;chk4b();
+    };
+    box.appendChild(d);
+  });
+  $("flipN2").textContent=S.a4.flips2;
+}
+function renderF4(){
+  renderChips("f4chipsA",F4A,S.a4.f4a,function(t){S.a4.f4a=t;save();renderF4();chk4b();});
+  renderChips("f4chipsB",F4B,S.a4.f4b,function(t){S.a4.f4b=t;save();renderF4();chk4b();});
+  $("f4a").textContent=S.a4.f4a;$("f4b").textContent=S.a4.f4b;
+}
+function chk4b(){
+  if(S.a4.found&&S.a4.ok.cls&&S.a4.ok.no&&S.a4.ok.sec&&S.a4.found2&&
+     S.a4.f4a===F4A_RIGHT&&S.a4.f4b===F4B_RIGHT)finish(4);
+}
+
+/* ================= 通关 ================= */
+function showEnd(){
+  for(var i=1;i<=NL;i++)$("lv"+i).classList.remove("on");
+  var d=$("rec");d.innerHTML="";
+  function add(k,v){d.appendChild(el("dt",null,k));d.appendChild(el("dd",null,v||"—"));}
+  function q(s){return s?s:"（还没选）";}
+  add("活动一","圈出编码 "+pickedRight()+" 处，配对 "+pairCount()+"/6；发现：编码的"+q(S.a1.f1a)+"不同，所包含的信息也"+q(S.a1.f1b));
+  add("活动二","门牌 901 是 3 位、0901 是 4 位；楼层用 "+S.a2.floorBits+" 位能表示 0~"+cap(S.a2.floorBits)+" 层；身份证年份 "+S.a2.yearBits+" 位；发现：编码长度增加，信息量"+q(S.a2.f2a));
+  var hs=HALLS.map(function(h){var a=S.a3.hall[h.id];var t=a.row+a.col+(h.layers?a.lay:0);return h.nm+" "+(t?t+" 位":"未定");}).join("、");
+  add("活动三",hs+"；3 位编码用时 "+(S.a3.tmS==null?"—":(S.a3.tmS/1000).toFixed(1)+" 秒")+
+    "，10 位编码用时 "+(S.a3.tmL==null?"—":(S.a3.tmL/1000).toFixed(1)+" 秒")+"；发现：编码长度"+q(S.a3.f3b)+"越长越好，过长会很"+q(S.a3.f3a));
+  add("活动四","乱名字翻了 "+S.a4.flips+" 个才找到，按规则命名后翻了 "+S.a4.flips2+" 个；班级 "+
+    (S.a4.fields.cls||"—")+" 位、学号 "+(S.a4.fields.no||"—")+" 位、节次 "+(S.a4.fields.sec||"—")+" 位；发现：作业变得"+q(S.a4.f4a)+"，找起来"+q(S.a4.f4b));
+  $("end").classList.add("on");
+  if(!document.querySelector(".confetti"))confetti();
+  renderDots();
+}
+function confetti(){
+  var box=el("div","confetti"),cols=["#2f6fed","#f59e0b","#10b981","#ef4444","#7c5cf0"];
+  for(var i=0;i<46;i++){
+    var c=el("i","cf");
+    c.style.left=Math.random()*100+"%";c.style.top=-20-Math.random()*40+"px";
+    c.style.background=cols[i%cols.length];c.style.animationDelay=Math.random()*1.2+"s";
+    box.appendChild(c);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){if(box.parentNode)box.parentNode.removeChild(box);},4200);
+}
+window.__showEnd=showEnd;
+
+/* ================= 还差什么 ================= */
+function refreshTodo(){
+  function put(id,items){
+    var box=$(id);if(!box)return;
+    var left=items.filter(function(x){return !x[1];}).map(function(x){return x[0];});
+    var html=left.length?("还差 "+left.length+" 件事："+left.join("、"))
+                       :"<b>这一关的事都做完了！</b>";
+    if(box.getAttribute("data-h")!==html){box.innerHTML=html;box.setAttribute("data-h",html);
+      box.className="say"+(left.length?"":" good");}
+  }
+  put("a1say3",[
+    ["把票面上的编码都圈出来",S.a1.checked&&pickedRight()===6&&pickedWrong()===0],
+    ["把编码和它们包含的信息配对",pairCount()===6],
+    ["完成两个发现空",S.a1.f1a===F1A_RIGHT&&S.a1.f1b===F1B_RIGHT]
+  ]);
+  put("a2say5x",[
+    ["读出 901 门牌里的信息",S.a2.read==="9楼1室"],
+    ["说出两个门牌号哪里不同",S.a2.diff===C2DIFF[0][0]],
+    ["选出楼层编码要用的位数",S.a2.need==="2 位"],
+    ["看两个出生年份会不会撞号",!!(S.a2.clash&&S.a2.yearBits===4)],
+    ["选出多出来的 K 表示什么",S.a2.bus===C2BUS[0][0]],
+    ["完成两个发现空",S.a2.f2a===F2A_RIGHT&&S.a2.f2b===F2B_RIGHT]
+  ]);
+  put("a3say3",[
+    ["给三个演出厅都定好编码长度",!!(S.a3.ok.A&&S.a3.ok.B&&S.a3.ok.C)],
+    ["在两张座位图上各找到一次座位",!!(S.a3.doneS&&S.a3.doneL)],
+    ["完成两个发现空",S.a3.f3a===F3A_RIGHT&&S.a3.f3b===F3B_RIGHT]
+  ]);
+  put("a4say4",[
+    ["从乱名字里找到那份作业",!!S.a4.found],
+    ["给班级、学号、节次都定好位数",!!(S.a4.ok.cls&&S.a4.ok.no&&S.a4.ok.sec)],
+    ["在规范命名的作业里找到那份作业",!!S.a4.found2],
+    ["完成两个发现空",S.a4.f4a===F4A_RIGHT&&S.a4.f4b===F4B_RIGHT]
+  ]);
+}
+setInterval(refreshTodo,400);
+
+/* ================= 初始化 ================= */
+drawQR();bindHot();renderHot();renderCodeList();renderInfos();renderF1();unlock1b();
+renderLen();renderC2();bindFloor();renderFloor();bindYear();renderYear();renderBuses();renderF2();chk2d();
+renderHalls();chk3a();renderSeats();renderF3();
+$("card3c").style.opacity=(S.a3.doneS&&S.a3.doneL)?"1":".45";
+renderMessy();renderFields();renderFname();chk4a();renderTidy();renderF4();
+$("card4b").style.opacity=S.a4.found?"1":".45";
+$("card4c").style.opacity=(S.a4.ok.cls&&S.a4.ok.no&&S.a4.ok.sec)?"1":".45";
+$("card4d").style.opacity=S.a4.found2?"1":".45";
+if(S.a3.doneS&&S.a3.doneL){afterSeat();}
+refreshTodo();
+renderNext();renderDots();
+var forced=pageStep();
+if(forced){
+  S.lv=forced;
+  for(var si=1;si<=NL;si++)$("lv"+si).classList.toggle("on",si===forced);
+  $("end").classList.remove("on");
+  if(S.done[forced]) notifyStep(forced);
+}
+
+/* ================= 自检 ================= */
+function selftest(){
+  var log=[];
+  function ok(name,cond){log.push((cond?"PASS ":"FAIL ")+name);}
+  function done(){
+    var r=$("selftest-result");r.style.display="block";r.textContent=log.join(" | ");
+    document.body.dataset.selftest=log.every(function(x){return x.indexOf("PASS")===0;})?"PASS":"FAIL";
+  }
+  try{
+    localStorage.removeItem(LS);S=JSON.parse(JSON.stringify(DEF));
+    S.a4.flipState={};S.a4.flipState2={};
+    renderHot();renderCodeList();renderInfos();renderF1();unlock1b();
+    ok("第1关 票面可点 14 处",document.querySelectorAll("#ticket .hot").length===14);
+    $("btnCheck1").click();
+    ok("第1关 没圈不能判定",S.a1.checked!==true);
+    S.a1.picked={date:true};renderHot();$("btnCheck1").click();
+    ok("第1关 圈到非编码被拦下",S.a1.checked!==true);
+    S.a1.picked={};CODES.forEach(function(k){S.a1.picked[k]=true;});renderHot();$("btnCheck1").click();
+    ok("第1关 6 处全对通过",S.a1.checked===true&&pickedRight()===6);
+    ok("第1关 解锁配对",$("card1b").style.opacity==="1");
+    var infos=document.querySelectorAll("#infos .info");
+    S.a1.sel="train";renderCodeList();infos[1].click();
+    ok("第1关 配对正确",S.a1.pair.train==="which");
+    S.a1.sel="pn";renderCodeList();infos[1].click();
+    ok("第1关 配错有反馈",!S.a1.pair.pn);
+    CODES.forEach(function(k){S.a1.pair[k]=INFO_OF[k];});renderCodeList();renderInfos();unlock1b();
+    ok("第1关 6 对全配",pairCount()===6&&$("card1c").style.opacity==="1");
+    S.a1.f1a=F1A_RIGHT;S.a1.f1b=F1B_RIGHT;renderF1();checkA1();
+    ok("第1关 通关",S.done[1]===true);
+
+    renderLen();renderC2();renderFloor();renderYear();renderBuses();renderF2();
+    ok("第2关 两个门牌",document.querySelectorAll(".plates2 .plate2").length===2);
+    S.a2.read="9楼1室";S.a2.diff=C2DIFF[0][0];renderC2();renderLen();
+    ok("第2关 位数显示",$("len1").textContent==="位数：3"&&$("len2").textContent==="位数：4");
+    S.a2.floorBits=1;S.a2.floor=12;S.a2.tried={1:true};save();renderFloor();
+    ok("第2关 1 位编不出 12 层",/编不出来/.test($("floorCode").textContent));
+    S.a2.floorBits=2;S.a2.tried[2]=true;save();renderFloor();
+    ok("第2关 2 位能编 12 层",$("floorCode").textContent==="1201");
+    S.a2.need="1 位";renderC2();
+    ok("第2关 楼层选错有反馈",/最多能表示到第几层/.test($("a2say2").textContent));
+    S.a2.need="2 位";renderC2();
+    ok("第2关 楼层选对有反馈",/能表示下这栋楼/.test($("a2say2").textContent));
+    S.a2.yearBits=2;S.a2.ytried={1929:true,2029:true};save();renderYear();
+    ok("第2关 2 位年份撞号",S.a2.clash===true&&document.querySelectorAll("#idcards .idc.clash").length===2);
+    S.a2.yearBits=4;save();renderYear();
+    ok("第2关 4 位年份分开",document.querySelectorAll("#idcards .idc.clash").length===0);
+    S.a2.bus=C2BUS[0][0];renderC2();
+    S.a2.f2a="减少";renderF2();
+    ok("第2关 发现句选错有反馈",/再选一次/.test($("a2say5").textContent));
+    S.a2.f2a=F2A_RIGHT;S.a2.f2b=F2B_RIGHT;renderF2();checkA2();
+    ok("第2关 通关",S.done[2]===true);
+    refreshTodo();
+    ok("第2关 还差提示已清空",/都做完了/.test($("a2say5x").textContent));
+
+    renderHalls();renderSeats();renderF3();
+    ok("第3关 三个演出厅",document.querySelectorAll("#halls .hall").length===3);
+    S.a3.hall.A={row:1,col:1,lay:0};S.a3.hall.B={row:2,col:2,lay:0};S.a3.hall.C={row:2,col:2,lay:1};
+    renderHalls();
+    ok("第3关 A 厅 2 位不够",S.a3.ok.A!==true);
+    S.a3.hall.A={row:1,col:2,lay:0};S.a3.hall.B={row:2,col:2,lay:0};S.a3.hall.C={row:2,col:2,lay:1};
+    renderHalls();chk3a();
+    ok("第3关 三个厅刚刚好",S.a3.ok.A&&S.a3.ok.B&&S.a3.ok.C&&$("card3b").style.opacity==="1");
+    S.a3.hall.C={row:2,col:2,lay:1};renderHalls();
+    ok("第3关 大厅合计 5 位",S.a3.hall.C.row+S.a3.hall.C.col+S.a3.hall.C.lay===5);
+    ok("第3关 座位图 7 排",document.querySelectorAll("#gridShort .r").length===7&&document.querySelectorAll("#gridLong .r").length===7);
+    $("btnGoSeat").click();
+    ok("第3关 开始计时",S.a3.seatGo===true);
+    var gs=document.querySelectorAll("#gridShort .r")[SEAT_R-1].querySelectorAll("i");
+    gs[2].click();
+    ok("第3关 点错不计时",S.a3.doneS!==true);
+    gs[SEAT_C-1].click();
+    ok("第3关 3 位找到",S.a3.doneS===true&&S.a3.tmS>=0);
+    var gl=document.querySelectorAll("#gridLong .r")[SEAT_R-1].querySelectorAll("i");
+    gl[SEAT_C-1].click();
+    ok("第3关 10 位找到",S.a3.doneL===true&&$("card3c").style.opacity==="1");
+    ok("第3关 3 位编码显示",$("codeShort").textContent==="314");
+    ok("第3关 10 位编码显示",$("codeLong").textContent==="0000300014");
+    S.a3.f3a=F3A_RIGHT;S.a3.f3b=F3B_RIGHT;renderF3();chk3b();
+    ok("第3关 通关",S.done[3]===true);
+
+    renderMessy();renderFields();renderFname();renderTidy();renderF4();
+    ok("第4关 乱名字 10 个",document.querySelectorAll("#filesMessy .file").length===10);
+    document.querySelectorAll("#filesMessy .file")[0].click();
+    ok("第4关 翻错计数",S.a4.flips===1&&S.a4.found!==true);
+    document.querySelectorAll("#filesMessy .file")[9].click();
+    ok("第4关 找到目标",S.a4.found===true&&$("card4b").style.opacity==="1");
+    S.a4.fields={cls:1,no:2,sec:2};renderFields();renderFname();
+    ok("第4关 班级 1 位不够",S.a4.ok.cls!==true);
+    S.a4.fields={cls:2,no:2,sec:2};renderFields();renderFname();chk4a();
+    ok("第4关 三项刚刚好",S.a4.ok.cls&&S.a4.ok.no&&S.a4.ok.sec&&$("card4c").style.opacity==="1");
+    ok("第4关 文件名生成",/432108-图表呈现/.test($("fname").textContent));
+    var tf=document.querySelectorAll("#filesTidy .file");
+    ok("第4关 规范命名 8 个",tf.length===8);
+    tf[0].click();
+    ok("第4关 一次找到",S.a4.found2===true&&S.a4.flips2===1&&$("card4d").style.opacity==="1");
+    S.a4.f4a=F4A_RIGHT;S.a4.f4b=F4B_RIGHT;renderF4();chk4b();
+    ok("第4关 通关",S.done[4]===true);
+    showEnd();
+    ok("通关页可渲染",document.querySelectorAll("#rec dt").length===4);
+    ok("没有任务清单卡片",!document.querySelector(".todo")&&!$("todo1"));
+    done();
+  }catch(e){log.push("FAIL 异常："+e.message);done();}
+}
+if(location.search.indexOf("selftest")>=0)setTimeout(selftest,300);
+
+})();
+</script>
+</body>
+</html>

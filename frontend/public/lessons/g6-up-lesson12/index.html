@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第12课 用人工智能解决“韩信点兵”问题</title>
+<style>
+  :root{
+    --blue:#1B5FA8;--blue2:#2E86DE;--blue-soft:#EAF3FD;--blue-line:#C7DDF6;
+    --orange:#E8791B;--orange-soft:#FFF2E4;--orange-line:#F6D6B4;
+    --green:#21875B;--green-soft:#E8F6EE;--green-line:#B9E0C9;
+    --red:#C74747;--red-soft:#FDEEEE;--red-line:#F2C7C7;
+    --ink:#1E2E3F;--sub:#4E647B;--muted:#7C90A5;--line:#DCE6F1;--bg:#F4F8FD;--card:#FFF;
+    --code-bg:#102033;--code-ink:#E7EEF8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif}
+  button,input,select,textarea{font-family:inherit;font-size:inherit}
+  code{font-family:"Courier New",Consolas,monospace;background:#EDF3FA;color:#11509A;padding:1px 6px;border-radius:5px;font-size:15px}
+  main{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+  .hero{background:linear-gradient(135deg,#1B5FA8,#2E86DE);color:#fff;border-radius:18px;padding:22px 24px;margin-bottom:16px}
+  .hero .tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:2px 12px;font-size:13px;font-weight:700}
+  .hero h1{margin:10px 0 6px;font-size:26px;line-height:1.35}
+  .hero p{margin:0;color:#EAF3FD}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+  .act-tag{display:inline-block;background:var(--blue-soft);color:var(--blue);border:1px solid var(--blue-line);border-radius:20px;padding:3px 12px;font-size:13px;font-weight:700}
+  h2{margin:8px 0 4px;color:var(--blue);font-size:22px}
+  .lead{margin:0 0 12px;color:var(--sub)}
+  .task{background:var(--orange-soft);border:1px solid var(--orange-line);border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#7A410D}
+  .prompt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+  .prompt-grid div{border:1px solid var(--blue-line);background:var(--blue-soft);border-radius:12px;padding:10px;text-align:center}
+  .prompt-grid span{display:block;font-size:12px;color:var(--muted)}
+  .prompt-grid b{color:var(--blue)}
+  .two,.algo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .algo-grid{grid-template-columns:repeat(3,1fr)}
+  .panel{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .panel-head{padding:10px 14px;background:#F7FAFE;border-bottom:1px solid var(--line);font-weight:700;color:var(--blue)}
+  .panel-body{padding:12px}
+  .code-area{width:100%;min-height:210px;resize:vertical;border:0;outline:none;display:block;background:var(--code-bg);color:var(--code-ink);padding:12px 14px;font-family:"Courier New",Consolas,monospace;font-size:13.5px;line-height:1.7;tab-size:4;white-space:pre;overflow:auto}
+  .algo-grid .code-area{min-height:240px;font-size:12.5px}
+  .terminal{background:#0B1524;color:#CFE3F7;padding:10px 12px;font-family:"Courier New",Consolas,monospace;font-size:13px;line-height:1.7;min-height:72px;white-space:pre-wrap;word-break:break-word;max-height:180px;overflow:auto}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:9px 16px;font-weight:700;cursor:pointer}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.green{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.ghost{background:transparent;border-style:dashed;color:var(--muted)}
+  .btn.small{padding:7px 12px;font-size:13.5px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .feedback{display:none;margin-top:10px;padding:10px 14px;border-radius:11px;font-weight:700;background:var(--green-soft);border:1px solid var(--green-line);color:var(--green)}
+  .feedback.show{display:block}
+  .feedback.warn{background:#FFF7E8;border-color:#F1DDB4;color:#8A5A08}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+  table{width:100%;border-collapse:collapse;margin-top:14px}
+  th,td{border:1px solid var(--line);padding:10px;text-align:center}
+  th{background:var(--blue-soft);color:var(--blue)}
+  td:first-child,th:first-child{text-align:left}
+  select,input[type=number],textarea.answer{border:2px solid var(--line);border-radius:9px;padding:8px 10px;background:#FBFDFF;color:var(--blue);font-weight:700}
+  select{min-width:120px}
+  input[type=number]{width:110px;text-align:center}
+  textarea.answer{width:100%;min-height:96px;resize:vertical;line-height:1.7;font-weight:400;color:var(--ink)}
+  .ai-open{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--blue-line);background:var(--blue-soft);border-radius:12px;padding:12px 14px;margin-top:12px}
+  .ai-open .t{font-weight:700;color:var(--blue)}
+  .ai-open .s{font-size:13px;color:var(--sub)}
+  body.embedded .hero,body.embedded .act-tag,body.embedded h2,body.embedded .lead{display:none}
+  body.embedded main{max-width:none;margin:0;padding:8px 10px 16px}
+  body.embedded .step-panel{display:none}
+  body.embedded .step-panel.on{display:block}
+  @media(max-width:900px){.two,.algo-grid,.prompt-grid{grid-template-columns:1fr}.ai-open{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <span class="tag">第二单元 · 算法的效率</span>
+    <h1>用人工智能解决“韩信点兵”问题</h1>
+    <p>3 人一排多 2 人，5 人一排多 3 人，7 人一排多 2 人。先问清楚，再比较三种算法，最后换一个范围自己改程序。</p>
+  </div>
+
+  <section class="card step-panel" data-step="1" id="act1">
+    <span class="act-tag">探究活动一</span>
+    <h2>向算法小助手提问</h2>
+    <p class="lead">先把问题写清楚，再打开算法小助手去问。回答要自己核对，不要直接照抄。</p>
+    <div class="task"><b>任务：</b>写清查找范围、三个余数条件，并说明要用中国剩余定理。然后打开算法小助手，把提示词发给它。</div>
+    <div class="prompt-grid">
+      <div><span>范围</span><b>1000～1100</b></div>
+      <div><span>条件一</span><b>÷3 余 2</b></div>
+      <div><span>条件二</span><b>÷5 余 3</b></div>
+      <div><span>条件三</span><b>÷7 余 2</b></div>
+    </div>
+    <textarea class="answer" id="prompt1" data-save placeholder="把范围、三个条件和要用的方法写在这里……"></textarea>
+    <div class="btnrow">
+      <button class="btn primary" id="checkPrompt" type="button">检查我的提问</button>
+      <button class="btn ghost" id="copyPrompt" type="button">复制提示词</button>
+      <button class="btn ghost" id="resetPrompt" type="button">清空重写</button>
+    </div>
+    <div class="feedback" id="fbPrompt"></div>
+    <div class="ai-open">
+      <div>
+        <div class="t">算法小助手</div>
+        <div class="s">打开后，把刚才的提示词发给小派老师。问完回到本页，记下要点。</div>
+      </div>
+      <button class="btn primary" id="openAlgoAssistantBtn" type="button">打开算法小助手</button>
+    </div>
+    <div class="hint" id="assistHint">还没有打开算法小助手。</div>
+    <div class="panel" style="margin-top:12px">
+      <div class="panel-head">我的记录</div>
+      <div class="panel-body">
+        <textarea class="answer" id="note1" data-save placeholder="小助手说了什么要点？你准备怎样核对？" style="min-height:80px"></textarea>
+        <div class="btnrow"><button class="btn green" id="finish1" type="button">完成本探究</button></div>
+        <div class="feedback" id="fbNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card step-panel" data-step="2" id="act2">
+    <span class="act-tag">探究活动二</span>
+    <h2>对比三种算法</h2>
+    <p class="lead">先补全三个程序并运行，再按运行结果填写次数和快慢。</p>
+    <div class="task"><b>任务：</b>补全枚举法、筛选法和同余法，运行后把执行次数和快慢填进表格。</div>
+    <div class="algo-grid">
+      <div class="panel">
+        <div class="panel-head">枚举法</div>
+        <textarea class="code-area" id="codeEnum" data-save spellcheck="false">x = 1000
+count = 0
+while x &lt; 1101:
+    count = count + 3
+    if x % 3 == __ and x % 5 == __ and x % 7 == __:
+        print(x)
+    x = x + 1
+print("条件判断次数：", count)</textarea>
+        <div class="panel-body">
+          <div class="btnrow" style="margin-top:0">
+            <button class="btn primary" id="runEnum" type="button">运行</button>
+            <button class="btn ghost" id="checkEnum" type="button">检查补全</button>
+          </div>
+          <div class="terminal" id="outEnum">还没有运行。</div>
+          <div class="feedback" id="fbEnum"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">筛选法</div>
+        <textarea class="code-area" id="codeFilter" data-save spellcheck="false">count = 0
+a = []
+for x in range(1000, 1101):
+    count = count + 1
+    if x % 3 == __:
+        a.append(x)
+b = []
+for x in a:
+    count = count + 1
+    if x % 5 == __:
+        b.append(x)
+c = []
+for x in b:
+    count = count + 1
+    if x % 7 == __:
+        c.append(x)
+print(c)
+print("条件判断次数：", count)</textarea>
+        <div class="panel-body">
+          <div class="btnrow" style="margin-top:0">
+            <button class="btn primary" id="runFilter" type="button">运行</button>
+            <button class="btn ghost" id="checkFilter" type="button">检查补全</button>
+          </div>
+          <div class="terminal" id="outFilter">还没有运行。</div>
+          <div class="feedback" id="fbFilter"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">同余法</div>
+        <textarea class="code-area" id="codeCRT" data-save spellcheck="false">x = __
+count = 0
+while x &lt; 1101:
+    count = count + 1
+    if x &gt;= 1000:
+        print(x)
+    x = x + __
+print("循环次数：", count)</textarea>
+        <div class="panel-body">
+          <div class="btnrow" style="margin-top:0">
+            <button class="btn primary" id="runCRT" type="button">运行</button>
+            <button class="btn ghost" id="checkCRT" type="button">检查补全</button>
+          </div>
+          <div class="terminal" id="outCRT">还没有运行。</div>
+          <div class="feedback" id="fbCRT"></div>
+        </div>
+      </div>
+    </div>
+    <p class="hint">次数以你运行后看到的输出为准。三个程序都要先运行。</p>
+    <table>
+      <thead><tr><th>解法</th><th>执行次数</th><th>运行快慢</th></tr></thead>
+      <tbody>
+        <tr><td>枚举法</td><td><input type="number" id="enumCount" data-save min="0" placeholder="填次数"></td><td><select id="enumTime" data-save><option value="">选快慢</option><option>最长</option><option>较长</option><option>最短</option></select></td></tr>
+        <tr><td>筛选法</td><td><input type="number" id="filterCount" data-save min="0" placeholder="填次数"></td><td><select id="filterTime" data-save><option value="">选快慢</option><option>最长</option><option>较长</option><option>最短</option></select></td></tr>
+        <tr><td>同余法</td><td><input type="number" id="crtCount" data-save min="0" placeholder="填次数"></td><td><select id="crtTime" data-save><option value="">选快慢</option><option>最长</option><option>较长</option><option>最短</option></select></td></tr>
+      </tbody>
+    </table>
+    <textarea class="answer" id="finding2" data-save placeholder="我的发现：……" style="margin-top:12px;min-height:72px"></textarea>
+    <div class="btnrow"><button class="btn green" id="checkCompare" type="button">核对我的发现</button></div>
+    <div class="feedback" id="fbCompare"></div>
+  </section>
+
+  <section class="card step-panel" data-step="3" id="act3">
+    <span class="act-tag">探究活动三</span>
+    <h2>更换范围，修改程序</h2>
+    <p class="lead">条件不变，只把查找范围改成 2500～2600，再运行并提交。</p>
+    <div class="task"><b>任务：</b>仍然是 ÷3 余 2、÷5 余 3、÷7 余 2。范围包含 2600。</div>
+    <div class="btnrow" style="margin-top:0;margin-bottom:12px">
+      <button class="btn small" data-algo="enum" type="button">载入枚举法</button>
+      <button class="btn small" data-algo="filter" type="button">载入筛选法</button>
+      <button class="btn small" data-algo="crt" type="button">载入同余法</button>
+    </div>
+    <div class="panel">
+      <div class="panel-head">程序修改区</div>
+      <textarea class="code-area" id="code3" data-save spellcheck="false" aria-label="探究三代码"></textarea>
+      <div class="panel-body">
+        <div class="btnrow" style="margin-top:0">
+          <button class="btn primary" id="run3" type="button">运行程序</button>
+          <button class="btn ghost" id="check3" type="button">检查代码</button>
+          <button class="btn ghost" id="reset3" type="button">恢复当前解法</button>
+        </div>
+        <div class="terminal" id="out3">还没有运行。</div>
+        <div class="feedback" id="fb3"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <div class="panel-head">提交答案</div>
+      <div class="panel-body">
+        <div class="btnrow" style="margin-top:0">
+          <span>2500～2600 之间满足条件的数是：</span>
+          <input type="number" id="answer3" data-save placeholder="输入人数">
+          <button class="btn green" id="submit3" type="button">提交答案</button>
+        </div>
+        <div class="feedback" id="fbSubmit"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  "use strict";
+  var KEY="g6_u12_ai_v3";
+  var START={
+    codeEnum:"x = 1000\ncount = 0\nwhile x < 1101:\n    count = count + 3\n    if x % 3 == __ and x % 5 == __ and x % 7 == __:\n        print(x)\n    x = x + 1\nprint(\"条件判断次数：\", count)",
+    codeFilter:"count = 0\na = []\nfor x in range(1000, 1101):\n    count = count + 1\n    if x % 3 == __:\n        a.append(x)\nb = []\nfor x in a:\n    count = count + 1\n    if x % 5 == __:\n        b.append(x)\nc = []\nfor x in b:\n    count = count + 1\n    if x % 7 == __:\n        c.append(x)\nprint(c)\nprint(\"条件判断次数：\", count)",
+    codeCRT:"x = __\ncount = 0\nwhile x < 1101:\n    count = count + 1\n    if x >= 1000:\n        print(x)\n    x = x + __\nprint(\"循环次数：\", count)",
+    code3:"x = 1000\nwhile x < 1101:\n    if x % 3 == __ and x % 5 == __ and x % 7 == __:\n        print(x)\n    x = x + 1"
+  };
+  var state={openedAssistant:false,ran:{enum:false,filter:false,crt:false},algo:"enum"};
+  function $(id){return document.getElementById(id);}
+  function fb(id,text,type){var el=$(id);el.textContent=text;el.className="feedback show"+(type?" "+type:"");}
+  function clearFb(id){$(id).className="feedback";$(id).textContent="";}
+  function normalize(s){return String(s||"").replace(/\r/g,"").replace(/“/g,'"').replace(/”/g,'"');}
+  function save(){
+    ["prompt1","note1","codeEnum","codeFilter","codeCRT","enumCount","filterCount","crtCount","enumTime","filterTime","crtTime","finding2","code3","answer3"].forEach(function(k){
+      if($(k)) state[k]=$(k).value;
+    });
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+  }
+  function load(){
+    try{state=Object.assign(state, JSON.parse(localStorage.getItem(KEY)||"{}")||{});}catch(e){}
+    ["prompt1","note1","enumCount","filterCount","crtCount","enumTime","filterTime","crtTime","finding2","answer3"].forEach(function(k){
+      if($(k) && state[k]!=null) $(k).value=state[k];
+    });
+    $("codeEnum").value=state.codeEnum||START.codeEnum;
+    $("codeFilter").value=state.codeFilter||START.codeFilter;
+    $("codeCRT").value=state.codeCRT||START.codeCRT;
+    $("code3").value=state.code3||START.code3;
+    if(state.openedAssistant) $("assistHint").textContent="已经打开过算法小助手。";
+  }
+  var notified={};
+  function notifyStep(step, answers){
+    if(!window.parent || window.parent===window) return;
+    var again=!!notified[step];
+    notified[step]=true;
+    var payload={activityIndex:step,step:step,stepCompleted:true,deferNext:true,source:"g6-up-lesson12",answers:answers||{}};
+    if(again) payload.flowchartRevision=true;
+    window.parent.postMessage({type:"LEARN_SPACE_SUBMIT",payload:payload},"*");
+  }
+  function promptReady(text){
+    var hasRange=text.indexOf("1000")>=0 && text.indexOf("1100")>=0;
+    var hasMods=text.indexOf("3")>=0 && text.indexOf("5")>=0 && text.indexOf("7")>=0;
+    var hasRem=(text.indexOf("余2")>=0||text.indexOf("余 2")>=0||text.indexOf("多2")>=0||text.indexOf("多 2")>=0)
+      && (text.indexOf("余3")>=0||text.indexOf("余 3")>=0||text.indexOf("多3")>=0||text.indexOf("多 3")>=0);
+    var hasMethod=text.indexOf("中国剩余定理")>=0 || text.indexOf("同余")>=0;
+    return text.length>=24 && hasRange && hasMods && hasRem && hasMethod;
+  }
+  function checkPrompt(){
+    var text=$("prompt1").value.trim();
+    if(!promptReady(text)){fb("fbPrompt","提问还不够完整。范围、三个余数条件和要用的方法都要写清楚。","warn");save();return false;}
+    fb("fbPrompt","提问已经写清楚。复制后打开算法小助手，发给小派老师。");
+    save();
+    return true;
+  }
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){navigator.clipboard.writeText(text);return;}
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);
+  }
+  function openAssistant(){
+    if(!checkPrompt()) return;
+    copyText($("prompt1").value.trim());
+    state.openedAssistant=true;
+    $("assistHint").textContent="已经打开算法小助手。提示词已复制，发给小派老师后回到本页记录。";
+    save();
+    window.open("/ai-lab/xiaopai-chat.html","_blank","noopener");
+    fb("fbPrompt","已打开算法小助手。把提示词发给小派老师后，回到本页记录。");
+  }
+  function finish1(){
+    if(!checkPrompt()) return;
+    if(!state.openedAssistant){fb("fbNote","请先打开算法小助手，把问题发出去。","warn");return;}
+    if($("note1").value.trim().length<8){fb("fbNote","先把小助手的要点或你的疑问记下来。","warn");return;}
+    fb("fbNote","探究一完成。后面还要用程序核对。");
+    save();
+    notifyStep(1,{prompt:$("prompt1").value,note:$("note1").value,openedAssistant:true});
+  }
+
+  function modsOf(code){
+    var m3=/x\s*%\s*3\s*==\s*(\d+)/.exec(code);
+    var m5=/x\s*%\s*5\s*==\s*(\d+)/.exec(code);
+    var m7=/x\s*%\s*7\s*==\s*(\d+)/.exec(code);
+    if(!m3||!m5||!m7) return null;
+    return {r3:+m3[1],r5:+m5[1],r7:+m7[1]};
+  }
+  function filledOk(kind, code){
+    if(code.indexOf("__")>=0) return false;
+    if(kind==="crt"){
+      var start=crtStart(), step=3*5*7;
+      return new RegExp("x\\s*=\\s*"+start+"\\b").test(code) && new RegExp("x\\s*=\\s*x\\s*\\+\\s*"+step+"\\b").test(code);
+    }
+    var m=modsOf(code);
+    return !!(m && m.r3===2 && m.r5===3 && m.r7===2);
+  }
+  function checkAlgo(kind){
+    var id=kind==="enum"?"Enum":kind==="filter"?"Filter":"CRT";
+    var code=normalize($("code"+id).value);
+    if(code.indexOf("__")>=0){fb("fb"+id,"还有空没有填。","warn");return false;}
+    if(!filledOk(kind, code)){fb("fb"+id,"补全还要再对照题目条件检查。","warn");return false;}
+    fb("fb"+id,"补全可以了。请运行，再按输出填写。");
+    save();
+    return true;
+  }
+  function runEnum(){
+    var code=normalize($("codeEnum").value);
+    if(code.indexOf("__")>=0){$("outEnum").textContent="还有空没有填。";return;}
+    var m=modsOf(code); if(!m){$("outEnum").textContent="三个余数条件还没写全。";return;}
+    var lines=[], count=0;
+    for(var x=1000;x<1101;x++){
+      count+=3;
+      if(x%3===m.r3 && x%5===m.r5 && x%7===m.r7) lines.push(String(x));
+    }
+    lines.push("条件判断次数： "+count);
+    $("outEnum").textContent=lines.join("\n");
+    state.ran.enum=true; save();
+  }
+  function runFilter(){
+    var code=normalize($("codeFilter").value);
+    if(code.indexOf("__")>=0){$("outFilter").textContent="还有空没有填。";return;}
+    var m=modsOf(code); if(!m){$("outFilter").textContent="三个余数条件还没写全。";return;}
+    var count=0,a=[],b=[],c=[],x;
+    for(x=1000;x<1101;x++){count++; if(x%3===m.r3) a.push(x);}
+    for(x=0;x<a.length;x++){count++; if(a[x]%5===m.r5) b.push(a[x]);}
+    for(x=0;x<b.length;x++){count++; if(b[x]%7===m.r7) c.push(b[x]);}
+    $("outFilter").textContent="["+c.join(", ")+"]\n条件判断次数： "+count;
+    state.ran.filter=true; save();
+  }
+  function crtStart(){
+    for(var x=1;x<3*5*7;x++) if(x%3===2 && x%5===3 && x%7===2) return x;
+    return 0;
+  }
+  function runCRT(){
+    var code=normalize($("codeCRT").value);
+    if(code.indexOf("__")>=0){$("outCRT").textContent="还有空没有填。";return;}
+    var sm=/x\s*=\s*(\d+)/.exec(code);
+    var pm=/x\s*=\s*x\s*\+\s*(\d+)/.exec(code);
+    if(!sm||!pm){$("outCRT").textContent="起点或每次增加的数还没写全。";return;}
+    var x=+sm[1], step=+pm[1], count=0, lines=[], guard=0;
+    if(step<=0){$("outCRT").textContent="每次增加的数要大于 0。";return;}
+    while(x<1101 && guard<500){
+      count++;
+      if(x>=1000) lines.push(String(x));
+      x+=step; guard++;
+    }
+    lines.push("循环次数： "+count);
+    $("outCRT").textContent=lines.join("\n");
+    state.ran.crt=true; save();
+  }
+  function expectedCounts(){
+    var enumCount=(1100-1000+1)*3;
+    var filterCount=0,a=[],b=[],x;
+    for(x=1000;x<=1100;x++){filterCount++; if(x%3===2) a.push(x);}
+    for(x=0;x<a.length;x++){filterCount++; if(a[x]%5===3) b.push(a[x]);}
+    for(x=0;x<b.length;x++){filterCount++;}
+    var crtCount=0, n=crtStart();
+    while(n<1101){crtCount++; n+=3*5*7;}
+    return {enum:enumCount, filter:filterCount, crt:crtCount};
+  }
+  function checkCompare(){
+    if(!state.ran.enum || !state.ran.filter || !state.ran.crt){fb("fbCompare","三个程序都要先运行。","warn");return;}
+    if(!filledOk("enum", normalize($("codeEnum").value)) || !filledOk("filter", normalize($("codeFilter").value)) || !filledOk("crt", normalize($("codeCRT").value))){
+      fb("fbCompare","先把三个程序补全并运行，再按自己看到的次数填写。","warn");return;
+    }
+    var exp=expectedCounts();
+    var ok=Number($("enumCount").value)===exp.enum && Number($("filterCount").value)===exp.filter && Number($("crtCount").value)===exp.crt
+      && $("enumTime").value==="最长" && $("filterTime").value==="较长" && $("crtTime").value==="最短";
+    if(!ok){fb("fbCompare","还有一处和运行结果对不上。再对照输出检查次数和快慢。","warn");save();return;}
+    if($("finding2").value.trim().length<6){fb("fbCompare","把你的发现写下来。","warn");return;}
+    fb("fbCompare","比较完成。");
+    save();
+    notifyStep(2,{enumCount:$("enumCount").value,filterCount:$("filterCount").value,crtCount:$("crtCount").value,finding:$("finding2").value});
+  }
+
+  function templateFor(kind){
+    if(kind==="enum" && filledOk("enum", normalize($("codeEnum").value))) return $("codeEnum").value;
+    if(kind==="filter" && filledOk("filter", normalize($("codeFilter").value))) return $("codeFilter").value;
+    if(kind==="crt" && filledOk("crt", normalize($("codeCRT").value))) return $("codeCRT").value;
+    if(kind==="filter") return START.codeFilter;
+    if(kind==="crt") return START.codeCRT;
+    return START.code3;
+  }
+  function loadAlgo(kind){
+    state.algo=kind;
+    $("code3").value=templateFor(kind);
+    $("out3").textContent="还没有运行。";
+    clearFb("fb3"); clearFb("fbSubmit");
+    save();
+  }
+  function rangeReady(code){
+    return /2500/.test(code) && /2600|2601/.test(code) && !/1000/.test(code) && !/1100|1101/.test(code);
+  }
+  function detectKind(code){
+    if(/x\s*=\s*x\s*\+\s*\d+/.test(code) && !/%/.test(code)) return "crt";
+    if(/append/.test(code)) return "filter";
+    return "enum";
+  }
+  function run3(){
+    var code=normalize($("code3").value);
+    if(code.indexOf("__")>=0){$("out3").textContent="还有空没有填。";return;}
+    if(!rangeReady(code)){$("out3").textContent="先把查找范围改到这一题要求的区间。";return;}
+    var kind=detectKind(code), lines=[], x;
+    if(kind==="crt"){
+      var sm=/x\s*=\s*(\d+)/.exec(code);
+      var pm=/x\s*=\s*x\s*\+\s*(\d+)/.exec(code);
+      var hi=/2601/.test(code)?2601:2600;
+      if(!sm||!pm){$("out3").textContent="起点或每次增加的数还没写全。";return;}
+      x=+sm[1];
+      var step=+pm[1], guard=0;
+      if(step<=0){$("out3").textContent="每次增加的数要大于 0。";return;}
+      while(x<hi && guard<800){
+        if(x>=2500) lines.push(String(x));
+        x+=step; guard++;
+      }
+    }else{
+      var m=modsOf(code);
+      if(!m){$("out3").textContent="三个余数条件还没写全。";return;}
+      var hi2=/2601/.test(code)||/range\(\s*2500\s*,\s*2601\s*\)/.test(code)?2600:2600;
+      for(x=2500;x<=hi2;x++){
+        if(kind==="filter"){
+          if(x%3===m.r3 && x%5===m.r5 && x%7===m.r7) lines.push(String(x));
+        }else if(x%3===m.r3 && x%5===m.r5 && x%7===m.r7) lines.push(String(x));
+      }
+    }
+    $("out3").textContent=lines.length?lines.join("\n"):"这个范围里没有输出。";
+    state.ran3=true; save();
+  }
+  function check3(){
+    var code=normalize($("code3").value);
+    if(code.indexOf("__")>=0){fb("fb3","还有空没有填。","warn");return false;}
+    if(!rangeReady(code)){fb("fb3","范围还没有改好，原来的起止数字也要换掉。","warn");return false;}
+    var kind=detectKind(code);
+    if(kind==="crt"){
+      if(!filledOk("crt", code)){fb("fb3","同余法的起点或步长还要再检查。","warn");return false;}
+    }else if(!filledOk(kind, code)){fb("fb3","余数条件还要再对照题目检查。","warn");return false;}
+    fb("fb3","代码可以运行。请先运行，再提交你看到的结果。");
+    save();
+    return true;
+  }
+  function targetAnswer(){
+    for(var x=2500;x<=2600;x++) if(x%3===2 && x%5===3 && x%7===2) return x;
+    return 0;
+  }
+  function submit3(){
+    if(!check3()) return;
+    if(!state.ran3){fb("fbSubmit","先运行程序，再提交。","warn");return;}
+    if(Number($("answer3").value)!==targetAnswer()){fb("fbSubmit","提交未通过。请按运行结果再核对。","warn");save();return;}
+    fb("fbSubmit","提交成功。");
+    save();
+    notifyStep(3,{answer:$("answer3").value,algo:state.algo});
+  }
+
+  $("checkPrompt").onclick=checkPrompt;
+  $("copyPrompt").onclick=function(){copyText($("prompt1").value);fb("fbPrompt","提示词已复制。");};
+  $("resetPrompt").onclick=function(){$("prompt1").value="";$("note1").value="";state.openedAssistant=false;$("assistHint").textContent="还没有打开算法小助手。";clearFb("fbPrompt");clearFb("fbNote");save();};
+  $("openAlgoAssistantBtn").onclick=openAssistant;
+  $("finish1").onclick=finish1;
+  $("runEnum").onclick=runEnum;
+  $("runFilter").onclick=runFilter;
+  $("runCRT").onclick=runCRT;
+  $("checkEnum").onclick=function(){checkAlgo("enum");};
+  $("checkFilter").onclick=function(){checkAlgo("filter");};
+  $("checkCRT").onclick=function(){checkAlgo("crt");};
+  $("checkCompare").onclick=checkCompare;
+  document.querySelectorAll("[data-algo]").forEach(function(btn){btn.onclick=function(){loadAlgo(btn.getAttribute("data-algo"));};});
+  $("run3").onclick=run3;
+  $("check3").onclick=check3;
+  $("reset3").onclick=function(){loadAlgo(state.algo||"enum");};
+  $("submit3").onclick=submit3;
+  document.querySelectorAll("[data-save]").forEach(function(el){el.addEventListener("input",save);el.addEventListener("change",save);});
+
+  function applyStep(){
+    var embedded=false, step=0;
+    try{
+      var params=new URLSearchParams(location.search);
+      if(params.get("embedded")==="1" || params.get("embed")==="1") embedded=true;
+      step=parseInt(params.get("step")||params.get("activityIndex")||"0",10);
+    }catch(e){}
+    try{ if(window.parent && window.parent!==window) embedded=true; }catch(e2){}
+    if(!embedded) return;
+    document.body.classList.add("embedded");
+    if(step<1 || step>3) step=1;
+    document.querySelectorAll(".step-panel").forEach(function(p){
+      p.classList.toggle("on", p.getAttribute("data-step")===String(step));
+    });
+  }
+  load();
+  applyStep();
+})();
+</script>
+</body>
+</html>

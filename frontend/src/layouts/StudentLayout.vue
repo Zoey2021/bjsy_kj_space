@@ -13,9 +13,9 @@
         class="top-menu"
       >
         <el-menu-item index="/student/map">课程内容</el-menu-item>
-        <el-menu-item index="/student/ai-lab">人工智能实验室</el-menu-item>
-        <el-menu-item index="/student/tech-space">科技空间</el-menu-item>
-        <el-menu-item index="/student/park">游学乐园</el-menu-item>
+        <el-menu-item v-if="!limited2023" index="/student/ai-lab">人工智能实验室</el-menu-item>
+        <el-menu-item v-if="!limited2023" index="/student/tech-space">科技空间</el-menu-item>
+        <el-menu-item v-if="!limited2023" index="/student/park">游学乐园</el-menu-item>
         <el-menu-item index="/student/mall">积分商城</el-menu-item>
       </el-menu>
       <div class="user">
@@ -26,8 +26,8 @@
           </button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="profile">个人中心</el-dropdown-item>
-              <el-dropdown-item command="records">学习记录</el-dropdown-item>
+              <el-dropdown-item v-if="!limited2023" command="profile">个人中心</el-dropdown-item>
+              <el-dropdown-item v-if="!limited2023" command="records">学习记录</el-dropdown-item>
               <el-dropdown-item command="password">修改密码</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -74,10 +74,12 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import StudentNotificationBar from '../components/student/StudentNotificationBar.vue'
 import { getCurrentLesson, getNotifications, changePassword } from '../api'
+import { isLimited2023Student } from '../utils/studentModuleAccess'
 
 const route = useRoute()
 const router = useRouter()
 const realName = localStorage.getItem('realName')
+const limited2023 = isLimited2023Student()
 const pwdVisible = ref(false)
 const pwdSaving = ref(false)
 const pwdForm = ref({ oldPassword: '', newPassword: '', confirm: '' })
@@ -194,7 +196,7 @@ const handleNotifyAction = (item) => {
   const actIndex = item?.activityIndex ?? item?.data?.activityIndex
   closeNotify()
   if (type && String(type).startsWith('park_')) {
-    router.push('/student/park')
+    if (!limited2023) router.push('/student/park')
     return
   }
   if (lessonId) {

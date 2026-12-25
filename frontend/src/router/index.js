@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { accountScope, SCOPE_KECHUANG } from '../utils/schoolCourseAccess'
 import { landingPath } from '../utils/landing'
+import { studentPathAllowed } from '../utils/studentModuleAccess'
 
 const routes = [
   { path: '/login', component: () => import('../views/Login.vue') },
@@ -84,12 +85,7 @@ const routes = [
     ]
   },
   { path: '/portal', redirect: '/login' },
-  { path: '/', redirect: '/login' },
-  {
-    path: '/local/same-task',
-    component: () => import('../views/local/SameTaskPreview.vue'),
-    meta: { public: true }
-  }
+  { path: '/', redirect: '/login' }
 ]
 
 const router = createRouter({
@@ -126,6 +122,9 @@ router.beforeEach((to, from, next) => {
     || (Array.isArray(roles) && roles.includes(role))
   if (!roleOk) return next(landingPath())
 
+  if (role === 'STUDENT' && to.path.startsWith('/student') && !studentPathAllowed(to.path)) {
+    return next('/student/map')
+  }
   if (role === 'TEACHER' && accountScope() === SCOPE_KECHUANG && to.path.startsWith('/teacher')) {
     const allowed = to.path === '/teacher/course-map'
       || to.path.startsWith('/teacher/course-map/grade/')

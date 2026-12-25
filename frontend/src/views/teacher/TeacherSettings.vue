@@ -276,6 +276,7 @@
       <el-form :model="studentForm" label-width="88px">
         <el-form-item label="学号" required>
           <el-input v-model="studentForm.studentNo" placeholder="如 45" />
+          <p v-if="studentForm.id" class="match-note">改学号后，登录账号里的学号也会一起改。密码不变。</p>
         </el-form-item>
         <el-form-item label="姓名" required>
           <el-input v-model="studentForm.realName" placeholder="如 杨子齐" />
